@@ -153,3 +153,13 @@ def test_mse_change_text_sign_matches_direction():
     assert P.mse_change_text(0.5, 1.0) == "-50% MSE vs classical"
     assert P.mse_change_text(1.5, 1.0) == "+50% MSE vs classical"
     assert P.mse_change_text(1.0, 1.0).startswith("+0%")
+
+
+def test_sweep_exposes_closed_form_that_matches_monte_carlo():
+    sw = P.sweep(ALPHA, 9.5, KAPPA, 0.35, 3.0, n_points=8, n_mc=200_000)
+    r = P.squeeze_r_from_db(9.5)
+    for key, rr in (("classical", 0.0), ("squeezed", r)):
+        exact = np.array([P.mse_single_shot_analytic(ALPHA, rr, KAPPA, s) for s in sw.drifts])
+        assert np.array_equal(sw.analytic[key], exact)
+        assert np.all(np.abs(sw.mse[key] - exact) < 4 * sw.se[key])
+    assert "bridge" not in sw.analytic
