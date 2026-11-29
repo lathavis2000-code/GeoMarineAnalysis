@@ -1,0 +1,6 @@
+numpy
+pydantic>=2
+streamlit
+matplotlib
+qutip   # only needed for tests/test_qutip_crosscheck.py
+pytest
