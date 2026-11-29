@@ -141,3 +141,47 @@ def test_loss_removes_even_the_capped_gain():
 def test_unknown_detection_rejected():
     with pytest.raises(ValueError):
         H.tone_phase_noise_var(1.0, 1.0, detection="photon-counting")
+
+
+# ---- the talk's "Systematic Error Syndromes" table (slide: Robust Cavity Metrology Beyond PDH) ----------
+
+def test_model_reproduces_the_slide_table_rows_that_are_visible():
+    tab = H.systematic_error_table(CFG)
+    g, m, s_, p_ = H.ERRORS
+    het, pdh_, sig = tab["Heterodyne carrier phase"], tab["PDH error signal"], tab["Scissors phase"]
+    # slide: heterodyne fails on global phase and path length; sideband errors do not apply to it
+    assert (het[g], het[m], het[s_], het[p_]) == ("affected", "n/a", "n/a", "affected")
+    # slide: PDH ok for global phase, fails on modulation phase and sideband imbalance, "mostly" ok on path length
+    assert (pdh_[g], pdh_[m], pdh_[s_], pdh_[p_]) == ("immune", "affected", "affected", "mostly immune")
+    # slide: the scissors phase passes everything
+    assert all(sig[e] == "immune" for e in H.ERRORS)
+
+
+def test_scissors_quadrature_row_is_model_derived():
+    # Hidden on the slide. In this model S_Q ignores phase errors and only rescales under sideband imbalance.
+    row = H.systematic_error_table(CFG)["Scissors quadrature"]
+    assert row == {"Global phase": "immune", "Modulation phase": "immune",
+                   "Sideband imbalance": "scale only", "Path length": "immune"}
+
+
+def test_scissors_quadrature_matches_its_definition():
+    vm, v0, vp = tones("e")
+    sigma = H.scissors_phase(vm, v0, vp)
+    assert H.scissors_quadrature(vm, v0, vp) == pytest.approx(abs(vm) * abs(vp) * abs(v0) ** 2 * np.sin(sigma))
+
+
+def test_sideband_imbalance_knob():
+    bal = tones("e")
+    imb = tones("e", cfg=H.PDHConfig(imbalance=0.5))
+    assert abs(imb[2]) == pytest.approx(0.5 * abs(bal[2])) and abs(imb[0]) == pytest.approx(abs(bal[0]))
+    # Sigma is a phase combination: unchanged by amplitude imbalance
+    assert H.scissors_phase(*imb) == pytest.approx(H.scissors_phase(*bal))
+    # PDH is not: eps_I no longer vanishes
+    e_bal, e_imb = H.pdh_error_signal(*bal), H.pdh_error_signal(*imb)
+    assert abs(e_bal.real) < 0.05 * abs(e_bal.imag)      # balanced: eps_I ideally vanishes
+    assert abs(e_imb.real) > 0.15 * abs(e_imb.imag)      # imbalanced: eps_I leaks in (here ~22% of eps_Q)
+
+
+def test_table_strength_validation():
+    with pytest.raises(ValueError):
+        H._apply_error(CFG, tones("g"), "Cosmic rays", 0.9, 0.6)
