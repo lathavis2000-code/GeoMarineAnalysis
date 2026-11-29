@@ -1,0 +1,46 @@
+# CI for studies/qfarm-bridge (Python). Separate from ci.yml, which only covers the Earth Engine JavaScript.
+# Runs the pytest suite, including the QuTiP cross-check (guards the squeezing-sign convention) and a
+# headless Streamlit smoke test of the app.
+name: qfarm-bridge (Python)
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'studies/qfarm-bridge/**'
+      - '.github/workflows/qfarm-python.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'studies/qfarm-bridge/**'
+      - '.github/workflows/qfarm-python.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: pytest (physics, PDH, graph, QuTiP cross-check, app smoke)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studies/qfarm-bridge
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: studies/qfarm-bridge/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      # The QuTiP cross-check and the app smoke test skip silently when their package is missing, so
+      # fail loudly if the install above ever stops providing them.
+      - name: Check optional test dependencies are present
+        run: python -c "import qutip, streamlit, matplotlib"
+
+      - name: Run tests
+        run: python -m pytest tests -q -ra --strict-markers
