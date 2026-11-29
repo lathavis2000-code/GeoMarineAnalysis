@@ -24,7 +24,10 @@ with tab_sim:
         "a phase-robust multi-tone readout *might* preserve the advantage. "
         "The 'bridge' below is a **generic pilot-tone phase lock, not Kollár's PDH protocol** (see the PDH tab for "
         "that, and for why combining it with squeezing is harder than it looks), and this single-mode "
-        "displacement model does not test Jiang's sample-complexity claim."
+        "displacement model does not test Jiang's sample-complexity claim. "
+        "For scale: the Jiang-group paper's own phase-noise examples are only 1–2° (about 0.02–0.035 rad), where it "
+        "finds the effect small, and that noise acts on input-state phases rather than on an LO drift; this tab "
+        "explores drifts up to 0.5 rad (about 29°)."
     )
 
     r1 = st.columns(4)
@@ -114,7 +117,9 @@ with tab_pdh:
     st.caption(
         "Model of the paper's protocol: carrier + two sidebands from one generator, error signal ε = B₊ + B₋ "
         "(Eq. S16), common-mode phase α cancels, differential-mode β rotates ε (S22–23), scissors phase "
-        "Σ = 2φ₀ − φ₋ − φ₊ is immune to both. Reflection coefficient and noise level are generic assumptions."
+        "Σ = 2φ₀ − φ₋ − φ₊ is immune to both. Reflection coefficient and noise level are generic assumptions. "
+        "The model follows arXiv:2512.03138; the newer scissors quadrature S_Q on the talk slide comes from "
+        "arXiv:2608.21512, of which only the abstract was read."
     )
     c1, c2, c3, c4 = st.columns(4)
     f_m = c1.slider("Modulation f_m (MHz)", 5, 30, 20)
@@ -165,6 +170,17 @@ with tab_pdh:
         st.caption("Signal grows with sideband power but SNR saturates at the heterodyne value, because noise enters "
                    "before the beat is formed (paper S5, Fig. S7). A real gain needs a cryogenic square-law detector.")
 
+    with st.expander("Which readout survives which error? (model vs the talk's slide)"):
+        label = {"immune": "✅", "mostly immune": "✅ mostly", "scale only": "🟡 scale only",
+                 "affected": "❌", "n/a": "n/a"}
+        tab = H.systematic_error_table(cfg)
+        st.table([{"Observable": obs, **{e: label[v] for e, v in row.items()}} for obs, row in tab.items()])
+        st.caption(
+            "Computed from the model, not copied. The first three rows match the 'Systematic Error Syndromes' table on "
+            "the Kollár talk slide (screenshot supplied by the user). The scissors-quadrature row was hidden by the "
+            "video subtitle, so it is model-derived only: sideband imbalance rescales S_Q but keeps its sign."
+        )
+
     st.markdown("---")
     st.markdown("#### Extension (not in the paper): what could squeezing add to this protocol?")
     e1, e2, e3 = st.columns(3)
@@ -193,21 +209,23 @@ with tab_graph:
         a, b = GRAPH.node(link.solver_id), GRAPH.node(link.target_id)
         st.info(f"**{a.speaker.split(' (')[0]} → {b.speaker.split(' (')[0]}** · asserted by *{link.asserted_by}* · "
                 f"testable in sandbox: {link.testable_in_sandbox}\n\n{link.rationale}")
-    cols = st.columns(len(GRAPH.nodes))
-    for col, node in zip(cols, GRAPH.nodes):
-        with col:
-            st.markdown(f"#### {node.speaker}")
-            st.caption(f"{'📄 Paper' if node.kind == 'paper' else '🎤 Seminar'} · {node.date} — *{node.title}*")
-            n_ok, n_all = len(node.supported_fields), len(node.supported_fields) + len(node.unsupported_fields)
-            (st.success if node.verified else st.warning)(
-                f"Source quotes for {n_ok}/{n_all} fields" if node.verified
-                else "⚠ Unverified: no source/quote attached yet")
-            if node.verified and node.unsupported_fields:
-                st.caption("No quote yet for: " + ", ".join(f"`{f}`" for f in node.unsupported_fields))
-            st.write(f"**Solved:** `{node.bottlenecks.solved_bottleneck}`")
-            st.write(f"**Open:** `{node.bottlenecks.open_bottleneck}`")
-            if node.notes:
-                st.caption(node.notes)
-            for ev in node.evidence:
-                st.caption(f"📎 {ev.locator}: “{ev.quote}” — [source]({ev.source_url})")
-            st.json(node.model_dump(), expanded=False)
+    icon = {"paper_text": "📎", "paper_abstract": "📎 (abstract only)", "slide_screenshot": "🖼"}
+    for start in range(0, len(GRAPH.nodes), 3):
+        cols = st.columns(3)
+        for col, node in zip(cols, GRAPH.nodes[start:start + 3]):
+            with col:
+                st.markdown(f"#### {node.speaker}")
+                st.caption(f"{'📄 Paper' if node.kind == 'paper' else '🎤 Seminar'} · {node.date} — *{node.title}*")
+                n_ok, n_all = len(node.supported_fields), len(node.supported_fields) + len(node.unsupported_fields)
+                (st.success if node.verified else st.warning)(
+                    f"Source quotes for {n_ok}/{n_all} fields" if node.verified
+                    else "⚠ Unverified: no source/quote attached yet")
+                if node.verified and node.unsupported_fields:
+                    st.caption("No quote yet for: " + ", ".join(f"`{f}`" for f in node.unsupported_fields))
+                st.write(f"**Solved:** `{node.bottlenecks.solved_bottleneck}`")
+                st.write(f"**Open:** `{node.bottlenecks.open_bottleneck}`")
+                if node.notes:
+                    st.caption(node.notes)
+                for ev in node.evidence:
+                    st.caption(f"{icon[ev.evidence_type]} {ev.locator}: “{ev.quote}” — [source]({ev.source_url})")
+                st.json(node.model_dump(), expanded=False)

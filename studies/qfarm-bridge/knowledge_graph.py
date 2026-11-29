@@ -1,8 +1,12 @@
 """Seminar knowledge graph with provenance.
 
-Node contents below were transcribed by the app author and have NOT been
-checked against the talks/papers: every node starts `verified=False` with no
-evidence.  Cross-seminar links are explicit objects that say who asserts them.
+Every node carries evidence (a quote, where it came from, and which node fields it backs).
+Fields with no quote are listed as such rather than implied to be checked.  Cross-seminar links say
+who asserts them.  Evidence types:
+  paper_text        verbatim from the paper text, checked by string match when the PR was written
+  paper_abstract    verbatim from the abstract only (the paper body was not read)
+  slide_screenshot  text read off a slide screenshot supplied by the user (not machine-checked)
+Talk contents beyond the supplied slides come from a user-supplied, unverified summary and carry no quote.
 """
 from __future__ import annotations
 
@@ -26,10 +30,14 @@ TRACKED_FIELDS = (
 )
 
 
+EvidenceType = Literal["paper_text", "paper_abstract", "slide_screenshot"]
+
+
 class Evidence(BaseModel):
     source_url: str
     quote: Optional[str] = None
-    locator: Optional[str] = None  # slide number, timestamp, page
+    locator: Optional[str] = None  # slide title, section, page
+    evidence_type: EvidenceType = "paper_text"
     supports: List[str] = Field(default_factory=list)  # entries of TRACKED_FIELDS this quote backs
 
     @field_validator("supports")
@@ -122,11 +130,18 @@ class KnowledgeGraph(BaseModel):
         return next(n for n in self.nodes if n.seminar_id == seminar_id)
 
 
+PDH_URL = "https://arxiv.org/abs/2512.03138"
+ROBUST_URL = "https://arxiv.org/abs/2608.21512"
+OH_URL = "https://arxiv.org/abs/2402.18809"
+KOLLAR_VIDEO = "https://www.youtube.com/watch?v=tZRa7QjPJns"
+JIANG_VIDEO = "https://www.youtube.com/watch?v=9F4bmuuTEnE"
+NOT_ESTABLISHED = "not_established_in_sources"
+
 KOLLAR_NODE = PhysicsNode(
     seminar_id="qfarm_2026_11_11_kollar",
     speaker="Alicia Kollár (University of Maryland)",
     date="Nov 11, 2026",
-    title="Topological Photon Pumping & Multi-Tone Metrology in Modulated Circuit-QED",
+    title="Modulated Circuit-QED Systems",
     platform=PhysicalPlatform(
         modality="superconducting_circuit_qed",
         degrees_of_freedom=["microwave_resonators", "transmon_couplers"],
@@ -135,27 +150,42 @@ KOLLAR_NODE = PhysicsNode(
     formalism=MathematicalFormalism(
         hamiltonian_type="Floquet_modulated_Jaynes_Cummings",
         key_operators=["a_dag", "a", "sigma_z"],
-        symmetries_or_invariants=["synthetic_dimension_winding", "phase_drift_invariance"],
+        symmetries_or_invariants=["common_mode_phase_invariance", "scissors_phase_invariance"],
     ),
     bottlenecks=NoiseAndBottlenecks(
-        dominant_errors=["residual_amplitude_modulation", "1/f_flux_phase_drift", "cavity_loss_kappa"],
-        solved_bottleneck="single_shot_readout_under_control_phase_error",
-        open_bottleneck="scaling_multi_tone_pump_to_large_resonator_lattices",
+        dominant_errors=["global_phase", "modulation_phase", "sideband_imbalance", "path_length_fluctuations"],
+        solved_bottleneck="systematic_error_sensitivity_of_PDH_cavity_metrology",
+        open_bottleneck=NOT_ESTABLISHED,
     ),
     simulation=SimulationHooks(
         recommended_backend="qutip",
         state_space="bosonic_fock",
         tunable_parameters=["modulation_freq_omega", "pump_amplitude_eps", "kappa_loss"],
     ),
+    evidence=[
+        Evidence(source_url=KOLLAR_VIDEO, evidence_type="slide_screenshot",
+                 locator="Slide 'Readout Methods for Superconducting Qubits' (screenshot supplied by user)",
+                 quote="Readout Methods for Superconducting Qubits",
+                 supports=["platform.modality"]),
+        Evidence(source_url=KOLLAR_VIDEO, evidence_type="slide_screenshot",
+                 locator="Slide 'Robust Cavity Metrology Beyond PDH' (screenshot supplied by user)",
+                 quote="Second derivative of phase",
+                 supports=["formalism.symmetries_or_invariants"]),
+        Evidence(source_url=KOLLAR_VIDEO, evidence_type="slide_screenshot",
+                 locator="Slide 'Robust Cavity Metrology Beyond PDH', table (screenshot supplied by user)",
+                 quote="Systematic Error Syndromes",
+                 supports=["bottlenecks.dominant_errors", "bottlenecks.solved_bottleneck"]),
+    ],
     notes=(
-        "Transcribed by the app author from the talk; no source attached. The Kollár-group paper arXiv:2512.03138 "
-        "(see PDH_PAPER_NODE) is about PDH qubit readout and does not mention Floquet modulation, topological "
-        "photon pumping or 1/f flux noise, so those fields are not supported by it. One quick web search did not "
-        "find a Q-FARM listing for this talk; that is weak evidence, not proof it did not happen."
+        "Channel title: 'Modulated Circuit-QED Systems'. A user-supplied, unverified summary says the talk has two "
+        "projects: a topologically protected photon pump and robust cavity metrology (synthetic PDH, scissors phase). "
+        "The supplied slides cover only the metrology part, so the Floquet / photon-pump fields have no quote. "
+        "'synthetic_dimension_winding', '1/f_flux_phase_drift' and 'cavity_loss_kappa' from the earlier "
+        "transcription are not supported by the slides or papers and were removed; the old 'open bottleneck' "
+        "(scaling the pump to lattices) is not established in any source."
     ),
 )
 
-PDH_URL = "https://arxiv.org/abs/2512.03138"
 PDH_PAPER_NODE = PhysicsNode(
     kind="paper",
     seminar_id="arxiv_2512_03138_pdh_readout",
@@ -214,11 +244,55 @@ PDH_PAPER_NODE = PhysicsNode(
     notes="Model in pdh.py. The paper does not mention squeezing, entanglement or learning.",
 )
 
+ROBUST_PAPER_NODE = PhysicsNode(
+    kind="paper",
+    seminar_id="arxiv_2608_21512_robust_cavity_metrology",
+    speaker="I. Adisa, W. C. Lee, Y. Huang, N. Schine, K. C. Cox, A. J. Kollár",
+    date="arXiv, 21 Aug 2026",
+    title="Robust cavity metrology beyond the limits of Pound-Drever-Hall",
+    platform=PhysicalPlatform(
+        modality="microwave_and_optical_cavities_with_superconducting_qubit",
+        degrees_of_freedom=["cavity", "three_tone_probe", "transmon_qubit"],
+        regime="classical_coherent_three_tone_interrogation",
+    ),
+    formalism=MathematicalFormalism(
+        hamiltonian_type="not_stated_in_abstract",
+        key_operators=[],
+        symmetries_or_invariants=["optimal_linear_combination_of_three_tone_phases"],
+    ),
+    bottlenecks=NoiseAndBottlenecks(
+        dominant_errors=["residual_amplitude_modulation", "demodulation_phase_error", "sideband_imbalance"],
+        solved_bottleneck="systematic_offsets_of_PDH",
+        open_bottleneck=NOT_ESTABLISHED,
+    ),
+    simulation=SimulationHooks(
+        recommended_backend="qutip",
+        state_space="three_tone_classical_fields",
+        tunable_parameters=["sideband_imbalance", "demodulation_phase"],
+    ),
+    evidence=[
+        Evidence(source_url=ROBUST_URL, evidence_type="paper_abstract", locator="Abstract",
+                 quote="PDH is known to suffer from systematic offsets due to residual amplitude modulation "
+                       "and demodulation-phase errors",
+                 supports=["bottlenecks.dominant_errors"]),
+        Evidence(source_url=ROBUST_URL, evidence_type="paper_abstract", locator="Abstract",
+                 quote="eliminates significant systematic-error sensitivities of PDH",
+                 supports=["bottlenecks.solved_bottleneck", "formalism.symmetries_or_invariants"]),
+        Evidence(source_url=ROBUST_URL, evidence_type="paper_abstract", locator="Abstract",
+                 quote="showing insensitivity to sideband imbalance and demodulation phase",
+                 supports=["bottlenecks.solved_bottleneck"]),
+        Evidence(source_url=ROBUST_URL, evidence_type="paper_abstract", locator="Abstract",
+                 quote="single-shot readout of a cavity-coupled superconducting qubit",
+                 supports=["platform.modality"]),
+    ],
+    notes="Only the abstract was read. This is the paper cited on the talk's 'Robust Cavity Metrology Beyond PDH' slide.",
+)
+
 JIANG_NODE = PhysicsNode(
     seminar_id="qfarm_2026_11_04_jiang",
     speaker="Liang Jiang (University of Chicago)",
     date="Nov 4, 2026",
-    title="Entanglement-Enhanced Learning of Quantum Systems",
+    title="Entanglement-Enhanced Learning",
     platform=PhysicalPlatform(
         modality="superconducting_circuit_qed",
         degrees_of_freedom=["bosonic_modes", "ancilla_qubits"],
@@ -226,32 +300,113 @@ JIANG_NODE = PhysicsNode(
     ),
     formalism=MathematicalFormalism(
         hamiltonian_type="Gaussian_displacement_and_squeezing_channels",
-        key_operators=["D(alpha)", "S(r)", "X_theta"],
-        symmetries_or_invariants=["symplectic_unitarity", "exponential_sample_scaling"],
+        key_operators=["displacement_operators", "TMSV(r)", "characteristic_function_lambda_beta"],
+        symmetries_or_invariants=["exponential_sample_separation_in_number_of_modes"],
     ),
     bottlenecks=NoiseAndBottlenecks(
-        dominant_errors=["LO_phase_drift", "bosonic_photon_loss", "homodyne_inefficiency"],
+        dominant_errors=["photon_loss", "phase_noise", "crosstalk"],
         solved_bottleneck="exponential_sample_complexity_advantage_in_CV_learning",
-        open_bottleneck="fragility_of_squeezed_readout_to_local_oscillator_phase_noise",
+        open_bottleneck=NOT_ESTABLISHED,
     ),
     simulation=SimulationHooks(
         recommended_backend="qutip",
         state_space="bosonic_fock",
         tunable_parameters=["squeeze_r", "kappa_loss", "phase_drift_std"],
     ),
+    evidence=[
+        Evidence(source_url=JIANG_VIDEO, evidence_type="slide_screenshot",
+                 locator="Slide 'Entanglement Enhanced Learning (EEL) with Quantum Advantage in Random "
+                         "Displacement Channel Estimation' (screenshot supplied by user)",
+                 quote="Random Displacement Channel Estimation",
+                 supports=["platform.regime", "formalism.hamiltonian_type"]),
+        Evidence(source_url=JIANG_VIDEO, evidence_type="slide_screenshot",
+                 locator="Same slide, THM 1 (screenshot supplied by user)",
+                 quote="using two-mode squeezed vacuum state",
+                 supports=["formalism.key_operators"]),
+        Evidence(source_url=JIANG_VIDEO, evidence_type="slide_screenshot",
+                 locator="Same slide, THM 2 (screenshot supplied by user)",
+                 quote="Any entanglement free learning (EFL) protocol",
+                 supports=["formalism.symmetries_or_invariants", "bottlenecks.solved_bottleneck"]),
+    ],
+    notes=(
+        "Channel title: 'Entanglement-Enhanced Learning'. The slides cite PRL 133, 230604 (2024); see the "
+        "Oh et al. paper node. The earlier 'open bottleneck' (fragility of squeezed readout to local-oscillator "
+        "phase noise) was the app author's premise: neither the slides nor the paper states it, and the paper "
+        "reports the advantage robust to the 1-2 degree phase noise it tests. The dominant errors come from that "
+        "paper. Not in the screenshots: the SPAM / crosstalk / ancilla and IBM-hardware results from a "
+        "user-supplied summary."
+    ),
+)
+
+OH_PAPER_NODE = PhysicsNode(
+    kind="paper",
+    seminar_id="arxiv_2402_18809_oh_displacement_channel",
+    speaker="Oh, Chen, Wong, Zhou, Huang, Nielsen, Liu, Neergaard-Nielsen, Andersen, Jiang, Preskill",
+    date="arXiv v2, 16 Oct 2024 (PRL 133, 230604 per the talk slide)",
+    title="Entanglement-enabled advantage for learning a bosonic random displacement channel",
+    platform=PhysicalPlatform(
+        modality="optical_bosonic_modes",
+        degrees_of_freedom=["bosonic_modes", "ancillary_quantum_memory"],
+        regime="continuous_variable_bosonic",
+    ),
+    formalism=MathematicalFormalism(
+        hamiltonian_type="random_displacement_channel_with_Gaussian_states_and_measurements",
+        key_operators=["displacement_operators", "two_mode_squeezed_vacuum", "Bell_measurement"],
+        symmetries_or_invariants=["exponential_separation_in_sample_complexity"],
+    ),
+    bottlenecks=NoiseAndBottlenecks(
+        dominant_errors=["photon_loss", "phase_noise", "crosstalk"],
+        solved_bottleneck="exponential_sample_separation_for_learning_random_displacement_channels",
+        open_bottleneck=NOT_ESTABLISHED,
+    ),
+    simulation=SimulationHooks(
+        recommended_backend="qutip",
+        state_space="n_mode_bosonic_fock",
+        tunable_parameters=["squeeze_r", "photon_loss", "phase_noise_std"],
+    ),
+    evidence=[
+        Evidence(source_url=OH_URL, locator="Abstract",
+                 quote="quantum entanglement can provide an exponential advantage in learning properties of a "
+                       "bosonic continuous-variable (CV) system",
+                 supports=["platform.regime", "bottlenecks.solved_bottleneck"]),
+        Evidence(source_url=OH_URL, locator="Abstract",
+                 quote="if the $n$ modes are not entangled with an ancillary quantum memory",
+                 supports=["platform.degrees_of_freedom"]),
+        Evidence(source_url=OH_URL, locator="Abstract",
+                 quote="must be sampled a number of times exponential in",
+                 supports=["formalism.symmetries_or_invariants"]),
+        Evidence(source_url=OH_URL, locator="Introduction",
+                 quote="using only Gaussian input state preparation and measurements",
+                 supports=["formalism.hamiltonian_type"]),
+        Evidence(source_url=OH_URL, locator="Introduction",
+                 quote="by analyzing the effects of photon loss, phase noise, and crosstalk",
+                 supports=["bottlenecks.dominant_errors"]),
+        Evidence(source_url=OH_URL, locator="Introduction",
+                 quote="the most common noise sources in optical platforms",
+                 supports=["platform.modality"]),
+        Evidence(source_url=OH_URL, locator="Supplement, phase-noise discussion (Fig. S1)",
+                 quote="the effect is not very significant",
+                 supports=["bottlenecks.dominant_errors"]),
+    ],
+    notes=(
+        "Its phase-noise examples use Gaussian standard deviations of 1 and 2 degrees ('not very significant' at "
+        "2 degrees). That noise acts on the input-state phases, not on a local-oscillator drift, so it does not test "
+        "the drift range (up to ~0.5 rad) explored in the simulator. Only parts of the paper were read."
+    ),
 )
 
 GRAPH = KnowledgeGraph(
-    nodes=[KOLLAR_NODE, PDH_PAPER_NODE, JIANG_NODE],
+    nodes=[KOLLAR_NODE, PDH_PAPER_NODE, ROBUST_PAPER_NODE, JIANG_NODE, OH_PAPER_NODE],
     links=[
         BottleneckLink(
             solver_id=PDH_PAPER_NODE.seminar_id,
             target_id=JIANG_NODE.seminar_id,
             asserted_by="app_author",
             rationale=(
-                "PDH removes dependence on absolute phase, which may address the LO-phase-noise fragility that "
-                "the Jiang node lists as open. UNVERIFIED PREMISE: that open problem is the app author's "
-                "transcription of the talk; the Jiang node has no source attached. "
+                "SPECULATION by the app author: PDH-style phase immunity might matter if squeezed or entangled "
+                "readouts met large phase drift. Neither source says phase drift limits Jiang's scheme: the Oh et "
+                "al. paper reports the advantage robust to the 1-2 degree phase noise it tests, and the theorems "
+                "on the talk slide contain no phase term. "
                 "DERIVED HERE, not in either source: for ideal heterodyne detection (vacuum noise only) the gain "
                 "from squeezing a tone is capped at 3 dB (pdh.squeezing_gain); real amplifier noise lowers it. "
                 "Neither source makes this connection."

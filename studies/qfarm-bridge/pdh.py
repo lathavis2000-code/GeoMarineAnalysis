@@ -43,6 +43,7 @@ class PDHConfig:
     side_ratio: float = 1.0       # E+/E0 = E-/E0
     noise: float = 0.3            # std per IQ quadrature of each tone, same units as E
     coupling: float = 1.0         # ASSUMPTION: kappa_ext/kappa (1 = lossless reflection)
+    imbalance: float = 1.0        # E+/E- (1 = balanced sidebands; the talk's "sideband imbalance" error)
 
     @property
     def tones(self):
@@ -61,7 +62,7 @@ def tone_fields(cfg: PDHConfig, qubit_state: str, alpha=0.0, beta=0.0):
     """
     shift = {"g": -cfg.chi, "e": +cfg.chi}[qubit_state]
     e0 = cfg.e_carrier
-    amps_in = (cfg.side_ratio * e0, e0, cfg.side_ratio * e0)
+    amps_in = (cfg.side_ratio * e0, e0, cfg.side_ratio * e0 * cfg.imbalance)
     phase_in = (np.pi, 0.0, 0.0)            # phi- = phi0 + pi, phi+ = phi0   (S10)
     diff = (-1.0, 0.0, 1.0)                 # S21
     out = []
@@ -89,6 +90,16 @@ def scissors_phase(v_minus, v0, v_plus):
 def differential_phase_two_tone(v_minus, v0):
     """phi0 - phi- : the two-tone (carrier + lower sideband) quantity of the paper's Fig. 2(c)."""
     return np.angle(v0 * np.conj(v_minus))
+
+
+def scissors_quadrature(v_minus, v0, v_plus):
+    """S_Q = E- E+ E0^2 sin(Sigma) = Im(v0^2 conj(v-) conj(v+)).
+
+    The "scissors phase 2.0" on the talk slide ("easy to compute: +/-, x of heterodyne components;
+    never directly find Sigma"). The paper behind it (arXiv:2608.21512) was read only as an abstract,
+    so this follows the slide's formula, not that paper's derivation.
+    """
+    return np.imag(v0 * v0 * np.conj(v_minus) * np.conj(v_plus))
 
 
 def noisy_tones(cfg: PDHConfig, qubit_state, alpha, beta, rng):
@@ -191,3 +202,69 @@ def tone_phase_noise_var(amp, r, misalign=0.0, loss=0.0, detection="heterodyne")
 def squeezing_gain(r, misalign=0.0, loss=0.0, detection="heterodyne"):
     """Phase-noise variance of a coherent tone divided by that of a squeezed tone (same detection)."""
     return tone_phase_noise_var(1.0, 0.0, 0.0, 0.0, detection) / tone_phase_noise_var(1.0, r, misalign, loss, detection)
+
+
+# ------------------------------------------------------------------ systematic-error table
+
+OBSERVABLES = ("Heterodyne carrier phase", "PDH error signal", "Scissors phase", "Scissors quadrature")
+ERRORS = ("Global phase", "Modulation phase", "Sideband imbalance", "Path length")
+
+
+def _apply_error(cfg: PDHConfig, v, error: str, strength: float, imbalance: float):
+    vm, v0, vp = v
+    if error == "Global phase":
+        ph = np.exp(1j * strength)
+        return vm * ph, v0 * ph, vp * ph
+    if error == "Modulation phase":          # differential mode: opposite phases on the sidebands (S21)
+        return vm * np.exp(-1j * strength), v0, vp * np.exp(1j * strength)
+    if error == "Sideband imbalance":        # lower sideband amplitude scaled
+        return vm * imbalance, v0, vp
+    if error == "Path length":               # phase proportional to tone frequency (S2.4)
+        f = cfg.f_m / cfg.f0
+        return (vm * np.exp(1j * strength * (1 - f)), v0 * np.exp(1j * strength), vp * np.exp(1j * strength * (1 + f)))
+    raise ValueError(error)
+
+
+def _observable(name: str, v):
+    vm, v0, vp = v
+    if name == "Heterodyne carrier phase":
+        return v0, "angle"
+    if name == "PDH error signal":
+        return pdh_error_signal(vm, v0, vp), "vector"
+    if name == "Scissors phase":
+        return v0 * v0 * np.conj(vm) * np.conj(vp), "angle"
+    if name == "Scissors quadrature":
+        return complex(scissors_quadrature(vm, v0, vp)), "vector"
+    raise ValueError(name)
+
+
+def systematic_error_table(cfg: PDHConfig = PDHConfig(), qubit_state="e", strength=0.9, imbalance=0.6):
+    """Which observables survive which systematic errors, derived from the model.
+
+    Labels: "immune", "mostly immune" (change < 1% of the error strength), "scale only" (direction/sign
+    kept, magnitude changed), "affected", and "n/a" (heterodyne carrier phase does not involve the sidebands).
+    Compare with the "Systematic Error Syndromes" table on the Kollár talk slide; the slide's last row
+    (scissors phase 2.0) was hidden by the video subtitle, so that row here is model-derived only.
+    """
+    base_v = tone_fields(cfg, qubit_state)
+    out = {}
+    for obs in OBSERVABLES:
+        base, kind = _observable(obs, base_v)
+        row = {}
+        for err in ERRORS:
+            if obs == "Heterodyne carrier phase" and err in ("Modulation phase", "Sideband imbalance"):
+                row[err] = "n/a"
+                continue
+            new, _ = _observable(obs, _apply_error(cfg, base_v, err, strength, imbalance))
+            ang = abs(np.angle(new / base)) if abs(new) > 0 else np.pi
+            mag = abs(abs(new) - abs(base)) / abs(base)
+            if ang < 1e-9 and (kind == "angle" or mag < 1e-9):
+                row[err] = "immune"
+            elif ang < 1e-9:
+                row[err] = "scale only"
+            elif ang / strength < 0.01:
+                row[err] = "mostly immune"
+            else:
+                row[err] = "affected"
+        out[obs] = row
+    return out
