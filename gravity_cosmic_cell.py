@@ -430,3 +430,197 @@ ui2 = widgets.interactive(
         description="Runs/setting for histogram:", style=_style, layout=_lay, continuous_update=False),
 )
 display(ui2)
+
+
+# =========================================================================
+# TOMOGRAPHY-FREE WITNESS COMPARISON at equal total shots
+# =========================================================================
+# Three entanglement tests, each valid for ANY separable state, none needs
+# a reconstructed rho:
+#   Fidelity : F_hat > B_t           (9 Pauli settings; the witness above)
+#   CHSH     : S > 2                 (4 settings, axes tuned to the target)
+#   Trace    : sum_k E(u_k, v_k) > 1 (3 settings along the target's principal
+#              correlation axes; from  ||T||_1 <= 1  for separable states)
+# T is the 3x3 correlation matrix T_ij = <sigma_i x sigma_j> of the ideal
+# (alpha=1, no-burst) state. All share one budget of total raw runs, split
+# evenly over each test's settings, and the same veto/readout model.
+def _axis_unitary(n):
+  n = np.asarray(n, float)
+  n = n / np.linalg.norm(n)
+  w, v = np.linalg.eigh(n[0] * X + n[1] * Y + n[2] * Z)  # ascending: -1, +1
+  return np.array([v[:, 1], v[:, 0]]).conj()  # rows <+n|, <-n|; outcome 0 = +1
+
+
+def _witness_plans(t_m):
+  proj = _target(t_m)[0]
+  T = np.array([[np.trace(proj @ kron(PAULIS[i], PAULIS[j])).real for j in (1, 2, 3)]
+                for i in (1, 2, 3)])
+  U, s, Vh = np.linalg.svd(T)
+  V = Vh.T
+  trace = dict(terms=[(1.0, U[:, k], V[:, k]) for k in range(3)], bound=1.0, ideal=float(s.sum()))
+  N = np.hypot(s[0], s[1])
+  b = (s[0] * V[:, 0] + s[1] * V[:, 1]) / N
+  bp = (s[0] * V[:, 0] - s[1] * V[:, 1]) / N
+  chsh = dict(terms=[(1.0, U[:, 0], b), (1.0, U[:, 0], bp), (1.0, U[:, 1], b), (-1.0, U[:, 1], bp)],
+              bound=2.0, ideal=float(2 * N))
+  return trace, chsh
+
+
+def _plan_expectation(rho, plan):
+  """Exact (infinite-shot) value of a plan's statistic on rho."""
+  tot = 0.0
+  for w, na, nb in plan["terms"]:
+    O = kron(sum(c * P for c, P in zip(na, (X, Y, Z))), sum(c * P for c, P in zip(nb, (X, Y, Z))))
+    tot += w * np.real(np.trace(rho @ O))
+  return tot
+
+
+def _simulate_plan(rho, plan, n, eps, reps, rng):
+  c1 = np.array([[1 - eps, eps], [eps, 1 - eps]])
+  c2 = kron(c1, c1)
+  tot, var = np.zeros(reps), np.zeros(reps)
+  for w, na, nb in plan["terms"]:
+    U = kron(_axis_unitary(na), _axis_unitary(nb))
+    p = np.clip(np.real(np.diag(U @ rho @ U.conj().T)), 0, None)
+    c = rng.multinomial(n, c2 @ (p / p.sum()), size=reps)
+    E = (c[:, 0] - c[:, 1] - c[:, 2] + c[:, 3]) / n
+    tot += w * E
+    var += (1 - E**2 + 1.0 / n) / n
+  return tot, (tot - plan["bound"]) / np.sqrt(var)
+
+
+WITNESSES = ("fidelity", "chsh", "trace")
+_SETTINGS = {"fidelity": 9, "chsh": 4, "trace": 3}
+
+
+def _witness_z(kind, h_alpha, veto, total_runs, reps, rng, P):
+  clean, burst = _run_states(h_alpha, P["spurious"], P["flux"], P["channel"], P["corr"], P["t_m"], P["dscale"])
+  rho, kept = _ensemble(clean, burst, P["p_hit"], P["eta"], P["f_false"], veto)
+  n = max(2, int(round(total_runs * kept)) // _SETTINGS[kind])
+  if kind == "fidelity":
+    _, coef, bound, _ = _target(P["t_m"])
+    return _simulate(rho, coef, bound, n, P["eps"], reps, rng)[1]
+  trace, chsh = _witness_plans(P["t_m"])
+  return _simulate_plan(rho, trace if kind == "trace" else chsh, n, P["eps"], reps, rng)[1]
+
+
+def _comparison_self_check():
+  rng = np.random.default_rng(3)
+  for t_m in (3.0, 4.5):
+    trace, chsh = _witness_plans(t_m)
+    proj = _target(t_m)[0]
+    assert abs(_plan_expectation(proj, chsh) - chsh["ideal"]) < 1e-9, "CHSH settings miss 2*sqrt(s1^2+s2^2)"
+    assert abs(_plan_expectation(proj, trace) - trace["ideal"]) < 1e-9, "trace settings miss ||T||_1"
+    worst_s = worst_w = -9.0
+    for _ in range(2000):  # separable = convex mixtures of product pure states
+      rho = np.zeros((4, 4), dtype=complex)
+      for wgt in rng.dirichlet(np.ones(3)):
+        a, b = rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))
+        v = kron((a / np.linalg.norm(a))[:, None], (b / np.linalg.norm(b))[:, None])
+        rho += wgt * (v @ v.conj().T)
+      worst_s = max(worst_s, _plan_expectation(rho, chsh))
+      worst_w = max(worst_w, _plan_expectation(rho, trace))
+    assert worst_s <= 2 + 1e-9 and worst_w <= 1 + 1e-9, (worst_s, worst_w)
+  P = dict(spurious=0.0, flux=0.35, channel="relaxation", corr=1.0, t_m=3.0,
+           p_hit=0.0, eta=0.9, f_false=0.05, eps=0.0, dscale=1.0)
+  for kind in ("chsh", "trace"):
+    plan = _witness_plans(3.0)[0 if kind == "trace" else 1]
+    clean = _run_states(1.0, 0.0, 0.35, "relaxation", 1.0, 3.0, 1.0)[0]
+    val = np.mean(_simulate_plan(clean, plan, 4000, 0.0, 200, rng)[0])
+    assert abs(val - _plan_expectation(clean, plan)) < 0.02, f"{kind} estimator biased"
+  for kind in WITNESSES:
+    z0 = _witness_z(kind, 0.0, False, 9000, 300, rng, P)
+    assert np.mean(z0 > 3.0) < 0.01, f"{kind}: false alarms under classical alpha=0"
+  print("Comparison self-checks passed: settings reach ideal values, separable states never exceed "
+        "the bounds, estimators unbiased, no false alarms at alpha=0.")
+
+
+_comparison_self_check()
+
+
+def compare_explorer(
+    alpha_true=1.0,
+    t_meas=3.0,
+    burst_flux=0.35,
+    burst_corr=1.0,
+    p_hit=0.30,
+    use_veto=True,
+    veto_eff=0.90,
+    false_veto=0.05,
+    readout_err=0.02,
+    spurious_coupling=0.0,
+    dephase_scale=1.0,
+    z_threshold=3.0,
+    total_runs=900,
+):
+  P = dict(spurious=spurious_coupling, flux=burst_flux, channel="relaxation",
+           corr=burst_corr, t_m=t_meas, p_hit=p_hit, eta=veto_eff,
+           f_false=false_veto, eps=readout_err, dscale=dephase_scale)
+  rng = np.random.default_rng(11)
+  trace, chsh = _witness_plans(t_meas)
+  bound_f = _target(t_meas)[2]
+  style = {
+      "fidelity": ("#2980b9", f"Fidelity, 9 settings (ideal F-B={1 - bound_f:.2f})"),
+      "chsh": ("#c0392b", f"CHSH, 4 settings (ideal S={chsh['ideal']:.2f}, bound 2)"),
+      "trace": ("#27ae60", f"Trace-norm, 3 settings (ideal W={trace['ideal']:.2f}, bound 1)"),
+  }
+  Ns = [30, 100, 300, 1000, 3000, 10000, 30000]
+  fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.6), dpi=110)
+  for k in WITNESSES:
+    col, lab = style[k]
+    pw = [np.mean(_witness_z(k, alpha_true, use_veto, n, 300, rng, P) > z_threshold) for n in Ns]
+    fa = [np.mean(_witness_z(k, 0.0, use_veto, n, 300, rng, P) > z_threshold) for n in Ns]
+    ax1.plot(Ns, pw, "-", marker="o", color=col, lw=2, label=lab)
+    ax1.plot(Ns, fa, "--", marker="x", color=col, lw=1.4, alpha=0.8)
+    ps = np.linspace(0, 1, 11)
+    pp = [np.mean(_witness_z(k, alpha_true, use_veto, total_runs, 300, rng, dict(P, p_hit=p)) > z_threshold)
+          for p in ps]
+    ax2.plot(ps, pp, "-", marker="o", color=col, lw=2, label=lab)
+  ax1.set_xscale("log")
+  ax1.set_ylim(-0.03, 1.03)
+  ax1.set_xlabel("TOTAL raw runs (split evenly over each test's settings)")
+  ax1.set_ylabel(f"P(claim 'entangled' | z > {z_threshold:g})")
+  ax1.set_title("SIMULATED: power (solid) / false alarms at alpha=0 (dashed)", fontweight="bold")
+  ax1.grid(alpha=0.3)
+  ax1.legend(loc="lower right", fontsize=7.5)
+  ax2.set_ylim(-0.03, 1.03)
+  ax2.axhline(0.9, color="k", ls=":", lw=1)
+  ax2.set_xlabel("P(burst hits a run)")
+  ax2.set_ylabel("Power")
+  ax2.set_title(f"Power vs burst rate at {total_runs} total runs, veto {'on' if use_veto else 'off'}",
+                fontweight="bold")
+  ax2.grid(alpha=0.3)
+  ax2.legend(loc="lower left", fontsize=7.5)
+  plt.tight_layout()
+  plt.show()
+
+
+ui3 = widgets.interactive(
+    compare_explorer,
+    alpha_true=widgets.FloatSlider(value=1.0, min=0.2, max=1.0, step=0.1,
+        description="True alpha under H1:", style=_style, layout=_lay, continuous_update=False),
+    t_meas=widgets.FloatSlider(value=3.0, min=1.0, max=8.0, step=0.25,
+        description="Measurement time:", style=_style, layout=_lay, continuous_update=False),
+    burst_flux=widgets.FloatSlider(value=0.35, min=0.0, max=0.6, step=0.05,
+        description="Burst strength:", style=_style, layout=_lay, continuous_update=False),
+    burst_corr=widgets.FloatSlider(value=1.0, min=0.0, max=1.0, step=0.1,
+        description="Burst correlation c:", style=_style, layout=_lay, continuous_update=False),
+    p_hit=widgets.FloatSlider(value=0.30, min=0.0, max=1.0, step=0.05,
+        description="P(burst hits a run):", style=_style, layout=_lay, continuous_update=False),
+    use_veto=widgets.Checkbox(value=True, description="Apply muon veto"),
+    veto_eff=widgets.FloatSlider(value=0.90, min=0.0, max=1.0, step=0.05,
+        description="Muon-veto efficiency:", style=_style, layout=_lay, continuous_update=False),
+    false_veto=widgets.FloatSlider(value=0.05, min=0.0, max=0.5, step=0.01,
+        description="False-veto rate:", style=_style, layout=_lay, continuous_update=False),
+    readout_err=widgets.FloatSlider(value=0.02, min=0.0, max=0.15, step=0.01,
+        description="Readout flip prob (uncorrected):", style=_style, layout=_lay, continuous_update=False),
+    spurious_coupling=widgets.FloatSlider(value=0.0, min=0.0, max=1.0, step=0.05,
+        description="Spurious non-gravity ZZ coupling (fraction of G):", style=_style, layout=_lay, continuous_update=False),
+    dephase_scale=widgets.FloatSlider(value=1.0, min=0.0, max=1.0, step=0.1,
+        description="Classical-gravity dephasing scale:", style=_style, layout=_lay, continuous_update=False),
+    z_threshold=widgets.FloatSlider(value=3.0, min=1.0, max=6.0, step=0.5,
+        description="Decision threshold z:", style=_style, layout=_lay, continuous_update=False),
+    total_runs=widgets.IntSlider(value=900, min=90, max=30000, step=90,
+        description="Total runs for right panel:", style=_style, layout=_lay, continuous_update=False),
+)
+display(ui3)
