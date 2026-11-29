@@ -48,3 +48,39 @@ def test_evidence_marks_node_verified():
 def test_asserted_by_is_restricted():
     with pytest.raises(ValidationError):
         K.BottleneckLink(solver_id="a", target_id="b", asserted_by="llm", rationale="r")
+
+
+def test_link_rationale_flags_unverified_premise_and_derived_claim():
+    r = K.GRAPH.links[0].rationale
+    assert "UNVERIFIED PREMISE" in r and "DERIVED HERE" in r
+    assert not K.GRAPH.node(K.GRAPH.links[0].target_id).verified   # the premise really is unverified
+
+
+def test_node_kinds():
+    assert K.PDH_PAPER_NODE.kind == "paper"
+    assert K.KOLLAR_NODE.kind == "seminar" and K.JIANG_NODE.kind == "seminar"
+
+
+def test_evidence_is_per_field_not_per_node():
+    n = K.PDH_PAPER_NODE
+    assert set(n.supported_fields) == {
+        "platform.degrees_of_freedom", "formalism.hamiltonian_type", "formalism.symmetries_or_invariants",
+        "bottlenecks.dominant_errors", "bottlenecks.solved_bottleneck", "bottlenecks.open_bottleneck",
+    }
+    assert set(n.unsupported_fields) == {"platform.modality", "platform.regime", "formalism.key_operators"}
+    assert set(n.supported_fields) | set(n.unsupported_fields) == set(K.TRACKED_FIELDS)
+    # unverified nodes support nothing
+    assert K.KOLLAR_NODE.supported_fields == [] and K.JIANG_NODE.supported_fields == []
+
+
+def test_every_quote_supports_at_least_one_field():
+    assert all(e.supports for e in K.PDH_PAPER_NODE.evidence)
+
+
+def test_unknown_supported_field_rejected():
+    with pytest.raises(ValidationError):
+        K.Evidence(source_url="https://example.org", supports=["platform.colour"])
+
+
+def test_talk_note_does_not_overclaim_from_one_search():
+    assert "weak evidence" in K.KOLLAR_NODE.notes

@@ -46,3 +46,13 @@ def test_classical_and_squeezed_tiles_show_the_closed_form():
     assert by_label["Classical (at max drift)"].value == f"{classical:.2e}"
     assert by_label["Squeezed + standard homodyne"].value == f"{squeezed:.2e}"
     assert by_label["Squeezed + standard homodyne"].delta == P.mse_change_text(squeezed, classical)
+
+
+def test_graph_tab_labels_papers_and_shows_per_field_coverage():
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    assert any("papers" in s.value for s in at.subheader)
+    assert any("Source quotes for 6/9 fields" in s.value for s in at.success)
+    captions = " ".join(c.value for c in at.caption)
+    assert "📄 Paper" in captions and "🎤 Seminar" in captions
+    assert "platform.modality" in captions                      # the fields still without a quote are listed
+    assert any("UNVERIFIED PREMISE" in i.value for i in at.info)
