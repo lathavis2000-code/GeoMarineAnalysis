@@ -44,15 +44,19 @@ with tab_sim:
     sw = P.sweep(alpha, squeeze_db, kappa, max_drift, pilot_amp, int(n_pilot), n_mc=int(n_mc))
     xs = sw.drifts
 
-    def delta_text(name):
-        return P.mse_change_text(sw.mse[name][-1], sw.mse["classical"][-1])
+    # Classical and squeezed tiles use the exact closed form (no sampling noise); the lock has no closed
+    # form, so its tile is Monte Carlo (standard error shown in the help text) compared with exact classical.
+    tile = {"classical": sw.analytic["classical"][-1], "squeezed": sw.analytic["squeezed"][-1],
+            "bridge": sw.mse["bridge"][-1]}
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("Classical (at max drift)", f"{sw.mse['classical'][-1]:.2e}")
-    c2.metric("Squeezed + standard homodyne", f"{sw.mse['squeezed'][-1]:.2e}", delta_text("squeezed"),
-              delta_color="inverse")
-    c3.metric("Squeezed + pilot-tone lock", f"{sw.mse['bridge'][-1]:.2e}", delta_text("bridge"),
-              delta_color="inverse")
+    c1.metric("Classical (at max drift)", f"{tile['classical']:.2e}", help="Exact closed form.")
+    c2.metric("Squeezed + standard homodyne", f"{tile['squeezed']:.2e}",
+              P.mse_change_text(tile["squeezed"], tile["classical"]), delta_color="inverse",
+              help="Exact closed form.")
+    c3.metric("Squeezed + pilot-tone lock", f"{tile['bridge']:.2e}",
+              P.mse_change_text(tile["bridge"], tile["classical"]), delta_color="inverse",
+              help=f"Monte Carlo (no closed form): ±{2 * sw.se['bridge'][-1]:.1e} (2 s.e.).")
 
     if sw.crossover is None:
         st.caption("Squeezing gives no advantage over a coherent probe at these parameters (loss too high or squeezing too low).")

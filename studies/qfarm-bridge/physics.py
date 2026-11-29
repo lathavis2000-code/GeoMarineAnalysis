@@ -135,6 +135,7 @@ class Sweep:
     se: dict    # name -> array of standard errors
     guess_zero: float   # MSE of always answering 0 (= alpha^2)
     crossover: float | None  # analytic drift where squeezing stops helping
+    analytic: dict           # name -> exact per-shot MSE (classical and squeezed only; the lock has no closed form)
 
 
 def sweep(alpha, squeeze_db, kappa, max_drift, pilot_amp, n_pilot=1, n_points=15, n_mc=20000, seed=42) -> Sweep:
@@ -148,12 +149,17 @@ def sweep(alpha, squeeze_db, kappa, max_drift, pilot_amp, n_pilot=1, n_points=15
             mse[k].append(m)
             se[k].append(d)
     r = squeeze_r_from_db(squeeze_db)
+    analytic = {
+        "classical": np.array([mse_single_shot_analytic(alpha, 0.0, kappa, s) for s in drifts]),
+        "squeezed": np.array([mse_single_shot_analytic(alpha, r, kappa, s) for s in drifts]),
+    }
     return Sweep(
         drifts,
         {k: np.array(v) for k, v in mse.items()},
         {k: np.array(v) for k, v in se.items()},
         float(alpha**2),
         crossover_sigma(alpha, r, kappa),
+        analytic,
     )
 
 
