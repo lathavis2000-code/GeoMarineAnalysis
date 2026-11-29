@@ -82,22 +82,29 @@ _H = lambda a: -1j * (_lm(a * G_GRAV * ZZ) - _rm(a * G_GRAV * ZZ))
 _DEPH_LOCAL = _dissipator(on1(Z)) + _dissipator(on2(Z))
 
 
-def solve(alpha, flux, t_strike, channel="relaxation", corr=0.0):
-  """Exact (RK4, tiny step) evolution. Returns t[N+1], rho[N+1,4,4]."""
-  A = _H(alpha) + (1 - alpha) * GAMMA_CL * _DEPH_LOCAL
+def solve(alpha, flux, t_strike, channel="relaxation", corr=0.0,
+          t_end=T_WIN, n_steps=N_STEPS, spurious=0.0, dephase_scale=1.0):
+  """Exact (RK4, tiny step) evolution. Returns t[N+1], rho[N+1,4,4].
+
+  `spurious` adds a non-gravitational coherent ZZ coupling (stray EM or
+  Casimir-like) of strength spurious*G_GRAV that is present whatever alpha is.
+  `dephase_scale` rescales the (1-alpha) local-dephasing stand-in for classical
+  gravity (0 = a noiseless alpha=0 world).
+  """
+  A = _H(alpha + spurious) + (1 - alpha) * GAMMA_CL * dephase_scale * _DEPH_LOCAL
   B = flux * _burst_superop(channel, corr)
-  h = T_WIN / N_STEPS
-  ts = np.linspace(0.0, T_WIN, N_STEPS + 1)
+  h = t_end / n_steps
+  ts = np.linspace(0.0, t_end, n_steps + 1)
 
   def g(t):
-    onset = 1.0 / (1.0 + np.exp(-(t - t_strike) / ONSET_W))
+    onset = 0.5 * (1.0 + np.tanh(0.5 * (t - t_strike) / ONSET_W))
     return onset * np.exp(-max(t - t_strike, 0.0) / TAU_CR)
 
   def f(v, t):
     return A @ v + g(t) * (B @ v)
 
   v = RHO0.reshape(16).copy()
-  out = np.empty((N_STEPS + 1, 16), dtype=complex)
+  out = np.empty((n_steps + 1, 16), dtype=complex)
   for i, t in enumerate(ts):
     out[i] = v
     k1 = f(v, t)
@@ -205,3 +212,221 @@ ui = widgets.interactive(
     show_clean_ref=widgets.Checkbox(value=True, description="Overlay no-burst reference"),
 )
 display(ui)
+
+
+# =========================================================================
+# MEASUREMENT LAYER: finite shots, muon veto, readout error, witness test
+# =========================================================================
+# The experimenter never sees rho. They run many repeated runs, measure Pauli
+# bases (9 settings for 2 qubits), and test the fidelity witness
+#     F_hat = <psi_t|rho|psi_t>  >  B_t = largest Schmidt coeff^2 of psi_t,
+# where psi_t is the ideal (alpha=1, no-burst) state. F > B_t is impossible
+# for any separable state, so it certifies entanglement. Decision rule:
+#     claim "entangled" if (F_hat - B_t) / SE > z_threshold.
+# A burst hits a run with probability p_hit at a random time before the
+# measurement. A muon veto flags bursts with efficiency veto_eff and flags
+# clean runs by mistake with false_veto; flagged runs are discarded, which
+# purifies the ensemble but costs shots.
+from functools import lru_cache
+
+PAULIS = [I2, X, Y, Z]
+_HAD = np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2)
+_ROT = {1: _HAD, 2: _HAD @ np.diag([1, -1j]), 3: np.eye(2, dtype=complex)}  # X, Y, Z
+
+
+def _target(t_m):
+  """Ideal clean alpha=1 state at time t_m, its Pauli coefficients, and B_t."""
+  psi = np.exp(-1j * G_GRAV * t_m * np.diag(ZZ).real) * psi0[:, 0]
+  conc = 2 * abs(psi[0] * psi[3] - psi[1] * psi[2])
+  bound = 0.5 * (1 + np.sqrt(max(1 - conc * conc, 0.0)))
+  proj = np.outer(psi, psi.conj())
+  coef = {}
+  for i in range(4):
+    for j in range(4):
+      if (i, j) == (0, 0):
+        continue
+      c = np.trace(proj @ kron(PAULIS[i], PAULIS[j])).real
+      if abs(c) > 1e-9:
+        coef[(i, j)] = c
+  return proj, coef, bound, conc
+
+
+@lru_cache(maxsize=64)
+def _run_states(alpha, spurious, flux, channel, corr, t_m, dscale):
+  """(no-burst state, burst-averaged state) at t_m; burst onset ~ U(0.5, t_m-0.25)."""
+  kw = dict(t_end=t_m, n_steps=max(200, int(t_m * 100)), spurious=spurious,
+            dephase_scale=dscale)
+  clean = solve(alpha, 0.0, 99.0, channel, corr, **kw)[1][-1]
+  strikes = np.linspace(0.5, t_m - 0.25, 10)
+  burst = np.mean(
+      [solve(alpha, flux, ts, channel, corr, **kw)[1][-1] for ts in strikes],
+      axis=0,
+  )
+  return clean, burst
+
+
+def _ensemble(clean, burst, p_hit, eta, f_false, veto):
+  if veto:
+    wb, wc = p_hit * (1 - eta), (1 - p_hit) * (1 - f_false)
+  else:
+    wb, wc = p_hit, 1 - p_hit
+  kept = wb + wc
+  return (wc * clean + wb * burst) / kept, kept
+
+
+def _basis_probs(rho, eps):
+  c1 = np.array([[1 - eps, eps], [eps, 1 - eps]])
+  c2 = kron(c1, c1)  # symmetric readout flips, deliberately NOT corrected
+  out = {}
+  for a in (1, 2, 3):
+    for b in (1, 2, 3):
+      U = kron(_ROT[a], _ROT[b])
+      p = np.clip(np.real(np.diag(U @ rho @ U.conj().T)), 0, None)
+      out[(a, b)] = c2 @ (p / p.sum())
+  return out
+
+
+def _simulate(rho, coef, bound, n_eff, eps, reps, rng):
+  """`reps` independent experiments, n_eff kept shots per setting."""
+  cnt = {k: rng.multinomial(n_eff, p, size=reps) for k, p in _basis_probs(rho, eps).items()}
+  m = {}
+  for (a, b), c in cnt.items():
+    m[(a, b, "ab")] = (c[:, 0] - c[:, 1] - c[:, 2] + c[:, 3]) / n_eff
+    m[(a, b, "a")] = (c[:, 0] + c[:, 1] - c[:, 2] - c[:, 3]) / n_eff
+    m[(a, b, "b")] = (c[:, 0] - c[:, 1] + c[:, 2] - c[:, 3]) / n_eff
+  F, var = np.full(reps, 0.25), np.zeros(reps)
+  for (i, j), c in coef.items():
+    if i and j:
+      est, n = m[(i, j, "ab")], n_eff
+    elif i:
+      est, n = np.mean([m[(i, b, "a")] for b in (1, 2, 3)], axis=0), 3 * n_eff
+    else:
+      est, n = np.mean([m[(a, j, "b")] for a in (1, 2, 3)], axis=0), 3 * n_eff
+    F += 0.25 * c * est
+    var += (0.25 * c) ** 2 * (1 - est**2 + 1.0 / n) / n
+  return F, (F - bound) / np.sqrt(var)
+
+
+def _config_stats(h_alpha, veto, n_raw, reps, rng, P):
+  clean, burst = _run_states(h_alpha, P["spurious"], P["flux"], P["channel"], P["corr"], P["t_m"], P["dscale"])
+  rho, kept = _ensemble(clean, burst, P["p_hit"], P["eta"], P["f_false"], veto)
+  proj, coef, bound, _ = _target(P["t_m"])
+  F, z = _simulate(rho, coef, bound, max(2, int(round(n_raw * kept))), P["eps"], reps, rng)
+  return z, kept, float(np.real(np.trace(proj @ rho))), bound
+
+
+def _measurement_self_check():
+  rng = np.random.default_rng(0)
+  for t_m in (3.0, 4.5):
+    proj, coef, bound, conc = _target(t_m)
+    assert abs(np.log2(1 + conc) - log_negativity(proj[None])[0]) < 1e-9
+    worst = 0.0
+    for _ in range(3000):  # random pure product states can't beat the bound
+      a, b = rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))
+      v = kron((a / np.linalg.norm(a))[:, None], (b / np.linalg.norm(b))[:, None])
+      worst = max(worst, np.real(v.conj().T @ proj @ v)[0, 0])
+    assert worst <= bound + 1e-9, f"separable fidelity {worst} exceeds bound {bound}"
+  P = dict(spurious=0.0, flux=0.35, channel="relaxation", corr=1.0, t_m=3.0,
+           p_hit=0.0, eta=0.9, f_false=0.05, eps=0.0, dscale=1.0)
+  F = np.mean(_simulate(_run_states(1.0, 0.0, 0.35, "relaxation", 1.0, 3.0, 1.0)[0],
+                        _target(3.0)[1], _target(3.0)[2], 2000, 0.0, 200, rng)[0])
+  assert abs(F - 1.0) < 0.01, f"F_hat estimator biased: {F}"
+  z0, *_ = _config_stats(0.0, False, 1000, 300, rng, P)
+  assert np.mean(z0 > 3.0) < 0.01, "false alarms under classical (alpha=0)"
+  print("Measurement self-checks passed: witness bound vs random product states, "
+        "estimator unbiased, no false alarms at alpha=0.")
+
+
+_measurement_self_check()
+
+
+def measure_explorer(
+    alpha_true=1.0,
+    t_meas=3.0,
+    burst_flux=0.35,
+    burst_corr=1.0,
+    channel="relaxation",
+    p_hit=0.30,
+    veto_eff=0.90,
+    false_veto=0.05,
+    readout_err=0.02,
+    spurious_coupling=0.0,
+    dephase_scale=1.0,
+    z_threshold=3.0,
+    runs_for_hist=300,
+):
+  P = dict(spurious=spurious_coupling, flux=burst_flux, channel=channel,
+           corr=burst_corr, t_m=t_meas, p_hit=p_hit, eta=veto_eff,
+           f_false=false_veto, eps=readout_err, dscale=dephase_scale)
+  rng = np.random.default_rng(7)
+  _, _, bound, conc = _target(t_meas)
+  cfgs = {
+      "H1 quantum (alpha=%.2f), no veto" % alpha_true: (alpha_true, False, "#c0392b", "-"),
+      "H1 quantum, with veto": (alpha_true, True, "#2980b9", "-"),
+      "H0 classical (alpha=0), no veto": (0.0, False, "#7f8c8d", "--"),
+      "H0 classical, with veto": (0.0, True, "#27ae60", "--"),
+  }
+  Ns = [10, 30, 100, 300, 1000, 3000, 10000]
+  fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.6), dpi=110)
+  zs, info = {}, {}
+  for name, (a, veto, col, ls) in cfgs.items():
+    pw = [np.mean(_config_stats(a, veto, n, 300, rng, P)[0] > z_threshold) for n in Ns]
+    ax1.plot(Ns, pw, ls, marker="o", color=col, lw=2, label=name)
+    z, kept, f_ex, _ = _config_stats(a, veto, runs_for_hist, 600, rng, P)
+    zs[name], info[name] = z, (kept, f_ex)
+  ax1.set_xscale("log")
+  ax1.set_ylim(-0.03, 1.03)
+  ax1.set_xlabel("Raw runs per measurement setting (9 settings)")
+  ax1.set_ylabel(f"P(claim 'entangled' | z > {z_threshold:g})")
+  ax1.set_title("SIMULATED: detection power (solid) and false alarms (dashed)", fontweight="bold")
+  ax1.text(0.02, 0.5, "false-alarm resolution ~ 1/300", transform=ax1.transAxes, fontsize=8, alpha=0.7)
+  ax1.grid(alpha=0.3)
+  ax1.legend(loc="center right", fontsize=8)
+
+  allz = np.concatenate(list(zs.values()))
+  bins = np.linspace(np.percentile(allz, 0.5), np.percentile(allz, 99.5) + 1e-9, 50)
+  for name, (a, veto, col, ls) in cfgs.items():
+    kept, f_ex = info[name]
+    ax2.hist(np.clip(zs[name], bins[0], bins[-1]), bins=bins, histtype="step", lw=2,
+             color=col, ls=ls, label=f"{name} (F={f_ex:.2f}, kept {kept:.0%})")
+  ax2.axvline(z_threshold, color="k", ls=":", lw=1.5, label=f"threshold z={z_threshold:g}")
+  ax2.set_xlabel(r"Witness z-score  $(\hat F - B_t)/SE$")
+  ax2.set_ylabel("Experiments (of 600)")
+  warn = "  [target nearly separable: weak witness]" if conc < 0.3 else ""
+  ax2.set_title(f"z at {runs_for_hist} raw runs/setting; B_t={bound:.2f}{warn}", fontweight="bold")
+  ax2.legend(loc="upper right", fontsize=7.5)
+  ax2.grid(alpha=0.3)
+  plt.tight_layout()
+  plt.show()
+
+
+ui2 = widgets.interactive(
+    measure_explorer,
+    alpha_true=widgets.FloatSlider(value=1.0, min=0.2, max=1.0, step=0.1,
+        description="True alpha under H1:", style=_style, layout=_lay, continuous_update=False),
+    t_meas=widgets.FloatSlider(value=3.0, min=1.0, max=8.0, step=0.25,
+        description="Measurement time:", style=_style, layout=_lay, continuous_update=False),
+    burst_flux=widgets.FloatSlider(value=0.35, min=0.0, max=0.6, step=0.05,
+        description="Burst strength:", style=_style, layout=_lay, continuous_update=False),
+    burst_corr=widgets.FloatSlider(value=1.0, min=0.0, max=1.0, step=0.1,
+        description="Burst correlation c:", style=_style, layout=_lay, continuous_update=False),
+    channel=widgets.Dropdown(options=["relaxation", "depolarizing"], value="relaxation",
+        description="Burst channel:", style=_style),
+    p_hit=widgets.FloatSlider(value=0.30, min=0.0, max=1.0, step=0.05,
+        description="P(burst hits a run):", style=_style, layout=_lay, continuous_update=False),
+    veto_eff=widgets.FloatSlider(value=0.90, min=0.0, max=1.0, step=0.05,
+        description="Muon-veto efficiency:", style=_style, layout=_lay, continuous_update=False),
+    false_veto=widgets.FloatSlider(value=0.05, min=0.0, max=0.5, step=0.01,
+        description="False-veto rate (clean runs lost):", style=_style, layout=_lay, continuous_update=False),
+    readout_err=widgets.FloatSlider(value=0.02, min=0.0, max=0.15, step=0.01,
+        description="Readout flip prob (uncorrected):", style=_style, layout=_lay, continuous_update=False),
+    spurious_coupling=widgets.FloatSlider(value=0.0, min=0.0, max=0.5, step=0.05,
+        description="Spurious non-gravity ZZ coupling (fraction of G):", style=_style, layout=_lay, continuous_update=False),
+    dephase_scale=widgets.FloatSlider(value=1.0, min=0.0, max=1.0, step=0.1,
+        description="Classical-gravity dephasing scale (0 = noiseless alpha=0):", style=_style, layout=_lay, continuous_update=False),
+    z_threshold=widgets.FloatSlider(value=3.0, min=1.0, max=6.0, step=0.5,
+        description="Decision threshold z:", style=_style, layout=_lay, continuous_update=False),
+    runs_for_hist=widgets.IntSlider(value=300, min=30, max=3000, step=30,
+        description="Runs/setting for histogram:", style=_style, layout=_lay, continuous_update=False),
+)
+display(ui2)
