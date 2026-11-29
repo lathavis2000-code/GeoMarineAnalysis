@@ -14,20 +14,6 @@ st.markdown(
     "**toy Gaussian model** (cross-checked against QuTiP in the test suite)."
 )
 
-sb = st.sidebar
-sb.header("Simulation Parameters")
-squeeze_db = sb.slider("Probe Squeezing (dB)", 0.0, 14.0, 9.5, 0.5)
-kappa = sb.slider("Cavity Loss κ (η = e^-κ)", 0.0, 0.40, 0.05, 0.01)
-max_drift = sb.slider("Max LO Phase Drift σ_δφ (rad)", 0.05, 0.50, 0.35, 0.01)
-pilot_amp = sb.slider(
-    "Pilot-tone amplitude β", 0.0, 20.0, 3.0, 0.5,
-    help="Assumed lock mechanism: a known-amplitude tone read through the same LO gives a noisy phase estimate. "
-         "β=0 disables the lock. Cancellation is an output, not an input.",
-)
-n_pilot = sb.number_input("Pilot averaging (tones per shot)", 1, 64, 1)
-alpha = sb.number_input("True Signal Displacement (α)", value=0.05, step=0.01, format="%.3f")
-n_mc = sb.select_slider("Monte-Carlo trials per point", [5_000, 20_000, 100_000], 20_000)
-
 tab_sim, tab_pdh, tab_graph = st.tabs(["Hypothesis Simulator", "Kollár PDH protocol", "Seminar Knowledge Graph"])
 
 with tab_sim:
@@ -41,17 +27,32 @@ with tab_sim:
         "displacement model does not test Jiang's sample-complexity claim."
     )
 
+    r1 = st.columns(4)
+    squeeze_db = r1[0].slider("Probe squeezing (dB)", 0.0, 14.0, 9.5, 0.5)
+    kappa = r1[1].slider("Cavity loss κ (η = e^-κ)", 0.0, 0.40, 0.05, 0.01)
+    max_drift = r1[2].slider("Max LO phase drift σ_δφ (rad)", 0.05, 0.50, 0.35, 0.01)
+    pilot_amp = r1[3].slider(
+        "Pilot-tone amplitude β", 0.0, 20.0, 3.0, 0.5,
+        help="Generic lock mechanism: a known-amplitude tone read through the same LO gives a noisy phase estimate. "
+             "β=0 disables the lock. Cancellation is an output, not an input.",
+    )
+    r2 = st.columns(3)
+    n_pilot = r2[0].number_input("Pilot averaging (tones per shot)", 1, 64, 1)
+    alpha = r2[1].number_input("True signal displacement (α)", value=0.05, step=0.01, format="%.3f")
+    n_mc = r2[2].select_slider("Monte-Carlo trials per point", [5_000, 20_000, 100_000], 20_000)
+
     sw = P.sweep(alpha, squeeze_db, kappa, max_drift, pilot_amp, int(n_pilot), n_mc=int(n_mc))
     xs = sw.drifts
 
-    def ratio_text(name):
-        q = sw.mse["classical"][-1] / sw.mse[name][-1]
-        return f"{q:.1f}× lower MSE than classical" if q >= 1 else f"{1 / q:.1f}× higher MSE than classical"
+    def delta_text(name):
+        return P.mse_change_text(sw.mse[name][-1], sw.mse["classical"][-1])
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Classical (at max drift)", f"{sw.mse['classical'][-1]:.2e}")
-    c2.metric("Squeezed + standard homodyne", f"{sw.mse['squeezed'][-1]:.2e}", ratio_text("squeezed"), delta_color="off")
-    c3.metric("Squeezed + pilot-tone lock", f"{sw.mse['bridge'][-1]:.2e}", ratio_text("bridge"), delta_color="off")
+    c2.metric("Squeezed + standard homodyne", f"{sw.mse['squeezed'][-1]:.2e}", delta_text("squeezed"),
+              delta_color="inverse")
+    c3.metric("Squeezed + pilot-tone lock", f"{sw.mse['bridge'][-1]:.2e}", delta_text("bridge"),
+              delta_color="inverse")
 
     if sw.crossover is None:
         st.caption("Squeezing gives no advantage over a coherent probe at these parameters (loss too high or squeezing too low).")
