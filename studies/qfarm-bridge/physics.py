@@ -13,12 +13,15 @@ Pure numpy (no QuTiP / Streamlit) so it can be unit-tested.  Conventions:
   where phi is the LO phase error of that shot, phi ~ N(0, sigma^2).
 * Estimator: alpha_hat = outcome / sqrt(eta).  Error statistics are per shot.
 
-The "bridge" is an ASSUMED pilot-tone lock, not Kollar's actual protocol: a
+The "bridge" here is a GENERIC pilot-tone lock.  It is NOT Kollar's PDH protocol (that is modelled
+in pdh.py, from arXiv:2512.03138); it is kept as a simple reference for "what would a perfect-ish
+phase lock buy a squeezed homodyne probe": a
 second tone carrying a known displacement beta is read in the same shot (so no
 extra shots) through the same drifting LO, and gives a noisy phase estimate.
 A Wiener-weighted copy of that estimate steers the LO.  Cancellation is
 therefore an output (set by pilot SNR), not a slider, and it has a cost: pilot
-noise.  Replace `bridge_residual_phase` with the real mechanism when known.
+noise.  Caveat from pdh.py: the paper detects its tones by heterodyne, which is phase-insensitive,
+so this homodyne-plus-lock picture is NOT what the paper implements.
 """
 from __future__ import annotations
 

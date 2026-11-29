@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
 
+import pdh as H
 import physics as P
 from knowledge_graph import GRAPH
 
@@ -27,7 +28,7 @@ n_pilot = sb.number_input("Pilot averaging (tones per shot)", 1, 64, 1)
 alpha = sb.number_input("True Signal Displacement (α)", value=0.05, step=0.01, format="%.3f")
 n_mc = sb.select_slider("Monte-Carlo trials per point", [5_000, 20_000, 100_000], 20_000)
 
-tab_sim, tab_graph = st.tabs(["Hypothesis Simulator", "Seminar Knowledge Graph"])
+tab_sim, tab_pdh, tab_graph = st.tabs(["Hypothesis Simulator", "Kollár PDH protocol", "Seminar Knowledge Graph"])
 
 with tab_sim:
     st.subheader("Bridge Hypothesis: Kollár phase-robust readout × Jiang CV squeezed learning")
@@ -35,7 +36,8 @@ with tab_sim:
         "**Unverified synthesis (app author's inference, not stated by either speaker).** "
         "Squeezed probes are fragile to LO phase drift because drift mixes anti-squeezed noise into the readout; "
         "a phase-robust multi-tone readout *might* preserve the advantage. "
-        "The 'bridge' below is an **assumed pilot-tone lock**, not Kollár's protocol, and this single-mode "
+        "The 'bridge' below is a **generic pilot-tone phase lock, not Kollár's PDH protocol** (see the PDH tab for "
+        "that, and for why combining it with squeezing is harder than it looks), and this single-mode "
         "displacement model does not test Jiang's sample-complexity claim."
     )
 
@@ -59,7 +61,7 @@ with tab_sim:
 
     style = {"classical": ("k--", "1. Coherent probe + standard homodyne"),
              "squeezed": ("r-o", "2. Squeezed probe + standard homodyne"),
-             "bridge": ("b-s", "3. Squeezed probe + pilot-tone lock (assumed)")}
+             "bridge": ("b-s", "3. Squeezed probe + generic pilot-tone lock")}
     fig, ax = plt.subplots(figsize=(9, 4.5))
     for k, (fmt, label) in style.items():
         ax.semilogy(xs, sw.mse[k], fmt, ms=4, lw=1.8, label=label)
@@ -102,6 +104,80 @@ with tab_sim:
             "analytic variances match QuTiP."
         )
 
+with tab_pdh:
+    st.subheader("Three-tone PDH readout (Adisa, Lee, Cox & Kollár, arXiv:2512.03138)")
+    st.caption(
+        "Model of the paper's protocol: carrier + two sidebands from one generator, error signal ε = B₊ + B₋ "
+        "(Eq. S16), common-mode phase α cancels, differential-mode β rotates ε (S22–23), scissors phase "
+        "Σ = 2φ₀ − φ₋ − φ₊ is immune to both. Reflection coefficient and noise level are generic assumptions."
+    )
+    c1, c2, c3, c4 = st.columns(4)
+    f_m = c1.slider("Modulation f_m (MHz)", 5, 30, 20)
+    chi_over_kappa = c2.slider("χ/κ", 0.05, 0.5, 0.25, 0.05)
+    noise = c3.slider("Tone noise σ (per quadrature)", 0.05, 1.0, 0.3, 0.05)
+    dt_ns = c4.slider("Timing error up to (ns)", 0, 64, 0)
+    mode = st.radio("Generators", ["free-running (α uniform)", "phase-locked (α = 0)"], horizontal=True)
+
+    cfg = H.PDHConfig(f_m=f_m * 1e6, chi=chi_over_kappa * 0.6e6, noise=noise)
+    beta_max = H.timing_errors(cfg, dt_ns * 1e-9)[1]
+    res = H.simulate_readout(cfg, n_shots=6000, alpha_mode="free" if mode.startswith("free") else "locked",
+                             beta_max=beta_max)
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Heterodyne carrier: assignment error", f"{res['heterodyne']:.1%}")
+    m2.metric("PDH ε (best axis): assignment error", f"{res['pdh']:.1%}")
+    m3.metric("Scissors phase Σ: assignment error", f"{res['scissors']:.1%}")
+    st.caption(f"Differential-mode error range β = ±{beta_max:.2f} rad (β = ω_m Δt).")
+
+    smp = res["samples"]
+    fig3, axs = plt.subplots(1, 3, figsize=(11, 3.4))
+    for st_, col in (("g", "tab:blue"), ("e", "tab:orange")):
+        axs[0].plot(smp["heterodyne"][st_].real[:1500], smp["heterodyne"][st_].imag[:1500], ".", ms=2, color=col)
+        axs[1].plot(smp["pdh"][st_].real[:1500], smp["pdh"][st_].imag[:1500], ".", ms=2, color=col)
+        axs[2].hist(smp["scissors"][st_], bins=60, alpha=0.6, color=col, label=f"|{st_}⟩")
+    axs[0].set_title("Carrier IQ (heterodyne)")
+    axs[1].set_title("PDH (ε_I, ε_Q)")
+    axs[2].set_title("Scissors phase Σ (rad)")
+    axs[2].legend(fontsize=8)
+    for a in axs[:2]:
+        a.set_aspect("equal", adjustable="datalim")
+        a.grid(True, ls=":", alpha=0.5)
+    fig3.tight_layout()
+    st.pyplot(fig3)
+
+    with st.expander("Does PDH improve SNR? (paper: not in the synthetic implementation)"):
+        ratios = np.logspace(-1, 2, 12)
+        snrs = [H.synthetic_pdh_snr(H.PDHConfig(f_m=cfg.f_m, chi=cfg.chi, noise=cfg.noise, side_ratio=r_), 20000)
+                for r_ in ratios]
+        fig4, ax4 = plt.subplots(figsize=(7, 3))
+        ax4.semilogx(ratios, [s_["pdh"] for s_ in snrs], "o-", label="reconstructed PDH ε_Q")
+        ax4.semilogx(ratios, [s_["heterodyne"] for s_ in snrs], "k--", label="heterodyne carrier")
+        ax4.set_xlabel("sideband / carrier amplitude")
+        ax4.set_ylabel("state-separation SNR")
+        ax4.grid(True, ls=":", alpha=0.5)
+        ax4.legend()
+        fig4.tight_layout()
+        st.pyplot(fig4)
+        st.caption("Signal grows with sideband power but SNR saturates at the heterodyne value, because noise enters "
+                   "before the beat is formed (paper S5, Fig. S7). A real gain needs a cryogenic square-law detector.")
+
+    st.markdown("---")
+    st.markdown("#### Extension (not in the paper): what could squeezing add to this protocol?")
+    e1, e2, e3 = st.columns(3)
+    sq_db = e1.slider("Tone squeezing (dB)", 0.0, 14.0, 10.5, 0.5, key="sq_db")
+    mis = e2.slider("Squeezing-angle misalignment (rad)", 0.0, 1.0, 0.0, 0.05)
+    loss_e = e3.slider("Loss κ (η = e^-κ)", 0.0, 0.5, 0.05, 0.01, key="loss_e")
+    r_e = P.squeeze_r_from_db(sq_db)
+    g_het = H.squeezing_gain(r_e, mis, loss_e, "heterodyne")
+    g_hom = H.squeezing_gain(r_e, mis, loss_e, "homodyne")
+    k1, k2 = st.columns(2)
+    k1.metric("Phase-noise gain, heterodyne tones (paper's detection)", f"{10 * np.log10(g_het):+.1f} dB")
+    k2.metric("Phase-noise gain, homodyne", f"{10 * np.log10(g_hom):+.1f} dB")
+    st.caption(
+        "Derived here, not in the paper: heterodyne records both quadratures, so each carries extra vacuum noise and "
+        "the best-case gain from squeezing a tone's phase quadrature is 3 dB at any squeezing level. Larger gains "
+        "need phase-sensitive detection, which reintroduces a reference-phase requirement that PDH was built to remove."
+    )
+
 with tab_graph:
     st.subheader("Extracted Seminar Nodes & Claimed Links")
     st.markdown(
@@ -120,4 +196,8 @@ with tab_graph:
                 "Evidence attached" if node.verified else "⚠ Unverified: no source/quote attached yet")
             st.write(f"**Solved:** `{node.bottlenecks.solved_bottleneck}`")
             st.write(f"**Open:** `{node.bottlenecks.open_bottleneck}`")
+            if node.notes:
+                st.caption(node.notes)
+            for ev in node.evidence:
+                st.caption(f"📎 {ev.locator}: “{ev.quote}” — [source]({ev.source_url})")
             st.json(node.model_dump(), expanded=False)

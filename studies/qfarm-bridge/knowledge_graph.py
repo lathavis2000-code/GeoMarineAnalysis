@@ -51,6 +51,7 @@ class PhysicsNode(BaseModel):
     bottlenecks: NoiseAndBottlenecks
     simulation: SimulationHooks
     evidence: List[Evidence] = Field(default_factory=list)
+    notes: str = ""
 
     @property
     def verified(self) -> bool:
@@ -111,6 +112,60 @@ KOLLAR_NODE = PhysicsNode(
         state_space="bosonic_fock",
         tunable_parameters=["modulation_freq_omega", "pump_amplitude_eps", "kappa_loss"],
     ),
+    notes=(
+        "Transcribed by the app author from the talk; no source attached. The Kollár-group paper arXiv:2512.03138 "
+        "(see PDH_PAPER_NODE) is about PDH qubit readout and does not mention Floquet modulation, topological "
+        "photon pumping or 1/f flux noise, so those fields are not supported by it. A Q-FARM listing for this talk "
+        "was not found in a web search."
+    ),
+)
+
+PDH_URL = "https://arxiv.org/abs/2512.03138"
+PDH_PAPER_NODE = PhysicsNode(
+    seminar_id="arxiv_2512_03138_pdh_readout",
+    speaker="I. Adisa, W. C. Lee, K. C. Cox, A. J. Kollár (University of Maryland)",
+    date="arXiv v2, 19 Dec 2025",
+    title="The Pound-Drever-Hall Method for Superconducting-Qubit Readout",
+    platform=PhysicalPlatform(
+        modality="superconducting_transmon_with_readout_resonator",
+        degrees_of_freedom=["transmon_qubit", "readout_resonator", "three_coherent_microwave_tones"],
+        regime="dispersive_cQED_classical_coherent_probe_heterodyne_detection",
+    ),
+    formalism=MathematicalFormalism(
+        hamiltonian_type="Dispersive_Jaynes_Cummings",
+        key_operators=["a_dag", "a", "sigma_z"],
+        symmetries_or_invariants=[
+            "common_mode_phase_invariance_of_PDH_error_signal",
+            "scissors_phase_invariance_to_common_and_differential_mode",
+        ],
+    ),
+    bottlenecks=NoiseAndBottlenecks(
+        dominant_errors=[
+            "generator_phase_drift",
+            "path_length_drift",
+            "digitizer_timing_error",
+            "sideband_imbalance_from_JPA_gain_profile",
+        ],
+        solved_bottleneck="heterodyne_readout_sensitivity_to_common_mode_phase_drift",
+        open_bottleneck="no_SNR_gain_without_a_cryogenic_square_law_detector",
+    ),
+    simulation=SimulationHooks(
+        recommended_backend="qutip",
+        state_space="three_tone_classical_fields_with_dispersive_qubit_shift",
+        tunable_parameters=["modulation_freq_f_m", "chi_over_kappa", "sideband_ratio", "alpha_common", "beta_differential"],
+    ),
+    evidence=[
+        Evidence(source_url=PDH_URL, locator="Main text, Intro",
+                 quote="consists of three copropagating tones"),
+        Evidence(source_url=PDH_URL, locator="Supplement S2.4",
+                 quote="PDH-style readout is immune to the common-mode component of all of these error processes "
+                       "and only sensitive to the differential-mode component"),
+        Evidence(source_url=PDH_URL, locator="Supplement S5 / Fig. S7",
+                 quote="An actual improvement in SNR will require a cryogenic square-law detector"),
+        Evidence(source_url=PDH_URL, locator="Fig. S7 caption",
+                 quote="inherits all the noise associated with conventional heterodyne readout"),
+    ],
+    notes="Model in pdh.py. The paper does not mention squeezing, entanglement or learning.",
 )
 
 JIANG_NODE = PhysicsNode(
@@ -141,15 +196,17 @@ JIANG_NODE = PhysicsNode(
 )
 
 GRAPH = KnowledgeGraph(
-    nodes=[KOLLAR_NODE, JIANG_NODE],
+    nodes=[KOLLAR_NODE, PDH_PAPER_NODE, JIANG_NODE],
     links=[
         BottleneckLink(
-            solver_id=KOLLAR_NODE.seminar_id,
+            solver_id=PDH_PAPER_NODE.seminar_id,
             target_id=JIANG_NODE.seminar_id,
             asserted_by="app_author",
             rationale=(
-                "Kollár's phase-error-robust readout may address Jiang's open LO-phase-noise fragility. "
-                "Neither speaker is recorded as making this connection."
+                "PDH removes dependence on absolute phase, which may address Jiang's open LO-phase-noise fragility. "
+                "Tension: the paper reads the tones with heterodyne detection, which is phase-insensitive, and the "
+                "squeezing gain under heterodyne is capped at 3 dB (pdh.squeezing_gain). Neither source makes this "
+                "connection."
             ),
             testable_in_sandbox=True,
         )
