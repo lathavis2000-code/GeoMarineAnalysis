@@ -8,13 +8,37 @@ from __future__ import annotations
 
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+
+# Node fields a quote can support. Evidence is per field, not per node: a quote about phase immunity
+# says nothing about, say, the platform's modality.
+TRACKED_FIELDS = (
+    "platform.modality",
+    "platform.degrees_of_freedom",
+    "platform.regime",
+    "formalism.hamiltonian_type",
+    "formalism.key_operators",
+    "formalism.symmetries_or_invariants",
+    "bottlenecks.dominant_errors",
+    "bottlenecks.solved_bottleneck",
+    "bottlenecks.open_bottleneck",
+)
 
 
 class Evidence(BaseModel):
     source_url: str
     quote: Optional[str] = None
     locator: Optional[str] = None  # slide number, timestamp, page
+    supports: List[str] = Field(default_factory=list)  # entries of TRACKED_FIELDS this quote backs
+
+    @field_validator("supports")
+    @classmethod
+    def _known_fields(cls, v):
+        bad = [x for x in v if x not in TRACKED_FIELDS]
+        if bad:
+            raise ValueError(f"unknown field(s) {bad}; expected entries of TRACKED_FIELDS")
+        return v
 
 
 class PhysicalPlatform(BaseModel):
@@ -42,6 +66,7 @@ class SimulationHooks(BaseModel):
 
 
 class PhysicsNode(BaseModel):
+    kind: Literal["seminar", "paper"] = "seminar"
     seminar_id: str
     speaker: str
     date: str
@@ -56,6 +81,16 @@ class PhysicsNode(BaseModel):
     @property
     def verified(self) -> bool:
         return len(self.evidence) > 0
+
+    @property
+    def supported_fields(self) -> List[str]:
+        got = {f for e in self.evidence for f in e.supports}
+        return [f for f in TRACKED_FIELDS if f in got]
+
+    @property
+    def unsupported_fields(self) -> List[str]:
+        got = set(self.supported_fields)
+        return [f for f in TRACKED_FIELDS if f not in got]
 
 
 class BottleneckLink(BaseModel):
@@ -115,13 +150,14 @@ KOLLAR_NODE = PhysicsNode(
     notes=(
         "Transcribed by the app author from the talk; no source attached. The Kollár-group paper arXiv:2512.03138 "
         "(see PDH_PAPER_NODE) is about PDH qubit readout and does not mention Floquet modulation, topological "
-        "photon pumping or 1/f flux noise, so those fields are not supported by it. A Q-FARM listing for this talk "
-        "was not found in a web search."
+        "photon pumping or 1/f flux noise, so those fields are not supported by it. One quick web search did not "
+        "find a Q-FARM listing for this talk; that is weak evidence, not proof it did not happen."
     ),
 )
 
 PDH_URL = "https://arxiv.org/abs/2512.03138"
 PDH_PAPER_NODE = PhysicsNode(
+    kind="paper",
     seminar_id="arxiv_2512_03138_pdh_readout",
     speaker="I. Adisa, W. C. Lee, K. C. Cox, A. J. Kollár (University of Maryland)",
     date="arXiv v2, 19 Dec 2025",
@@ -156,14 +192,24 @@ PDH_PAPER_NODE = PhysicsNode(
     ),
     evidence=[
         Evidence(source_url=PDH_URL, locator="Main text, Intro",
-                 quote="consists of three copropagating tones"),
+                 quote="consists of three copropagating tones",
+                 supports=["platform.degrees_of_freedom"]),
+        Evidence(source_url=PDH_URL, locator="Supplement S2.1",
+                 quote="the Jaynes-Cummings Hamiltonian in Eq. S1 can be approximated",
+                 supports=["formalism.hamiltonian_type"]),
         Evidence(source_url=PDH_URL, locator="Supplement S2.4",
                  quote="PDH-style readout is immune to the common-mode component of all of these error processes "
-                       "and only sensitive to the differential-mode component"),
+                       "and only sensitive to the differential-mode component",
+                 supports=["formalism.symmetries_or_invariants", "bottlenecks.solved_bottleneck"]),
+        Evidence(source_url=PDH_URL, locator="Supplement S3",
+                 quote="unequal amplification of the two sidebands due to an asymmetric JPA gain profile",
+                 supports=["bottlenecks.dominant_errors"]),
         Evidence(source_url=PDH_URL, locator="Supplement S5 / Fig. S7",
-                 quote="An actual improvement in SNR will require a cryogenic square-law detector"),
+                 quote="An actual improvement in SNR will require a cryogenic square-law detector",
+                 supports=["bottlenecks.open_bottleneck"]),
         Evidence(source_url=PDH_URL, locator="Fig. S7 caption",
-                 quote="inherits all the noise associated with conventional heterodyne readout"),
+                 quote="inherits all the noise associated with conventional heterodyne readout",
+                 supports=["bottlenecks.open_bottleneck"]),
     ],
     notes="Model in pdh.py. The paper does not mention squeezing, entanglement or learning.",
 )
@@ -203,10 +249,12 @@ GRAPH = KnowledgeGraph(
             target_id=JIANG_NODE.seminar_id,
             asserted_by="app_author",
             rationale=(
-                "PDH removes dependence on absolute phase, which may address Jiang's open LO-phase-noise fragility. "
-                "Tension: the paper reads the tones with heterodyne detection, which is phase-insensitive, and the "
-                "squeezing gain under heterodyne is capped at 3 dB (pdh.squeezing_gain). Neither source makes this "
-                "connection."
+                "PDH removes dependence on absolute phase, which may address the LO-phase-noise fragility that "
+                "the Jiang node lists as open. UNVERIFIED PREMISE: that open problem is the app author's "
+                "transcription of the talk; the Jiang node has no source attached. "
+                "DERIVED HERE, not in either source: for ideal heterodyne detection (vacuum noise only) the gain "
+                "from squeezing a tone is capped at 3 dB (pdh.squeezing_gain); real amplifier noise lowers it. "
+                "Neither source makes this connection."
             ),
             testable_in_sandbox=True,
         )

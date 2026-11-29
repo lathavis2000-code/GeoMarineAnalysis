@@ -184,9 +184,10 @@ with tab_pdh:
     )
 
 with tab_graph:
-    st.subheader("Extracted Seminar Nodes & Claimed Links")
+    st.subheader("Seminars, papers & claimed links")
     st.markdown(
-        "Each node shows whether it has **evidence** (source + quote). Links say **who asserts** the connection."
+        "Each card shows which of its fields have a **source quote** and which do not. "
+        "Links say **who asserts** the connection and flag any unverified premise."
     )
     for link in GRAPH.links:
         a, b = GRAPH.node(link.solver_id), GRAPH.node(link.target_id)
@@ -196,9 +197,13 @@ with tab_graph:
     for col, node in zip(cols, GRAPH.nodes):
         with col:
             st.markdown(f"#### {node.speaker}")
-            st.caption(f"{node.date} — *{node.title}*")
+            st.caption(f"{'📄 Paper' if node.kind == 'paper' else '🎤 Seminar'} · {node.date} — *{node.title}*")
+            n_ok, n_all = len(node.supported_fields), len(node.supported_fields) + len(node.unsupported_fields)
             (st.success if node.verified else st.warning)(
-                "Evidence attached" if node.verified else "⚠ Unverified: no source/quote attached yet")
+                f"Source quotes for {n_ok}/{n_all} fields" if node.verified
+                else "⚠ Unverified: no source/quote attached yet")
+            if node.verified and node.unsupported_fields:
+                st.caption("No quote yet for: " + ", ".join(f"`{f}`" for f in node.unsupported_fields))
             st.write(f"**Solved:** `{node.bottlenecks.solved_bottleneck}`")
             st.write(f"**Open:** `{node.bottlenecks.open_bottleneck}`")
             if node.notes:
