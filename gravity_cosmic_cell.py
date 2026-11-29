@@ -420,7 +420,7 @@ ui2 = widgets.interactive(
         description="False-veto rate (clean runs lost):", style=_style, layout=_lay, continuous_update=False),
     readout_err=widgets.FloatSlider(value=0.02, min=0.0, max=0.15, step=0.01,
         description="Readout flip prob (uncorrected):", style=_style, layout=_lay, continuous_update=False),
-    spurious_coupling=widgets.FloatSlider(value=0.0, min=0.0, max=0.5, step=0.05,
+    spurious_coupling=widgets.FloatSlider(value=0.0, min=0.0, max=1.0, step=0.05,
         description="Spurious non-gravity ZZ coupling (fraction of G):", style=_style, layout=_lay, continuous_update=False),
     dephase_scale=widgets.FloatSlider(value=1.0, min=0.0, max=1.0, step=0.1,
         description="Classical-gravity dephasing scale (0 = noiseless alpha=0):", style=_style, layout=_lay, continuous_update=False),
