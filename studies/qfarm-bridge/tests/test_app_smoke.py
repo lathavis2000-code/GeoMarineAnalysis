@@ -17,3 +17,19 @@ def test_app_renders_without_exceptions_and_shows_expected_metrics():
     assert any("Heterodyne carrier" in l for l in labels)
     assert any("PDH" in l for l in labels)
     assert any("Scissors" in l for l in labels)
+
+
+def test_simulator_controls_live_in_the_tab_not_the_sidebar():
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    assert len(at.sidebar.slider) == 0 and len(at.sidebar.number_input) == 0
+
+
+def test_metric_delta_arrow_direction_matches_the_numbers():
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    by_label = {m.label: m for m in at.metric}
+    classical = float(by_label["Classical (at max drift)"].value)
+    for label in ("Squeezed + standard homodyne", "Squeezed + pilot-tone lock"):
+        m = by_label[label]
+        lower = float(m.value) < classical
+        assert m.delta.startswith("-" if lower else "+"), (label, m.value, m.delta)
+        assert m.delta.endswith("% MSE vs classical")

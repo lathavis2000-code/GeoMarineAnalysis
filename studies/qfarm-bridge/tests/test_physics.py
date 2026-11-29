@@ -147,3 +147,9 @@ def test_mse_scales_as_one_over_n_until_bias_floor(noise):
     assert m[1] / m[2] == pytest.approx(10, rel=0.15)
     huge = P.mse_vs_shots(e, [10**9])[0]
     assert huge == pytest.approx(e.mean() ** 2, rel=1e-3)  # bias floor
+
+
+def test_mse_change_text_sign_matches_direction():
+    assert P.mse_change_text(0.5, 1.0) == "-50% MSE vs classical"
+    assert P.mse_change_text(1.5, 1.0) == "+50% MSE vs classical"
+    assert P.mse_change_text(1.0, 1.0).startswith("+0%")

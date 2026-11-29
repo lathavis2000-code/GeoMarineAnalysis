@@ -157,6 +157,15 @@ def sweep(alpha, squeeze_db, kappa, max_drift, pilot_amp, n_pilot=1, n_points=15
     )
 
 
+def mse_change_text(mse: float, reference: float) -> str:
+    """Signed percent change vs a reference, e.g. '-50% MSE vs classical'.
+
+    The leading sign drives Streamlit's arrow (down for '-', up for '+'); with delta_color="inverse"
+    a lower MSE is therefore a green down arrow and a higher MSE a red up arrow.
+    """
+    return f"{(mse - reference) / reference * 100:+.0f}% MSE vs classical"
+
+
 def mse_vs_shots(errors: np.ndarray, ns):
     """MSE of the N-shot average when drift is independent shot to shot: bias^2 + var/N."""
     b, v = float(errors.mean()), float(errors.var(ddof=1))
