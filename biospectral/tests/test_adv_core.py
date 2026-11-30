@@ -81,11 +81,22 @@ def test_cap_zero_margin_rejected():
 
 
 def test_cap_mutation_after_construction_caught():
-    """ADV: dataclass is mutable, so cap can be raised after validation; pore_size should still not exceed d-margin."""
+    """ADV: cap must not be raisable after validation; pore_size must never exceed d-margin.
+
+    FIXER NOTE (test changed, see docs/06_FIX_LOG.md D3): the original body assigned `m.pore_cap_um = 10.0` and
+    expected the assignment to succeed. The required behaviour (immutable cap) makes that assignment raise, so the
+    test now asserts the rejection; the original invariant (pore_size <= d - margin) is kept and additionally
+    checked after a forced bypass of the frozen dataclass."""
     m = MaterialParams()
-    m.pore_cap_um = 10.0
+    with pytest.raises((AttributeError, TypeError, ValueError)):
+        m.pore_cap_um = 10.0
+    assert m.pore_cap_um == 2.0
     p = materials.pore_size(np.array([1.0]), m)
     assert p.max() <= m.d_squeeze_um - m.margin_um + 1e-12
+    # forced bypass of immutability: the point-of-use re-validation in pore_size must still refuse
+    object.__setattr__(m, "pore_cap_um", 10.0)
+    with pytest.raises(ValueError):
+        materials.pore_size(np.array([1.0]), m)
 
 
 @pytest.mark.parametrize("s", [-5.0, 0.0, 1.0, 7.0, 1e300])

@@ -36,7 +36,8 @@ class LocResult:
 
 
 class Stage2Problem:
-    def __init__(self, N, bounds, targets, mode_index=0, alpha=1e-2, bc=None, Q=10, filt=1.5, beta_v=0.0, c_mean=None):
+    def __init__(self, N, bounds, targets, mode_index=0, alpha=1e-2, bc=None, Q=10, filt=1.5, beta_v=0.0, c_mean=None,
+                 refine=0):
         self.bounds = bounds
         kappa = bounds["kappa"]
         self.cmin, self.cmax = kappa ** -0.5, kappa ** 0.5
@@ -54,9 +55,29 @@ class Stage2Problem:
         self.k = self.nT + 3
         self.nevals = 0
         self.degenerate_hits = 0
+        # optional fine grid (refine = integer factor, e.g. 2): the eigenvalue-target terms are enforced on BOTH the
+        # design grid and the refined grid (same theta, physical filter radius scaled in cells), so the 1% eigenvalue
+        # criterion holds on both and is not a discretisation artefact (defect D6).
+        self.refine = int(refine)
+        self.fine = None
+        if self.refine > 1:
+            Nf = N * self.refine
+            self.fine = dict(grid=Grid(Nf, 1.0, Nx=int(round(bounds["aspect"] * Nf))), filt=filt * self.refine)
 
     def c_from_s(self, s):
         return self.cmin + s * (self.cmax - self.cmin)
+
+    def evaluate_eig_only(self, c, grid, grad=True):
+        """Eigenvalue-target residual sum_k r_k^2 on an arbitrary grid (used on the refined grid)."""
+        lam, U, _ = spectral.eigen_solve(c, grid, self.bc, k=self.k)
+        r = (lam[:self.nT] - self.targets) / self.targets
+        J = float(np.sum(r ** 2))
+        if not grad:
+            return J, None, lam
+        gc = np.zeros_like(c)
+        for k in range(self.nT):
+            gc += 2 * r[k] / self.targets[k] * spectral.lam_grad(U[:, k], c, grid, self.bc)
+        return J, gc, lam
 
     def evaluate(self, c, grad=True):
         self.nevals += 1
@@ -87,13 +108,33 @@ class Stage2Problem:
         s, cache = dfld.build(theta, self.grid, beta or self.beta, self.filt)
         c = self.c_from_s(s)
         J, gc, *_ = self.evaluate(c)
-        return J, dfld.vjp(cache, gc * (self.cmax - self.cmin)).ravel()
+        g_theta = dfld.vjp(cache, gc * (self.cmax - self.cmin)).ravel()
+        if self.fine is not None:
+            sf, cachef = dfld.build(theta, self.fine["grid"], beta or self.beta, self.fine["filt"])
+            Jf, gcf, _ = self.evaluate_eig_only(self.c_from_s(sf), self.fine["grid"])
+            J += Jf
+            g_theta = g_theta + dfld.vjp(cachef, gcf * (self.cmax - self.cmin)).ravel()
+        return J, g_theta
 
 
-def uniform_targets(N, bounds, scale=1.0, nT=3, gap=False):
-    """lam*_k = scale * lam_k^uniform(c_ref), c_ref = 1 in nondimensional units."""
+def continuum_uniform_eigs(grid, nT=3):
+    """Analytic Dirichlet eigenvalues pi^2 (m^2/Lx^2 + n^2/Ly^2) of the uniform c = 1 rectangle (nT smallest).
+    Mesh independent (defect D6: the targets used to be the N=40 DISCRETE eigenvalues, which carry an O(h^2)
+    error, so the 1% criterion was only met on the design grid)."""
+    mm = np.arange(1, 8)
+    lam = np.sort((np.pi ** 2 * (mm[:, None] ** 2 / grid.Lx ** 2 + mm[None, :] ** 2 / grid.Ly ** 2)).ravel())
+    return lam[:nT]
+
+
+def uniform_targets(N, bounds, scale=1.0, nT=3, gap=False, continuum=True):
+    """lam*_k = scale * lam_k^uniform(c_ref), c_ref = 1 in nondimensional units.
+    continuum=True (default): analytic continuum eigenvalues, so the target does not depend on the design mesh.
+    continuum=False reproduces the earlier discrete-N targets (kept only for comparison)."""
     grid = Grid(N, 1.0, Nx=int(round(bounds["aspect"] * N)))
-    lam, _, _ = spectral.eigen_solve(np.ones((grid.Ny, grid.Nx)), grid, fv.DIRICHLET, k=nT + 2)
+    if continuum:
+        lam = continuum_uniform_eigs(grid, nT + 2)
+    else:
+        lam, _, _ = spectral.eigen_solve(np.ones((grid.Ny, grid.Nx)), grid, fv.DIRICHLET, k=nT + 2)
     t = scale * lam[:nT]
     if gap:
         t = t.copy()
@@ -125,8 +166,13 @@ def optimise(prob, seed, maxiter=200, betas=(2.0, 4.0, 8.0), init=None):
     s, _ = dfld.build(theta, prob.grid, betas[-1], prob.filt)
     c = prob.c_from_s(s)
     J, _, lam, U, I = prob.evaluate(c, grad=False)
-    return dict(seed=seed, theta=theta, s=s, c=c, J=J, lam=lam, U=U, ipr=I, history=hist,
-                eig_err=np.abs(lam[:prob.nT] - prob.targets) / prob.targets)
+    out = dict(seed=seed, theta=theta, s=s, c=c, J=J, lam=lam, U=U, ipr=I, history=hist,
+               eig_err=np.abs(lam[:prob.nT] - prob.targets) / prob.targets)
+    if prob.fine is not None:
+        sf, _ = dfld.build(theta, prob.fine["grid"], betas[-1], prob.fine["filt"])
+        _, _, lamf = prob.evaluate_eig_only(prob.c_from_s(sf), prob.fine["grid"], grad=False)
+        out["eig_err_fine"] = np.abs(lamf[:prob.nT] - prob.targets) / prob.targets
+    return out
 
 
 def optimise_de(prob, seed, Q=(4, 5), maxiter=30, popsize=8):
@@ -187,26 +233,45 @@ def baselines(prob, n=20, seed=100):
     return out
 
 
+RANDOM_BASELINE_CAVEAT = ("localisation is judged against the distribution of random-disorder designs with the SAME stiffness "
+                          "bounds: it is claimed only if the optimised IPR exceeds EVERY sampled random baseline (n given in "
+                          "random_baseline_n). Random designs are unconstrained (they do not hit the eigenvalue targets), the "
+                          "optimised design is; a soft island is the known soft-defect mode, not a new effect.")
+
+
 def judge(prob, run, base, thr_ipr=6.0, thr_ratio=2.0, thr_area=0.15):
-    """Acceptance verdict (never loosened): eigen errors <=1%, IPR>=6, >=2x median of both random baselines, area80<=15%."""
+    """Acceptance verdict (thresholds never loosened): eigen errors <=1% (on the design grid and, if used, the refined grid),
+    IPR>=6, >=2x median of both random baselines, area80<=15%, AND (fix D5) IPR above every sampled random-smooth and
+    random-block baseline. `localized_vs_median_only` keeps the earlier weaker definition for transparency."""
     u = run["U"][:, prob.j]
     a80 = spectral.area_fraction_for_energy(u, prob.grid, 0.8)
     med = max(base["random_smooth"]["median"], base["random_blocks"]["median"])
-    v = dict(eig_ok=bool(np.all(run["eig_err"][:3] <= 0.01)), eig_err=[float(x) for x in run["eig_err"][:3]],
-             ipr=float(run["ipr"]), ipr_ge_6=bool(run["ipr"] >= thr_ipr),
-             ipr_over_median_random=float(run["ipr"] / med), beats_random_2x=bool(run["ipr"] >= thr_ratio * med),
-             area80=float(a80), area80_le_15=bool(a80 <= thr_area))
-    v["localized_claim_valid"] = bool(v["eig_ok"] and v["ipr_ge_6"] and v["beats_random_2x"] and v["area80_le_15"])
+    rs, rb = np.asarray(base["random_smooth"]["ipr"]), np.asarray(base["random_blocks"]["ipr"])
+    I = float(run["ipr"])
+    eig_fine = run.get("eig_err_fine")
+    v = dict(eig_ok=bool(np.all(run["eig_err"][:3] <= 0.01) and (eig_fine is None or np.all(eig_fine[:3] <= 0.01))),
+             eig_err=[float(x) for x in run["eig_err"][:3]],
+             eig_err_refined_grid=None if eig_fine is None else [float(x) for x in eig_fine[:3]],
+             ipr=I, ipr_ge_6=bool(I >= thr_ipr),
+             ipr_over_median_random=float(I / med), beats_random_2x=bool(I >= thr_ratio * med),
+             area80=float(a80), area80_le_15=bool(a80 <= thr_area),
+             random_baseline_n=int(len(rs)), random_smooth_max=float(rs.max()), random_blocks_max=float(rb.max()),
+             random_smooth_frac_ge_optimised=float(np.mean(rs >= I)),
+             random_blocks_frac_ge_optimised=float(np.mean(rb >= I)),
+             beats_all_random_baselines=bool(I > rs.max() and I > rb.max()),
+             random_baseline_caveat=RANDOM_BASELINE_CAVEAT)
+    v["localized_vs_median_only"] = bool(v["eig_ok"] and v["ipr_ge_6"] and v["beats_random_2x"] and v["area80_le_15"])
+    v["localized_claim_valid"] = bool(v["localized_vs_median_only"] and v["beats_all_random_baselines"])
     return v
 
 
 def run_localization(targets=None, mode_index=0, bounds=None, seed=0, N=40, alpha=1e-2, n_seeds=5, maxiter=200,
-                     scale=1.0, gap=False, n_baseline=20, verbose=False, use_de=False):
+                     scale=1.0, gap=False, n_baseline=20, verbose=False, use_de=False, refine=0):
     """Multi-start L-BFGS-B localisation. Returns LocResult (best by judged eigen error then IPR) with all seeds in meta."""
     bounds = bounds or default_bounds(100.0)
     if targets is None:
         targets = uniform_targets(N, bounds, scale=scale, gap=gap)
-    prob = Stage2Problem(N, bounds, targets, mode_index, alpha)
+    prob = Stage2Problem(N, bounds, targets, mode_index, alpha, refine=refine)
     runs = []
     for k in range(n_seeds):
         init = soft_inclusion_theta(prob) if k == 0 else None
@@ -217,8 +282,8 @@ def run_localization(targets=None, mode_index=0, bounds=None, seed=0, N=40, alph
     base = baselines(prob, n_baseline)
     if use_de:
         runs.append(optimise_de(prob, seed))
-    ok = [r for r in runs if np.all(r["eig_err"][:3] <= 0.01)]
-    best = max(ok, key=lambda r: r["ipr"]) if ok else min(runs, key=lambda r: float(np.max(r["eig_err"][:3])))
+    ok = [r for r in runs if np.all(r["eig_err"][:3] <= 0.01) and np.all(r.get("eig_err_fine", r["eig_err"])[:3] <= 0.01)]
+    best = max(ok, key=lambda r: r["ipr"]) if ok else min(runs, key=lambda r: float(max(np.max(r["eig_err"][:3]), np.max(r.get("eig_err_fine", r["eig_err"])[:3]))))
     verdict = judge(prob, best, base)
     return LocResult(c=best["c"], lam=best["lam"], U=best["U"], ipr=best["ipr"], history=best["history"],
                      baselines=base, s=best["s"], theta=best["theta"],
@@ -230,19 +295,20 @@ def run_localization(targets=None, mode_index=0, bounds=None, seed=0, N=40, alph
                                n_unverified=PARAMS.n_unverified()))
 
 
-def pareto(N=40, kappa=100.0, alphas=None, seed=0, maxiter=150, scale=1.0, n_seeds=2, verbose=False):
+def pareto(N=40, kappa=100.0, alphas=None, seed=0, maxiter=150, scale=1.0, n_seeds=2, verbose=False, refine=0):
     """Weighted-sum sweep over alpha. Returns list of dict(alpha, ipr, max_eig_err, ...) and the best runs."""
     alphas = np.logspace(-5, -1, 9) if alphas is None else alphas
     bounds = default_bounds(kappa)
     targets = uniform_targets(N, bounds, scale=scale)
     out = []
     for a in alphas:
-        prob = Stage2Problem(N, bounds, targets, 0, a)
+        prob = Stage2Problem(N, bounds, targets, 0, a, refine=refine)
         runs = [optimise(prob, seed + k, maxiter=maxiter, init=soft_inclusion_theta(prob) if k == 0 else None)
                 for k in range(n_seeds)]
         r = min(runs, key=lambda r: r["J"])
         out.append(dict(alpha=float(a), ipr=float(r["ipr"]), eig_err=[float(x) for x in r["eig_err"][:3]],
-                        max_eig_err=float(np.max(r["eig_err"][:3])), J=float(r["J"]), run=r))
+                        max_eig_err=float(max(np.max(r["eig_err"][:3]), np.max(r.get("eig_err_fine", r["eig_err"])[:3]))),
+                        J=float(r["J"]), run=r))
         if verbose:
             print(f"  alpha={a:.1e} IPR={r['ipr']:.3f} max eig err={out[-1]['max_eig_err']:.4f}")
     return out

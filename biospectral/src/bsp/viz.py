@@ -1,5 +1,6 @@
 """All plotting (matplotlib only here). Every figure carries the research-simulation / unverified-parameter label."""
 import os
+import textwrap
 
 import matplotlib
 matplotlib.use("Agg")
@@ -10,8 +11,9 @@ from .params import footer, LIMITATIONS
 
 
 def _stamp(fig, extra=""):
+    """Every figure carries the label AND the limitations line (fix D10: 1b and scale-check figures lacked it)."""
     fig.text(0.5, 0.012, footer(extra), ha="center", va="bottom", fontsize=7, color="#a00000")
-    fig.text(0.5, 0.0, "", fontsize=1)
+    fig.text(0.5, 0.0, LIMITATIONS, ha="center", va="top", fontsize=5.5, color="#a00000")
 
 
 def _save(fig, path, extra=""):
@@ -85,7 +87,8 @@ def plot_tradeoff(res, slices, stats, fc, rho, path_prefix, empty):
         a.set_xlabel(xl)
         a.set_ylabel(yl)
         a.set_title(f"{name} (counts/bin {int(sl['count'].min())}-{int(sl['count'].max())})", fontsize=9)
-    fig.suptitle(f"Stage 1b workable window slices: {title_extra}", fontsize=11)
+    fig.suptitle(f"Stage 1b: fraction of the swept (unverified) parameter box passing all screening criteria: {title_extra}\n"
+                 "this is NOT a statement that any scaffold is workable", fontsize=10)
     fig.tight_layout(rect=[0, 0.04, 1, 0.94])
     paths.append(_save(fig, path_prefix + "_window_slices.png"))
     fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
@@ -100,8 +103,8 @@ def plot_tradeoff(res, slices, stats, fc, rho, path_prefix, empty):
     ax[1].barh([names[i] for i in o], [vals[i] for i in o])
     ax[1].set_xlabel("Spearman rho vs composite min-score")
     ax[1].tick_params(axis="y", labelsize=7)
-    ax[1].set_title("rank correlation (sensitivity)", fontsize=9)
-    fig.suptitle(f"Stage 1b failure counts and sensitivity: {title_extra}", fontsize=11)
+    ax[1].set_title("rank correlation with composite min-score\n(dominated by the binding constraint; not a global sensitivity)", fontsize=8)
+    fig.suptitle(f"Stage 1b screening-criterion failure counts and rank correlations: {title_extra}", fontsize=10)
     fig.tight_layout(rect=[0, 0.04, 1, 0.94])
     paths.append(_save(fig, path_prefix + "_failures_sensitivity.png"))
     return paths
@@ -119,9 +122,12 @@ def plot_stage2(loc, prob, pareto_pts, path, verdict=None):
     ax[0, 1].set_title(f"mode {prob.j + 1} energy, IPR={loc.ipr:.2f} (uniform 2.25)", fontsize=9)
     fig.colorbar(im, ax=ax[0, 1])
     b = loc.baselines
-    ax[0, 2].hist(b["random_smooth"]["ipr"], bins=10, alpha=0.6, label="random smooth (20)")
-    ax[0, 2].hist(b["random_blocks"]["ipr"], bins=10, alpha=0.6, label="random blocks (20)")
+    nb = len(b["random_smooth"]["ipr"])
+    ax[0, 2].hist(b["random_smooth"]["ipr"], bins=10, alpha=0.6, label=f"random smooth ({nb})")
+    ax[0, 2].hist(b["random_blocks"]["ipr"], bins=10, alpha=0.6, label=f"random blocks ({len(b['random_blocks']['ipr'])})")
     ax[0, 2].axvline(loc.ipr, color="r", label="optimised")
+    ax[0, 2].axvline(max(np.max(b["random_smooth"]["ipr"]), np.max(b["random_blocks"]["ipr"])), color="C1", ls="-.",
+                     label="best random baseline")
     ax[0, 2].axvline(6.0, color="k", ls="--", label="threshold 6")
     ax[0, 2].axvline(2.25, color="gray", ls=":", label="uniform 2.25")
     ax[0, 2].set_xlabel("IPR of target mode")
@@ -143,8 +149,14 @@ def plot_stage2(loc, prob, pareto_pts, path, verdict=None):
     ax[1, 1].set_xlabel("seed")
     ax[1, 2].axis("off")
     v = verdict or loc.meta["verdict"]
-    txt = "\n".join(f"{k}: {v[k]}" for k in v) + "\n\n" + LIMITATIONS
-    ax[1, 2].text(0, 1, txt, va="top", fontsize=7)
+    keys = [k for k in v if k != "random_baseline_caveat"]
+    txt = "\n".join(f"{k}: {v[k]}" for k in keys)
+    if "random_baseline_caveat" in v:
+        txt += "\n\nCAVEAT (random baselines): " + textwrap.fill(v["random_baseline_caveat"], 70)
+        if not v.get("beats_all_random_baselines", True):
+            txt += "\nRESULT: optimised IPR does NOT exceed every random baseline -> localisation claim NOT made."
+    txt += "\n\n" + textwrap.fill(LIMITATIONS, 70)
+    ax[1, 2].text(0, 1, txt, va="top", fontsize=6)
     fig.suptitle("Stage 2: spectral localisation of the lowest mode (nondimensional scalar anti-plane model)", fontsize=11)
     fig.tight_layout(rect=[0, 0.03, 1, 0.97])
     return _save(fig, path)
@@ -216,7 +228,12 @@ def plot_stage3(deg, deg_off, grid, d_squeeze, path, sens=None):
     ax[1, 2].axis("off")
     txt = f"breach: {deg.breach_msg}\nrefactorisations: {deg.meta['refactorisations']}\n"
     if sens:
-        txt += "\nsensitivity of t_breach (s):\n" + "\n".join(f"{r['name']}={r['value']:g}: {r['t_breach']:.4g}" for r in sens)
+        def _row(r):
+            tb = "no breach within t_end" if not np.isfinite(r["t_breach"]) else f"{r['t_breach']:.4g} s"
+            if "params" in r:
+                return f"{r['name']} (k_cat={r['params']['k']:g}, K_bind={r['params']['K']:g}, S={r['params']['S']:g}): {tb}"
+            return f"{r['name']}={r['value']:g}: {tb}"
+        txt += "\nsensitivity of t_breach:\n" + "\n".join(_row(r) for r in sens)
     txt += "\n\n" + LIMITATIONS
     ax[1, 2].text(0, 1, txt, va="top", fontsize=6.5)
     fig.suptitle("Stage 3: enzyme-driven degradation of a static design", fontsize=11)

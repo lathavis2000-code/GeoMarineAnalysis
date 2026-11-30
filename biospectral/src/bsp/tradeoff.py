@@ -229,7 +229,6 @@ def run_sweep(ranges=None, n_samples=2000, seed=0, n_explore=500, L=None, nutrie
         p_max = cap * p["pore_tail_factor"][i]
         d = p["d_nucleus_squeeze_um"][i]
         sq = float(np.clip((d - p_max) / d, 0, 1) * (p_max < d))
-        blocked = p_max < d
         score_reach = float(np.exp(-((R_s - Rstar) / (0.25 * Rstar)) ** 2))
         # nutrient
         solN = SoluteParams("o2", p["D_nutrient_free_um2_s"][i], ps.get("r_nutrient_nm"))
@@ -244,6 +243,9 @@ def run_sweep(ranges=None, n_samples=2000, seed=0, n_explore=500, L=None, nutrie
         sdrug = float(1 - np.clip(t90 / budget, 0, 1))
         viab = nfrac >= 0.9
         adm = bool(p["_adm"][i]) and (p["cap_fraction"][i] <= 1 - margin / d + 1e-12)
+        # fix D4/D7: 'blocked' means the hard rule holds INCLUDING the pore-size tail: p_max <= d - margin, and the
+        # row is cap-admissible. Exploratory (non-admissible) rows are therefore never 'blocked' (design R10).
+        blocked = bool(adm and p_max <= d - margin + 1e-12)
         valid = (ell_s <= L / 5) and (R_s <= 0.25 * L) and not capped
         DSE = float(stokes_einstein_um2_s(p["r_mmp_nm"][i]))
         ratio = p["D_mmp_free_um2_s"][i] / DSE
@@ -357,6 +359,8 @@ def summary_text(res, seed_hash=None):
              f"failure counts among admissible rows: {fc['counts']}",
              f"sole-failure counts: {fc['sole_failure_counts']}; most frequent sole failure / binding constraint: {fc['binding_constraint']}",
              f"rows failing all four constraints: {fc['n_all_fail']} of {fc['n']}"]
+    lines.insert(1, "NOTE: 'window' = fraction of the swept, UNVERIFIED parameter box that passes the screening criteria (with an arbitrary "
+                    "reach target R*). It is not a statement that any scaffold is workable.")
     if st_all["n_window"] == 0:
         lines.insert(1, "RESULT: EMPTY WINDOW - no sample satisfied all constraints (valid negative result).")
     if seed_hash:
@@ -395,7 +399,7 @@ def validate_reduced(res, n=20, seed=0, ps=None, N2d=200, Nn2d=100):
         fn1 = materials.fields(np.array([s]), mat, solN, enz)
         C1 = nutrient_1d(float(fn1["D"][0]), float(fn1["eps"][0]), p["q_nutrient_demand"][i], res["meta"]["K_m"],
                          res["meta"]["C0"], L, Nn2d)
-        nf1 = float(np.mean(C1 >= res["meta"]["crit"] * res["meta"]["C0"]))
+        nf1 = float(res["nutrient_frac"][i])      # the sweep's own value (1D, different h than the 2D check; D9)
         rows.append(dict(i=int(i), R_reduced=float(res["R_um"][i]), R_2d=float(R2),
                          R_relerr=float(abs(R2 - res["R_um"][i]) / res["R_um"][i]),
                          nf_reduced=nf1, nf_2d=nf2, nf_abserr=abs(nf1 - nf2),

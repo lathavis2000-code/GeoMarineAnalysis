@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
-from scipy.optimize import minimize
+from scipy.optimize import minimize, minimize_scalar
 
 from . import design_field as dfld
 from . import fv, materials, transport
@@ -34,43 +34,78 @@ class DesignResult:
     meta: dict = field(default_factory=dict)
 
 
-def source_setup(grid, enz, src="center"):
+REACH_STRIP_HALFWIDTH_UM = 5.0   # physical half-width of the averaging strip (um); NOT a number of cells (fix D2)
+
+
+def source_centre(grid, src="center"):
+    """Physical source centre (um): exact, independent of the grid (fix D2: it used to snap to a cell centre,
+    which moved the source by up to h/2 relative to the design field and made the reach mesh-dependent)."""
     if src == "left":
-        i0, j0 = int(0.15 * grid.Nx), grid.Ny // 2
-    else:
-        i0, j0 = grid.Nx // 2, grid.Ny // 2
-    g = transport.source_blob(grid, enz.src_sigma_um, center=(grid.xc[i0], grid.yc[j0]))
+        return 0.15 * grid.Lx, 0.5 * grid.Ly
+    return 0.5 * grid.Lx, 0.5 * grid.Ly
+
+
+def source_setup(grid, enz, src="center"):
+    x0, y0 = source_centre(grid, src)
+    i0 = int(np.clip(np.floor(x0 / grid.h), 0, grid.Nx - 1))
+    j0 = int(np.clip(np.floor(y0 / grid.h), 0, grid.Ny - 1))
+    g = transport.source_blob(grid, enz.src_sigma_um, center=(x0, y0))
     return g, (i0, j0)
 
 
+def _centroid(grid, g):
+    w = g / g.sum()
+    return float((w * grid.X).sum()), float((w * grid.Y).sum())
+
+
+def ray_geometry(grid, x0, y0, halfwidth_um=None):
+    """Strips along +x and +y from the physical source centre (x0, y0).
+
+    The strip half-width is a PHYSICAL length (cells whose centre lies within halfwidth of the axis), so the
+    measured reach does not depend on the number of cells in the strip. Returns (X, Y, d0x, d0y): flat index arrays
+    (n_rows, m) and the distance of the first profile sample from the source centre.
+    """
+    hw = REACH_STRIP_HALFWIDTH_UM if halfwidth_um is None else halfwidth_um
+    cols = np.nonzero(grid.xc >= x0)[0]
+    rows = np.nonzero(grid.yc >= y0)[0]
+    band_y = np.nonzero(np.abs(grid.yc - y0) <= hw)[0]
+    band_x = np.nonzero(np.abs(grid.xc - x0) <= hw)[0]
+    if len(band_y) == 0:
+        band_y = np.array([int(np.argmin(np.abs(grid.yc - y0)))])
+    if len(band_x) == 0:
+        band_x = np.array([int(np.argmin(np.abs(grid.xc - x0)))])
+    X = np.stack([j * grid.Nx + cols for j in band_y])
+    Y = np.stack([rows * grid.Nx + i for i in band_x])
+    return X, Y, float(grid.xc[cols[0]] - x0), float(grid.yc[rows[0]] - y0)
+
+
 def ray_indices(grid, i0, j0):
-    """Flat indices of the 3-wide strips along +x and +y: arrays (3, m)."""
-    ix = np.arange(i0, grid.Nx)
-    iy = np.arange(j0, grid.Ny)
-    X = np.stack([(j0 + d) * grid.Nx + ix for d in (-1, 0, 1)]) if j0 >= 1 and j0 < grid.Ny - 1 else None
-    Y = np.stack([iy * grid.Nx + (i0 + d) for d in (-1, 0, 1)]) if i0 >= 1 and i0 < grid.Nx - 1 else None
+    """Compatibility wrapper (strips about the cell-index source position); prefer ray_geometry."""
+    X, Y, _, _ = ray_geometry(grid, grid.xc[i0], grid.yc[j0])
     return X, Y
 
 
-def measured_reach(E, grid, g, enz, i0, j0):
-    """Grid-measured reach: first downward crossing of tau with linear interpolation (um), per axis."""
+def measured_reach(E, grid, g, enz, i0=None, j0=None):
+    """Grid-measured reach: first downward crossing of tau with linear interpolation (um), per axis.
+    Distances are measured from the physical source centre (centroid of g); strip width is physical."""
     E = E.ravel()
     tau = enz.E_thr_rel * float(np.sum(g.ravel() * E) * grid.h ** 2)
-    X, Y = ray_indices(grid, i0, j0)
+    x0, y0 = _centroid(grid, g)
+    X, Y, d0x, d0y = ray_geometry(grid, x0, y0)
     out = {"tau": tau}
-    for name, S in (("x", X), ("y", Y)):
+    for name, S, d0 in (("x", X, d0x), ("y", Y, d0y)):
         prof = E[S].mean(axis=0)
         if prof[0] < tau:
             out["R" + name] = 0.0
             continue
         below = np.nonzero(prof < tau)[0]
         if len(below) == 0:
-            out["R" + name] = (len(prof) - 1) * grid.h
+            out["R" + name] = d0 + (len(prof) - 1) * grid.h
             out["R" + name + "_capped"] = True
             continue
         k = below[0]
         f = (prof[k - 1] - tau) / (prof[k - 1] - prof[k])
-        out["R" + name] = (k - 1 + f) * grid.h
+        out["R" + name] = d0 + (k - 1 + f) * grid.h
     return out
 
 
@@ -86,7 +121,8 @@ class Stage1Problem:
         self.grid, self.mat, self.solute, self.enz, self.target = grid, mat, solute, enz, target
         self.bc = fv._bc(bc)
         self.g, (self.i0, self.j0) = source_setup(grid, enz, target.src)
-        self.X, self.Y = ray_indices(grid, self.i0, self.j0)
+        x0, y0 = _centroid(grid, self.g)
+        self.X, self.Y, self.d0x, self.d0y = ray_geometry(grid, x0, y0)
         self.reg_tv = PARAMS.get("reg_tv") if reg_tv is None else reg_tv
         self.beta = 4.0
         self.filt = PARAMS.get("filter_radius_cells")
@@ -104,11 +140,11 @@ class Stage1Problem:
         dJdE = np.zeros_like(Ef)
         dJdtau = 0.0
         Rs = {}
-        for name, S, Rt in (("x", self.X, self.target.Rx_um), ("y", self.Y, self.target.Ry_um)):
+        for name, S, Rt, d0 in (("x", self.X, self.target.Rx_um, self.d0x), ("y", self.Y, self.target.Ry_um, self.d0y)):
             prof = Ef[S].mean(axis=0)
             z = (prof / tau - 1.0) / OMEGA
             sg = 1.0 / (1.0 + np.exp(-z))
-            R = h * (sg.sum() - 0.5)
+            R = d0 + h * (sg.sum() - 0.5)
             Rs[name] = R
             J += (R / Rt - 1.0) ** 2
             dJdR = 2 * (R / Rt - 1.0) / Rt
@@ -183,13 +219,20 @@ def run_design(target, mat=None, enzyme=None, seed=0, N=80, L=400.0, Q=10, seeds
     s = best["s"]
     p = materials.pore_size(s, mat)
     cap_ok = bool(np.all(p <= mat.pore_cap_um + 1e-12) and mat.pore_cap_um <= mat.d_squeeze_um - mat.margin_um + 1e-12)
-    # uniform baseline: best uniform s by scan
-    best_u = None
-    for sv in np.linspace(0, 1, 41):
-        Ru = uniform_reach(sv, grid, mat, solute, enz, target.src, bc)
+    # uniform baseline: best uniform s = coarse scan, then bounded 1D refinement (fix D8: the 41-point scan alone
+    # overstated the baseline error, 25% vs the true optimum ~22%)
+    def _uerr(sv):
+        Ru = uniform_reach(float(sv), grid, mat, solute, enz, target.src, bc)
         e = max(abs(Ru["Rx"] - target.Rx_um) / target.Rx_um, abs(Ru["Ry"] - target.Ry_um) / target.Ry_um)
-        if best_u is None or e < best_u["err"]:
-            best_u = dict(s=float(sv), err=float(e), reach=Ru)
+        return float(e), Ru
+    scan = np.linspace(0, 1, 41)
+    errs = [_uerr(sv)[0] for sv in scan]
+    k = int(np.argmin(errs))
+    lo, hi = scan[max(k - 1, 0)], scan[min(k + 1, len(scan) - 1)]
+    ref = minimize_scalar(lambda v: _uerr(v)[0], bounds=(lo, hi), method="bounded", options=dict(xatol=1e-6))
+    sbest = float(ref.x) if ref.fun <= errs[k] else float(scan[k])
+    e_best, R_best = _uerr(sbest)
+    best_u = dict(s=sbest, err=e_best, reach=R_best)
     return DesignResult(s=s, theta=best["theta"], E=best["E"], J_hist=best["J_hist"], reach=best["reach"],
                         cap_ok=cap_ok, baseline=best_u, feasible=bool(feasible),
                         all_seed_J=[dict(seed=r["seed"], J=r["J"], err=r["err"], Rx=r["reach"]["Rx"],

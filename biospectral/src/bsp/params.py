@@ -73,25 +73,50 @@ def n_unverified(used=None):
 def footer(extra=""):
     """Text carried on every plot and report."""
     n = PARAMS.n_unverified()
-    return f"{LABEL} | {n} unverified parameters used" + (f" | {extra}" if extra else "")
+    return (f"{LABEL} | {n} unverified parameters read by this stage (count differs by stage; none verified)"
+            + (f" | {extra}" if extra else ""))
+
+
+def _finite(*xs):
+    return all(np.isfinite(x) for x in xs)
 
 
 def check_cap(pore_cap_um, d_sq_um, margin_um):
-    """Hard rule: pore_cap <= d_nucleus_squeeze - squeeze_margin."""
+    """Hard rule: pore_cap <= d_nucleus_squeeze - squeeze_margin, with squeeze_margin STRICTLY > 0.
+
+    A non-positive margin would let the cap reach or exceed the nuclear squeeze threshold (defect D1), so it is
+    rejected here (and in derive_cap) rather than treated as an implicit assumption.
+    """
+    if not _finite(pore_cap_um, d_sq_um, margin_um):
+        raise ValueError("pore cap, squeeze threshold and margin must be finite")
+    if margin_um <= 0:
+        raise ValueError(f"squeeze_margin_um must be > 0 (got {margin_um}); the cap must stay strictly below the squeeze threshold")
+    if d_sq_um <= 0:
+        raise ValueError(f"d_squeeze_um must be > 0 (got {d_sq_um})")
+    if pore_cap_um <= 0:
+        raise ValueError(f"pore_cap_um must be > 0 (got {pore_cap_um})")
     if pore_cap_um > d_sq_um - margin_um + 1e-12:
         raise ValueError(f"pore_cap_um={pore_cap_um} exceeds d_squeeze-margin={d_sq_um - margin_um}")
     return pore_cap_um
 
 
 def derive_cap(d_sq_um, margin_um, pore_min_um=None):
+    if not _finite(d_sq_um, margin_um):
+        raise ValueError("d_squeeze and margin must be finite")
+    if margin_um <= 0:
+        raise ValueError(f"squeeze_margin_um must be > 0 (got {margin_um})")
     cap = d_sq_um - margin_um
+    if cap <= 0:
+        raise ValueError("derived pore cap is not positive")
     if pore_min_um is not None and cap <= pore_min_um:
         raise ValueError("derived pore cap is not above pore_min_um")
     return cap
 
 
-@dataclass
+@dataclass(frozen=True)
 class MaterialParams:
+    """Immutable (frozen) so the pore cap validated in __post_init__ cannot be changed afterwards (defect D3).
+    Build a variant with a new instance; every construction re-runs check_cap."""
     d_squeeze_um: float = 3.0
     margin_um: float = 1.0
     pore_min_um: float = 1.0

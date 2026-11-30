@@ -6,7 +6,7 @@ Hindrance length r_h = 0.5*min(p(s)*1e3 nm, xi(s) nm): pore size p enters transp
 """
 import numpy as np
 
-from .params import MaterialParams, SoluteParams, EnzymeParams, PARAMS
+from .params import MaterialParams, SoluteParams, EnzymeParams, PARAMS, check_cap
 
 LAM_MAX = 0.95
 
@@ -31,8 +31,12 @@ def _mat(mat):
 def pore_size(s, mat=None):
     """Limiting constriction size p(s) in um, pore_min <= p <= pore_cap for any s (clipped to [0,1])."""
     mat = _mat(mat)
+    # defence in depth (D1/D3): re-validate the hard rule at the point of use, in case the frozen dataclass
+    # was bypassed (e.g. object.__setattr__).
+    check_cap(mat.pore_cap_um, mat.d_squeeze_um, mat.margin_um)
     s = np.clip(np.asarray(s, float), 0.0, 1.0)
     p = mat.pore_min_um + s * (mat.pore_cap_um - mat.pore_min_um)
+    assert np.all(p <= mat.d_squeeze_um - mat.margin_um + 1e-12)
     assert np.all(p <= mat.pore_cap_um + 1e-12) and np.all(p >= mat.pore_min_um - 1e-12)
     return p
 

@@ -87,7 +87,10 @@ def test_stage1b_csv_recompute():
     cond = ((A["squeeze_blocked"] == 1) & (A["viability_ok"] == 1) & (A["score_drug"] >= 0.5)
             & (A["score_enzyme_reach_match"] >= 0.5) & adm)
     assert np.array_equal(cond, w)
-    assert w.sum() == 26 and adm.sum() == 2000
+    # FIXER NOTE (D4): the old hard-coded 26 was the pre-fix window count; the window definition now also requires
+    # d - p_max >= margin including the pore tail (see docs/06_FIX_LOG.md), so the count is read from the saved summary.
+    n_win_summary = _j("stage1b/summary.json")["window_all"]["n_window"]
+    assert w.sum() == n_win_summary and adm.sum() == 2000
     # cap: window rows never at/above the threshold; exploratory rows never in window
     assert np.all(A["p_max_um"][w] < A["d_nucleus_squeeze_um"][w])
     assert not np.any(w & ~adm)

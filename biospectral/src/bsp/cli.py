@@ -69,12 +69,19 @@ def cmd_stage1(a):
     seeds = [a.seed + k for k in range(2 if a.quick else 5)]
     res = stage1.run_design(target, mat, enz, seed=a.seed, N=N, L=L, seeds=seeds, maxiter=60 if a.quick else 150,
                             verbose=True)
-    # grid independence: re-evaluate (not re-optimise) on N/2... 2N
-    gi = {}
-    for NN in (N, 2 * N):
+    # mesh convergence (fix D2): re-evaluate (not re-optimise) the design on N, 2N, 4N, 8N with a physically fixed
+    # filter radius, source position and reach-strip width; report target error at EVERY level, not only two.
+    levels = (N, 2 * N) if a.quick else (N, 2 * N, 4 * N, 8 * N)
+    gi, tgt_err = {}, {}
+    for NN in levels:
         R, _ = stage1.reevaluate(res.theta, res.meta["beta"], res.meta["filter_radius_cells"] * NN / N, NN, L, mat, sol, enz, target)
         gi[NN] = dict(Rx=float(R["Rx"]), Ry=float(R["Ry"]))
-    gi_change = max(abs(gi[2 * N]["Rx"] - gi[N]["Rx"]) / gi[N]["Rx"], abs(gi[2 * N]["Ry"] - gi[N]["Ry"]) / gi[N]["Ry"])
+        tgt_err[NN] = dict(x=float(abs(R["Rx"] - target.Rx_um) / target.Rx_um), y=float(abs(R["Ry"] - target.Ry_um) / target.Ry_um))
+    succ = [max(abs(gi[b]["Rx"] - gi[a_]["Rx"]) / gi[a_]["Rx"], abs(gi[b]["Ry"] - gi[a_]["Ry"]) / gi[a_]["Ry"])
+            for a_, b in zip(levels[:-1], levels[1:])]
+    gi_change = succ[0]
+    finest = levels[-1]
+    conv_err = max(tgt_err[finest]["x"], tgt_err[finest]["y"])
     # point source check
     ps_chk = {}
     for NN in ((32, 64) if a.quick else (64, 128, 256)):
@@ -88,7 +95,10 @@ def cmd_stage1(a):
                    rel_err=dict(x=errx, y=erry), meets_5pct=bool(errx <= 0.05 and erry <= 0.05),
                    uniform_baseline=dict(s=base["s"], err=base["err"], cannot_do_anisotropy=bool(base["err"] > 0.2)),
                    cap_ok=res.cap_ok, feasible=res.feasible, all_seeds=res.all_seed_J,
-                   grid_independence=dict(reach=gi, max_rel_change=gi_change, ok=bool(gi_change < 0.03)),
+                   grid_independence=dict(reach=gi, max_rel_change=gi_change, ok=bool(gi_change < 0.03),
+                                          successive_rel_changes=succ, target_error_by_N=tgt_err,
+                                          converged_target_error=conv_err, finest_N=finest,
+                                          meets_5pct_at_finest_grid=bool(conv_err <= 0.05)),
                    point_source_check=ps_chk, material_contrast=cont,
                    note_pore_vs_mesh="p(um) does not affect transport here (p >> mesh xi); the nm mesh xi(s) sets D_eff (design R5).",
                    meta=res.meta)
@@ -97,7 +107,7 @@ def cmd_stage1(a):
     viz.plot_stage1(res, grid, target, os.path.join(out, "stage1_design.png"))
     dump_json(run_meta("stage1", a.seed, t0, dict(N=N, L_um=L)), os.path.join(out, "run_meta.json"))
     print(json.dumps({k: summary[k] for k in ("rel_err", "meets_5pct", "uniform_baseline", "cap_ok", "feasible")}, default=_json_default))
-    print("grid independence change:", gi_change, "point source:", ps_chk)
+    print("grid independence change:", gi_change, "successive:", succ, "target error by N:", tgt_err, "point source:", ps_chk)
     return summary
 
 
@@ -144,7 +154,11 @@ def cmd_stage1b(a):
     summ["validation_reduced_vs_2d"] = dict(rows=val,
         max_R_relerr=max(r["R_relerr"] for r in val), max_nutrient_abserr=max(r["nf_abserr"] for r in val),
         max_C_diff=max(r["C_maxdiff"] for r in val), n=len(val),
-        passes=bool(max(r["R_relerr"] for r in val) < 0.05 and max(r["nf_abserr"] for r in val) < 0.02))
+        passes=bool(max(r["R_relerr"] for r in val) < 0.05 and max(r["nf_abserr"] for r in val) < 0.02),
+        scope_note=("WEAK validation (D9): reach is compared for UNIFORM s only (the reduced radial model cannot represent "
+                    "non-uniform s); the nutrient comparison is 1D slab at the sweep resolution vs 2D at a coarser independent grid "
+                    "(same constitutive code, so it tests the reduction and discretisation, not the physics). The reduction is NOT "
+                    "validated for spatially varying designs."))
     # supplementary run: thin scaffold (400 um) as a sensitivity, not a replacement of the plan default of 1000 um
     res2 = tradeoff.run_sweep(n_samples=n, n_explore=0, seed=a.seed, L=400.0)
     out2 = os.path.join(out, "thin_L400")
@@ -164,16 +178,16 @@ def _kappa_pipeline(kappa, seed, quick, N):
     bounds = stage2.default_bounds(kappa)
     alphas = np.logspace(-5, -1, 9)
     mi = 40 if quick else 100
-    par = stage2.pareto(N=N, kappa=kappa, alphas=alphas, seed=seed, maxiter=mi, n_seeds=1)
+    par = stage2.pareto(N=N, kappa=kappa, alphas=alphas, seed=seed, maxiter=mi, n_seeds=1, refine=2)
     ok = [p for p in par if p["max_eig_err"] <= 0.01]
     pick = max(ok, key=lambda p: p["ipr"]) if ok else min(par, key=lambda p: p["max_eig_err"])
     loc = stage2.run_localization(bounds=bounds, seed=seed, N=N, alpha=pick["alpha"], n_seeds=2 if quick else 5,
-                                  maxiter=60 if quick else 200, n_baseline=6 if quick else 20)
+                                  maxiter=60 if quick else 200, n_baseline=6 if quick else 20, refine=2)
     extra = {}
     if kappa == 100.0 and not quick:
         for name, sc, gap in (("scale0.7", 0.7, False), ("scale1.5", 1.5, False), ("gap", 1.0, True)):
             r = stage2.run_localization(bounds=bounds, seed=seed, N=N, alpha=pick["alpha"], n_seeds=3, maxiter=100,
-                                        scale=sc, gap=gap, n_baseline=10)
+                                        scale=sc, gap=gap, n_baseline=10, refine=2)
             extra[name] = dict(verdict=r.meta["verdict"], targets=r.meta["targets"], ipr=r.ipr)
     return kappa, dict(pareto=[{k: v for k, v in p.items() if k != "run"} for p in par], pareto_runs_c=[p["run"]["c"] for p in par],
                        picked_alpha=pick["alpha"], loc=loc, extra=extra, N=N)
@@ -196,16 +210,20 @@ def cmd_stage2(a):
         loc = r["loc"]
         prob = stage2.Stage2Problem(N, stage2.default_bounds(kappa), loc.meta["targets"], 0, r["picked_alpha"])
         tag = f"kappa{kappa:g}"
-        # guard against discretisation overfitting: re-evaluate (not re-optimise) the design on a 2N grid
-        N2 = 2 * N
+        # guard against discretisation overfitting: re-evaluate (not re-optimise) the design on 2N (also used in the
+        # objective) and on 4N (independent check); filter radius scaled in cells so the physical field is unchanged
         bnd = stage2.default_bounds(kappa)
-        g2 = Grid(N2, 1.0, Nx=int(round(1.3 * N2)))
-        s2, _ = design_field.build(loc.theta, g2, 8.0, 1.5 * 2)
-        c2 = bnd["kappa"] ** -0.5 + s2 * (bnd["kappa"] ** 0.5 - bnd["kappa"] ** -0.5)
-        lam2, U2, _ = spectral.eigen_solve(c2, g2, fv.DIRICHLET, k=6)
         tg = np.asarray(loc.meta["targets"])
-        refined = dict(eig_err=[float(x) for x in np.abs(lam2[:3] - tg) / tg], ipr=spectral.ipr(U2[:, 0], g2),
-                       area80=spectral.area_fraction_for_energy(U2[:, 0], g2, 0.8))
+        refined_all = {}
+        for fac in (2, 4):
+            Nf = fac * N
+            gf = Grid(Nf, 1.0, Nx=int(round(1.3 * Nf)))
+            sf, _ = design_field.build(loc.theta, gf, 8.0, 1.5 * fac)
+            cf_ = bnd["kappa"] ** -0.5 + sf * (bnd["kappa"] ** 0.5 - bnd["kappa"] ** -0.5)
+            lamf, Uf, _ = spectral.eigen_solve(cf_, gf, fv.DIRICHLET, k=6)
+            refined_all[fac] = dict(eig_err=[float(x) for x in np.abs(lamf[:3] - tg) / tg], ipr=spectral.ipr(Uf[:, 0], gf),
+                                    area80=spectral.area_fraction_for_energy(Uf[:, 0], gf, 0.8))
+        refined = refined_all[2]
         viz.plot_stage2(loc, prob, r["pareto"], os.path.join(out, f"stage2_{tag}.png"))
         np.savez(os.path.join(out, f"design_{tag}.npz"), c=loc.c, s=loc.s, theta=loc.theta, lam=loc.lam, U=loc.U[:, :3])
         b = loc.baselines
@@ -218,7 +236,7 @@ def cmd_stage2(a):
                                            random_smooth_max=float(np.max(b["random_smooth"]["ipr"])),
                                            random_blocks_median=b["random_blocks"]["median"],
                                            random_blocks_max=float(np.max(b["random_blocks"]["ipr"]))),
-                            refined_2N=refined, G_range_kPa=[1.0, kappa], grid=dict(N=N, Nx=int(round(1.3 * N))))
+                            refined_2N=refined, refined_4N=refined_all[4], G_range_kPa=[1.0, kappa], grid=dict(N=N, Nx=int(round(1.3 * N))))
         print(tag, "alpha", r["picked_alpha"], "verdict", loc.meta["verdict"])
     dump_json(summary, os.path.join(out, "summary.json"))
     dump_json(run_meta("stage2", a.seed, t0, dict(N=N)), os.path.join(out, "run_meta.json"))
@@ -318,7 +336,7 @@ def cmd_stage3(a):
             d2 = DegParams.from_params(k_cat_mmp=kw["k"], S_hat=kw["S"])
             e2 = EnzymeParams.from_params(K_bind=kw["K"])
             r = degradation.run(ss, e2, mat, t_end=te, L=L, deg=d2, n_snap=6, compute_spectral=False)
-            sens.append(dict(name=lab, value=0.0, t_breach=r.t_breach, breach=r.breach_msg, reach_end=r.reach[-1].tolist()))
+            sens.append(dict(name=lab, value=0.0, params=kw, t_breach=r.t_breach, breach=r.breach_msg, reach_end=r.reach[-1].tolist()))
     # k_cat = 0 static check
     d0 = DegParams.from_params(k_cat_mmp=0.0)
     r0 = degradation.run(ss, enz, mat, t_end=2e3, L=L, deg=d0, n_snap=3)
