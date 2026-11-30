@@ -1,5 +1,7 @@
 # 05_TEST_REPORT (Tester output)
 
+> SUPERSEDED NUMBERS: this is the pre-fix Tester report (131 passed / 9 failed, stage 1 error 5.19% at N=640, window 26/2000). After the Fixer: 139 passed / 1 failed, stage 1 converged error 1.6%, window 19/2000. See docs/06_FIX_LOG.md, docs/07_RELEASE.md and results/*/summary.json.
+
 RESEARCH SIMULATION, not a medical device, parameters unverified. Nothing here shows that anything works on cancer. Passive barrier only; scalar anti-plane model; homogenised pores; no active cell remodelling. Wording rule: "I/we could not find prior work combining ...", never "novel/first". No source code was changed by the Tester; only `tests/test_adv_core.py` and `tests/test_adv_results.py` were added.
 
 ## 1. Full suite

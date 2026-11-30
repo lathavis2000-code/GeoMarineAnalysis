@@ -14,11 +14,11 @@ Use Laplacian-based inverse design to engineer a porous scaffold/matrix that lim
 - Model only the passive barrier (enzyme transport, early force transmission); active nonlinear cell remodeling is out of scope and must be listed as a limitation.
 
 ## Known literature caveats (from prior research; cite and verify, do not invent)
-- Oncotripsy (Heyden & Ortiz, arXiv 1512.03320; follow-up arXiv 1911.12407): resonance targeting is in-vitro/theory, ultrasound ~80 kHz-0.67 MHz, selectivity weaker than predicted.
+- Oncotripsy (Heyden & Ortiz, arXiv 1512.03320; dynamical-model follow-up Schibber et al., arXiv 1911.12407): resonance targeting is theory plus in-vitro work on cells in suspension. Theory used ~80 kHz; experiments (Mittelstein et al., Appl Phys Lett 2020) used 0.5-0.67 MHz. A claim that selectivity is weaker than predicted is NOT supported by sources checked.
 - Stiffness vs invasion evidence conflicts (64% of studies stiffer promotes invasion, 36% opposite).
 - Small pores favor protease-dependent migration; large pores allow protease-independent migration.
 - Binding inside hydrogels can slow molecules by orders of magnitude.
-- The nuclear squeeze threshold (~3-5 um) is UNVERIFIED; treat as a swept range.
+- The nuclear squeeze threshold is UNVERIFIED (evidence points to roughly 2.5-3 um in the systems checked, not a single number); treat as a swept range.
 - Cell-scale 0.1-100 Hz rhythms vs hydrogel mode frequencies: scale mismatch expected.
 - No prior work found combining Laplacian-eigenvalue scaffold design with cancer migration; phrase as "I/we could not find", never "novel/first".
 
