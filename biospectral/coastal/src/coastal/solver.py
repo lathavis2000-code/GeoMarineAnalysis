@@ -15,8 +15,9 @@ import scipy.sparse.linalg as sla
 
 
 class Geometry:
-    def __init__(self, nh=24, mouth=0.2, sea_w=3.0, sea_len=1.25):
+    def __init__(self, nh=24, mouth=0.2, sea_w=3.0, sea_len=1.25, side_robin=True):
         self.nh = nh
+        self.side_robin = side_robin
         self.dx = 1.0 / nh
         nsx = int(round(sea_w * nh))
         if (nsx - nh) % 2:
@@ -43,8 +44,9 @@ class Geometry:
         # Sommerfeld boundary weights
         sig = np.zeros((self.ny, self.nx))
         sig[0, :] += 1 / self.dx
-        sig[:self.ns, 0] += 1 / self.dx
-        sig[:self.ns, -1] += 1 / self.dx
+        if side_robin:
+            sig[:self.ns, 0] += 1 / self.dx
+            sig[:self.ns, -1] += 1 / self.dx
         self.sigma = sig[act]
         self.harbor_sel = np.zeros((self.ny, self.nx), bool)
         self.harbor_sel[self.ns:, self.c0:self.c0 + nh] = True
@@ -89,8 +91,9 @@ def rhs(omega, geo):
     inc = np.exp(1j * omega * y)
     b = np.zeros((geo.ny, geo.nx), complex)
     # sides (outward normal derivative of eta_inc is 0): b = i w eta_inc / dx
-    b[:geo.ns, 0] += 1j * omega * inc[:geo.ns, 0] / geo.dx
-    b[:geo.ns, -1] += 1j * omega * inc[:geo.ns, -1] / geo.dx
+    if geo.side_robin:
+        b[:geo.ns, 0] += 1j * omega * inc[:geo.ns, 0] / geo.dx
+        b[:geo.ns, -1] += 1j * omega * inc[:geo.ns, -1] / geo.dx
     # outer end: d_n eta_inc = -i w (face value 1)
     b[0, :] += (1j * omega * inc[0, :] + 1j * omega) / geo.dx
     return b[act]
