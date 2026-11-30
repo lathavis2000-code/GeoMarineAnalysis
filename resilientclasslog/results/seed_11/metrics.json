@@ -1,0 +1,339 @@
+{
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "dataset": "seed_11",
+  "null": false,
+  "seed": 11,
+  "n_rows": 4915,
+  "n_classrooms": 140,
+  "arr_params": {
+    "min_foundational": 4,
+    "avoid_min_aifree": 0.7,
+    "avoid_min_contrast": 0.3,
+    "exclude_ban": true,
+    "consistency_minutes": 10.0,
+    "min_assess": 4,
+    "resist_min_redesign": 0.6,
+    "resist_hold_tol": 0.3,
+    "min_student_ai_for_hold": 5,
+    "rec_min_episodes": 1,
+    "rec_min_log_rate": 0.6,
+    "rec_min_trial_rate": 0.2,
+    "rec_max_median_days": 10.0
+  },
+  "res_params": {
+    "k_u": 5.0,
+    "sd_cap": 1.2,
+    "slope_cap": 0.5,
+    "time_cap": 20.0,
+    "half_life_days": 7.0,
+    "k_r": 1.0,
+    "min_slope_n": 8
+  },
+  "prio_params": {
+    "frac": 0.3,
+    "k_shrink": 5.0,
+    "min_n_ai": 5,
+    "w_time": 0.5,
+    "w_und": 0.5,
+    "min_share": 0.5,
+    "bleach_share_q": 0.65,
+    "bleach_share_floor": 0.2,
+    "bleach_uc": -0.4
+  },
+  "weights": {
+    "U": 0.35,
+    "S": 0.25,
+    "W": 0.2,
+    "R": 0.2
+  },
+  "sensitivity": {
+    "n_draws": 1000,
+    "concentration": 50.0,
+    "spearman_median": 0.9878310117863157,
+    "spearman_p05": 0.9516301852135314,
+    "jaccard_median": 0.8666666666666667,
+    "jaccard_p05": 0.68,
+    "robust_top30_n": 35,
+    "top30_n": 42
+  },
+  "representation": {
+    "n_selected": 59,
+    "K": 59,
+    "subject": {
+      "CTE": {
+        "selected": 10,
+        "required": 5
+      },
+      "ELA": {
+        "selected": 9,
+        "required": 5
+      },
+      "SPED_inclusion": {
+        "selected": 6,
+        "required": 5
+      },
+      "arts": {
+        "selected": 6,
+        "required": 5
+      },
+      "math": {
+        "selected": 9,
+        "required": 5
+      },
+      "science": {
+        "selected": 9,
+        "required": 5
+      },
+      "social_studies": {
+        "selected": 10,
+        "required": 5
+      }
+    },
+    "grade_band": {
+      "3-5": {
+        "selected": 8,
+        "required": 8
+      },
+      "6-8": {
+        "selected": 21,
+        "required": 8
+      },
+      "9-12": {
+        "selected": 21,
+        "required": 8
+      },
+      "K-2": {
+        "selected": 9,
+        "required": 8
+      }
+    },
+    "every_stratum_covered": true,
+    "satisfied": true
+  },
+  "split_half_jaccard": 0.37209302325581395,
+  "n_flagged_bleached": 12,
+  "n_testable": 156,
+  "n_eligible": 144,
+  "arr_counts": {
+    "none": 86,
+    "resistance": 24,
+    "recovery": 13,
+    "avoidance": 13,
+    "resistance+recovery": 2,
+    "avoidance+resistance": 2
+  },
+  "portfolio_est": {
+    "pipeline": {
+      "mean_uc": 0.40467735847845515,
+      "mean_time": 20.963446769802704,
+      "n": 59,
+      "n_flagged_bleached": 0
+    },
+    "pipeline_unconstrained": {
+      "mean_uc": 0.41609785888200645,
+      "mean_time": 21.111012010588283,
+      "n": 59,
+      "n_flagged_bleached": 0
+    },
+    "naive_time_only": {
+      "mean_uc": 0.24573999170210534,
+      "mean_time": 22.54274092197821,
+      "n": 59,
+      "n_flagged_bleached": 0
+    },
+    "time_only_constrained": {
+      "mean_uc": 0.2756599540373219,
+      "mean_time": 21.38647915173339,
+      "n": 59,
+      "n_flagged_bleached": 0
+    },
+    "understanding_only": {
+      "mean_uc": 0.6112428531920057,
+      "mean_time": 17.424784678598236,
+      "n": 59,
+      "n_flagged_bleached": 0
+    }
+  },
+  "arr": {
+    "avoidance": {
+      "precision": 1.0,
+      "recall": 0.4166666666666667,
+      "f1": 0.5882352941176471,
+      "n_pred": 15,
+      "n_true": 36
+    },
+    "resistance": {
+      "precision": 0.9642857142857143,
+      "recall": 0.75,
+      "f1": 0.8437499999999999,
+      "n_pred": 28,
+      "n_true": 36
+    },
+    "recovery": {
+      "precision": 1.0,
+      "recall": 0.38461538461538464,
+      "f1": 0.5555555555555556,
+      "n_pred": 15,
+      "n_true": 39
+    },
+    "macro_f1": 0.6625136165577342,
+    "avoidance_nonban": {
+      "precision": 1.0,
+      "recall": 0.8823529411764706,
+      "f1": 0.9375,
+      "n_pred": 15,
+      "n_true": 17
+    },
+    "flag_rate": {
+      "avoidance": 0.10714285714285714,
+      "resistance": 0.2,
+      "recovery": 0.10714285714285714
+    }
+  },
+  "resilience": {
+    "spearman_theta": 0.4046226848308588,
+    "top30_precision": 0.40476190476190477
+  },
+  "bleached": {
+    "precision": 1.0,
+    "recall": 0.48,
+    "f1": 0.6486486486486487,
+    "n_pred": 12,
+    "n_true": 25,
+    "flagged_frac_cells": 0.061224489795918366,
+    "recall_all_true": 0.41379310344827586
+  },
+  "portfolio": {
+    "pipeline": {
+      "mean_true_roi": 0.8710608962522502,
+      "oracle_mean_true_roi": 1.0131533111182824,
+      "gain_captured": 0.8597523066778554,
+      "jaccard_oracle": 0.6164383561643836,
+      "frac_true_bleached": 0.0,
+      "n_selected": 59
+    },
+    "pipeline_unconstrained": {
+      "mean_true_roi": 0.8825749952341936,
+      "oracle_mean_true_roi": 1.0131533111182824,
+      "gain_captured": 0.8711169233213469,
+      "jaccard_oracle": 0.5945945945945946,
+      "frac_true_bleached": 0.0,
+      "n_selected": 59
+    },
+    "naive_time_only": {
+      "mean_true_roi": 0.8780425313273842,
+      "oracle_mean_true_roi": 1.0131533111182824,
+      "gain_captured": 0.8666433023430898,
+      "jaccard_oracle": 0.5945945945945946,
+      "frac_true_bleached": 0.0,
+      "n_selected": 59
+    },
+    "time_only_constrained": {
+      "mean_true_roi": 0.8125320630960915,
+      "oracle_mean_true_roi": 1.0131533111182824,
+      "gain_captured": 0.8019833268858862,
+      "jaccard_oracle": 0.5733333333333334,
+      "frac_true_bleached": 0.01694915254237288,
+      "n_selected": 59
+    },
+    "understanding_only": {
+      "mean_true_roi": 0.8070421407716012,
+      "oracle_mean_true_roi": 1.0131533111182824,
+      "gain_captured": 0.7965646777394597,
+      "jaccard_oracle": 0.4936708860759494,
+      "frac_true_bleached": 0.0,
+      "n_selected": 59
+    }
+  },
+  "random": {
+    "random_pool": {
+      "mean": 0.15030963550785445,
+      "p95": 0.28698661991393287,
+      "sd": 0.0836789261835344
+    },
+    "random_constrained": {
+      "mean": 0.1514753229230206,
+      "p95": 0.2793402765557387,
+      "sd": 0.08236514280850764
+    }
+  },
+  "criteria_seed": [
+    {
+      "criterion": "C1",
+      "name": "ARR macro F1",
+      "value": 0.6625136165577342,
+      "threshold": ">=0.70",
+      "passed": false
+    },
+    {
+      "criterion": "C2",
+      "name": "Spearman(score, theta)",
+      "value": 0.4046226848308588,
+      "threshold": ">=0.60",
+      "passed": false
+    },
+    {
+      "criterion": "C3",
+      "name": "weight-sensitivity Spearman median",
+      "value": 0.9878310117863157,
+      "threshold": ">=0.90",
+      "passed": true
+    },
+    {
+      "criterion": "C3",
+      "name": "weight-sensitivity top30 Jaccard median",
+      "value": 0.8666666666666667,
+      "threshold": ">=0.70",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "representation satisfied",
+      "value": true,
+      "threshold": "True",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "gain captured",
+      "value": 0.8597523066778554,
+      "threshold": ">=0.60",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "gain > naive time-only",
+      "value": -0.006890995665234434,
+      "threshold": ">0",
+      "passed": false
+    },
+    {
+      "criterion": "C4",
+      "name": "gain > random p95",
+      "value": 0.5727656867639226,
+      "threshold": ">0",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "frac truly bleached in portfolio",
+      "value": 0.0,
+      "threshold": "<=0.05",
+      "passed": true
+    },
+    {
+      "criterion": "C5",
+      "name": "bleached precision",
+      "value": 1.0,
+      "threshold": ">=0.60",
+      "passed": true
+    },
+    {
+      "criterion": "C5",
+      "name": "bleached recall",
+      "value": 0.48,
+      "threshold": ">=0.60",
+      "passed": false
+    }
+  ]
+}

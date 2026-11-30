@@ -1,0 +1,2 @@
+task_type,subject,grade_band,n_entries,ai_use_share,n_ai,time_mean,n_time,uc_mean,n_uc,time_shrunk,uc_shrunk,z_time,z_uc,roi,bleach_share_threshold,bleached,testable,eligible,pareto,selected,reason
+feedback,arts,3-5,17,0.23529411764705882,10,12.0,10,-0.5555555555555556,9,12.674191121143716,-0.4011143931256713,-0.886373728414511,-2.0141474818961185,-1.4502606051553149,0.2,True,True,False,False,False,
