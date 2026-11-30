@@ -1,0 +1,6 @@
+rf_all 0.982
+rf_nomean 0.768
+lr_nomean 0.754
+energy 0.686
+maxgrad 0.675
+energy - rf_nomean mean -0.082 sd 0.025

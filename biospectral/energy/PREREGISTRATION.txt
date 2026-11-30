@@ -1,0 +1,53 @@
+PRE-REGISTRATION: Laplacian (Dirichlet) energy as a good-vs-bad discriminator
+Written BEFORE any evaluation run. Nothing below is changed after results are seen;
+any deviation is listed in docs/13 under "Deviations" (none expected).
+
+CLAIM UNDER TEST (usefulness only, no novelty claim; prior art: graph-signal smoothness,
+Laplacian regularisation/anomaly detection): a score built from u^T L u (optionally
+c-weighted) separates "bad" from "good" fields better than simple baselines.
+
+DATASETS (3). "synthetic" = physics-based generator with realistic noise; "real" = real public data.
+ D1 synthetic  Sensor network / power-grid-like potential field. Random geometric graph, n=150
+               nodes, combinatorial Laplacian L. Good: smooth field (random mix of the 12 lowest
+               L-modes, log-normal amplitude nuisance sigma=0.5) + Gaussian sensor noise.
+               Bad: same + a fault = offset on a connected patch of 6-12 nodes (localised
+               discontinuity), offset size = 1.5 x noise-sd x random(1,2)... (see code, generator
+               frozen in energy/datasets.py before running).
+ D2 synthetic  Structural-vibration/static deflection field on a 20x20 plate, operator
+               K[c] from src/bsp/fv.py. Good: response u = K[c0*(1+smooth temperature drift +-5%)]^-1 f
+               to random smooth load, + measurement noise. Bad: damage = stiffness reduction of
+               25-45% on a random 3x3..5x5 patch. Scores use the NOMINAL c0 (c-weighted energy
+               u^T K[c0] u) as well as the unweighted graph energy.
+ D3 real       Real public images (scipy.datasets ascent 512x512, face 768x1024 gray, downloaded
+               via GitHub raw through the proxy). 24x24 patches. Good: untouched patches.
+               Bad: real patch + injected irregularity (scratch line, dead-pixel cluster, or
+               jagged-edge corruption) at matched amplitude. REAL BACKGROUND, SYNTHETIC FAULTS: this is
+               not a real fault dataset. No real labelled-fault dataset was reachable; stated plainly.
+ Splits: train/test disjoint (D1, D2: fresh samples; D3: patches from disjoint image halves
+ left-train/right-test). Train 400, test 400 per seed, test prevalence 25% bad (AUPRC baseline 0.25).
+ Seeds: 10 (0..9), data regenerated per seed.
+
+SCORES (higher = more "bad"; directions fixed a priori, never flipped):
+ E1  Dirichlet energy u^T L u (D2 also c-weighted variant; the variant with the better TRAIN AUROC is used)
+ E2  Rayleigh quotient u^T L u / u^T u (amplitude-normalised)
+ E3  1 - low-mode energy fraction, K=8 lowest nontrivial modes (spectral variant)
+ ENERGY SCORE = whichever of E1,E2,E3 has highest mean TRAIN AUROC (selected on train only).
+ Baselines: B1 variance, B2 max |gradient| (max abs neighbour difference), B3 max |z| of neighbour
+ difference (z over all edges of the sample), B4 logistic regression and B5 random forest (100 trees)
+ on simple summary features [mean, variance, skew, kurtosis, max, min, max grad, mean |grad|] (no energy features),
+ B6 graph-free MLP (one hidden layer 32, on standardised raw values).
+ Extra (diagnostic, not part of the drop rule): B4/B5 plus energy features.
+ BEST BASELINE = baseline with highest mean TRAIN AUROC (selected on train; B1-B3 trivially train-scored).
+ Also reported: best UNSUPERVISED baseline (B1-B3).
+
+METRICS: AUROC (primary), AUPRC (secondary), on test. 95% CI for the paired per-seed difference
+ (energy - best baseline) by t-interval over 10 seeds; a pooled bootstrap over test samples is a check.
+CONTROLS: label-shuffle null (shuffled test labels -> AUROC must be ~0.5, CI covers 0.5; shuffled train
+ labels for supervised models); noise sweep noise x {0.5,1,2,4} on D1,D2,D3.
+
+DROP RULE (fixed): a dataset is a WIN for energy iff paired AUROC difference (energy - best baseline)
+ >= +0.02 AND the 95% CI excludes 0. Energy idea is DROPPED (KILL) if wins < majority (fewer than 2 of 3
+ datasets). CONTINUE if 3/3 or 2/3 wins AND the label-shuffle null passes. CONTINUE-WITH-CHANGES is
+ reserved for: kill rule triggered on primary comparison but energy beats best UNSUPERVISED baseline
+ by the same margin on a majority of datasets and ties (|diff|<0.02) the best supervised one, i.e. a
+ cheap-and-training-free niche. Partial wins reported as such. Margin and rule are not loosened afterwards.
