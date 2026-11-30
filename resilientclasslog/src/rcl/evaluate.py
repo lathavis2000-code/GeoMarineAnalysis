@@ -29,7 +29,8 @@ def arr_eval(arr: pd.DataFrame, truth: pd.DataFrame) -> dict:
                             ("recovery", "is_Rec", "recover")):
         out[lab] = _prf(m[pcol], m[tcol])
     out["macro_f1"] = float(np.mean([out[k]["f1"] for k in ("avoidance", "resistance", "recovery")]))
-    nb = m[m.policy != "ban"]
+    pol = m["district_policy"] if "district_policy" in m else m["policy"]   # truth policy when available
+    nb = m[pol != "ban"]
     out["avoidance_nonban"] = _prf(nb.is_A, nb.avoid)
     out["flag_rate"] = {k: float(m[c].mean()) for k, c in
                         (("avoidance", "is_A"), ("resistance", "is_R"), ("recovery", "is_Rec"))}
@@ -43,13 +44,14 @@ def resilience_eval(scores: pd.Series, truth: pd.DataFrame, frac: float = 0.30) 
     return dict(spearman_theta=float(rho), top30_precision=len(a & b) / max(1, len(a)))
 
 
-def oracle_table(tbl: pd.DataFrame, tp: pd.DataFrame) -> pd.DataFrame:
-    return tbl[CELL_KEYS].merge(tp, on=CELL_KEYS, how="left")
+def oracle_table(tbl: pd.DataFrame, tp: pd.DataFrame, keys=None) -> pd.DataFrame:
+    keys = keys or CELL_KEYS
+    return tbl[keys].merge(tp, on=keys, how="left")
 
 
-def portfolio_eval(mask: pd.Series, tbl: pd.DataFrame, tp: pd.DataFrame, p: PrioParams | None = None) -> dict:
+def portfolio_eval(mask: pd.Series, tbl: pd.DataFrame, tp: pd.DataFrame, p: PrioParams | None = None, keys=None) -> dict:
     p = p or PrioParams()
-    o = oracle_table(tbl, tp)
+    o = oracle_table(tbl, tp, keys)
     o["eligible"] = ~o.true_bleached
     orc = select_portfolio(o, "true_roi", p.frac, True, p.min_share)
     omask = orc.selected.values
@@ -63,9 +65,9 @@ def portfolio_eval(mask: pd.Series, tbl: pd.DataFrame, tp: pd.DataFrame, p: Prio
                 n_selected=int(m.sum()))
 
 
-def random_gain_stats(draws: np.ndarray, tbl, tp, p=None) -> dict:
+def random_gain_stats(draws: np.ndarray, tbl, tp, p=None, keys=None) -> dict:
     p = p or PrioParams()
-    o = oracle_table(tbl, tp)
+    o = oracle_table(tbl, tp, keys)
     g = np.array([o.true_roi.values[d].mean() for d in draws])
     o2 = o.assign(eligible=~o.true_bleached)
     orc = select_portfolio(o2, "true_roi", p.frac, True, p.min_share)
@@ -74,8 +76,8 @@ def random_gain_stats(draws: np.ndarray, tbl, tp, p=None) -> dict:
     return dict(mean=float(gg.mean()), p95=float(np.percentile(gg, 95)), sd=float(gg.std()))
 
 
-def bleached_eval(tbl: pd.DataFrame, tp: pd.DataFrame) -> dict:
-    o = oracle_table(tbl, tp)
+def bleached_eval(tbl: pd.DataFrame, tp: pd.DataFrame, keys=None) -> dict:
+    o = oracle_table(tbl, tp, keys)
     testable = tbl.testable.values
     res = _prf(tbl.bleached.values[testable], o.true_bleached.values[testable])
     res["flagged_frac_cells"] = float(tbl.bleached.mean())
@@ -150,4 +152,33 @@ def aggregate(per_seed: dict) -> list:
         add("C5", f"mean bleached {k}", v, ">=0.60", v >= 0.60)
     v = f(lambda m: m["split_half_jaccard"])
     add("C6", "structured split-half Jaccard", v, ">=0.40", v >= 0.40)
+    return rows
+
+
+# ---------------------------------------------------------------------------------------------
+# SECONDARY criteria (v2, added AFTER the original C1-C7 failed; labelled S1-S4; never replace C1-C7).
+# Defined in docs/05c_PREREGISTRATION_V2.md before the fresh seeds were generated.
+# ---------------------------------------------------------------------------------------------
+def secondary_criteria(per_seed: dict, per_seed_ctx: dict | None, nulls: dict) -> list:
+    """per_seed / per_seed_ctx: {dataset: metrics} (structured; CSV-only and with-context runs)."""
+    rows = []
+    add = lambda cid, name, val, thr, ok: rows.append(dict(criterion=cid, name=name, value=val, threshold=thr, passed=bool(ok)))
+    ms = list(per_seed.values())
+    # S1: like-for-like portfolio comparison (constrained vs constrained)
+    n_beat = sum(m["portfolio"]["pipeline"]["gain_captured"] >= m["portfolio"]["time_only_constrained"]["gain_captured"] for m in ms)
+    need = int(np.ceil(0.8 * len(ms)))
+    add("S1", "seeds with pipeline >= time_only_constrained (SECONDARY)", n_beat, f">={need}", n_beat >= need)
+    # S2: adjusted-U tracks the latent factor
+    rho = [m["resilience"]["spearman_theta_U_adj"] for m in ms]
+    add("S2", "mean Spearman(U_adj, theta) (SECONDARY)", float(np.mean(rho)), ">=0.60", np.mean(rho) >= 0.60)
+    add("S2", "min Spearman(U_adj, theta) (SECONDARY)", float(np.min(rho)), ">=0.50", np.min(rho) >= 0.50)
+    # S3: optional context file adds value to U_adj
+    if per_seed_ctx:
+        d = np.mean([c["resilience"]["spearman_theta_U_adj"] - m["resilience"]["spearman_theta_U_adj"]
+                     for m, c in zip(ms, per_seed_ctx.values())])
+        add("S3", "mean gain in Spearman(U_adj, theta) from context file (SECONDARY)", float(d), ">=0.02", d >= 0.02)
+    # S4: stricter null control for the exact-test ARR labels
+    for k, m in nulls.items():
+        mx = max(m["arr"]["flag_rate"].values())
+        add("S4", f"[{k}] max null ARR flag rate (SECONDARY)", mx, "<=0.05", mx <= 0.05)
     return rows

@@ -1,0 +1,145 @@
+class,subject,grade_band,district_policy,avoid,resist,recover,theta
+SYNTH C000 ELA,ELA,9-12,mandate,False,True,False,0.6446271799459162
+SYNTH C001 CTE,CTE,6-8,mandate,False,False,False,0.5418988631351362
+SYNTH C002 Science,Science,9-12,neutral,False,False,False,0.3425912070122622
+SYNTH C003 Other,Other,9-12,neutral,False,False,False,0.2520710014118267
+SYNTH C004 CTE,CTE,9-12,neutral,False,False,False,0.3857385898621437
+SYNTH C005 Math,Math,9-12,ban,False,False,False,0.404007163598721
+SYNTH C006 Other,Other,6-8,neutral,False,False,True,0.562468591217505
+SYNTH C007 ELA,ELA,9-12,mandate,False,False,False,0.4271605382736403
+SYNTH C008 Math,Math,6-8,neutral,False,False,False,0.5762121062361192
+SYNTH C009 World languages,World languages,9-12,mandate,False,False,False,0.2622176009314156
+SYNTH C010 Arts,Arts,6-8,mandate,False,False,False,0.3203418811824196
+SYNTH C011 Arts,Arts,9-12,neutral,False,False,False,0.3279038538466085
+SYNTH C012 Arts,Arts,9-12,neutral,False,False,False,0.5345504967982235
+SYNTH C013 Math,Math,6-8,ban,False,False,False,0.04410889181841521
+SYNTH C014 World languages,World languages,6-8,neutral,False,False,False,0.40127924175966884
+SYNTH C015 Social studies,Social studies,6-8,neutral,False,False,False,0.5200835822886876
+SYNTH C016 Other,Other,9-12,ban,False,False,False,0.4053042268982494
+SYNTH C017 Social studies,Social studies,9-12,ban,False,False,False,0.5127655479188509
+SYNTH C018 Social studies,Social studies,6-8,neutral,False,False,False,0.4578838525433381
+SYNTH C019 Special ed,Special ed,6-8,mandate,True,False,False,0.47761482725459675
+SYNTH C020 Special ed,Special ed,6-8,neutral,True,True,False,0.5355033238947471
+SYNTH C021 Other,Other,6-8,neutral,False,False,False,0.479917959606876
+SYNTH C022 Social studies,Social studies,9-12,neutral,True,True,False,0.8444331552744782
+SYNTH C023 Arts,Arts,9-12,neutral,False,False,False,0.5408402639570655
+SYNTH C024 CTE,CTE,6-8,neutral,False,False,True,0.5368940893152903
+SYNTH C025 Arts,Arts,6-8,neutral,False,False,False,0.27892225280229155
+SYNTH C026 Science,Science,9-12,neutral,False,False,False,0.29101641940293743
+SYNTH C027 World languages,World languages,6-8,ban,True,True,False,0.6654167521846278
+SYNTH C028 World languages,World languages,9-12,ban,False,False,True,0.5299223087366279
+SYNTH C029 Social studies,Social studies,9-12,neutral,False,True,True,0.7599020673097038
+SYNTH C030 Arts,Arts,6-8,neutral,True,True,False,0.8683392946368731
+SYNTH C031 Science,Science,6-8,neutral,False,False,False,0.34760224063943146
+SYNTH C032 World languages,World languages,9-12,neutral,True,False,False,0.423277965781302
+SYNTH C033 Social studies,Social studies,9-12,neutral,True,False,False,0.5765419874501451
+SYNTH C034 Other,Other,6-8,ban,True,False,True,0.5373615781728025
+SYNTH C035 Special ed,Special ed,9-12,ban,False,True,False,0.5039249665739925
+SYNTH C036 Special ed,Special ed,9-12,mandate,False,True,False,0.39576254836243974
+SYNTH C037 Arts,Arts,9-12,ban,False,True,False,0.5958351292383991
+SYNTH C038 CTE,CTE,9-12,ban,False,False,False,0.42720834374308003
+SYNTH C039 Math,Math,6-8,mandate,False,False,False,0.3478351598376024
+SYNTH C040 Social studies,Social studies,6-8,neutral,False,False,False,0.43205984580591444
+SYNTH C041 CTE,CTE,6-8,neutral,False,True,False,0.5940652178359269
+SYNTH C042 Science,Science,6-8,mandate,False,False,False,0.307948912028821
+SYNTH C043 Math,Math,9-12,mandate,True,False,False,0.3096582322597802
+SYNTH C044 Math,Math,6-8,ban,False,False,False,0.5287024189460222
+SYNTH C045 Special ed,Special ed,6-8,neutral,True,False,True,0.4958392204429773
+SYNTH C046 World languages,World languages,6-8,ban,False,False,True,0.3765181709451319
+SYNTH C047 Other,Other,6-8,ban,True,True,False,0.5399696050090548
+SYNTH C048 Special ed,Special ed,9-12,ban,False,False,False,0.46927358509523764
+SYNTH C049 Special ed,Special ed,6-8,neutral,True,False,False,0.660679416352463
+SYNTH C050 Arts,Arts,9-12,neutral,False,True,False,0.5117907765912508
+SYNTH C051 World languages,World languages,6-8,neutral,False,False,True,0.7483441381075194
+SYNTH C052 Math,Math,9-12,neutral,False,False,False,0.3226875830632845
+SYNTH C053 World languages,World languages,6-8,neutral,False,True,False,0.630208254240162
+SYNTH C054 Math,Math,9-12,ban,True,True,True,0.7250686997693809
+SYNTH C055 Science,Science,6-8,neutral,False,False,False,0.46039302714491903
+SYNTH C056 World languages,World languages,6-8,ban,False,True,False,0.6352375945738825
+SYNTH C057 ELA,ELA,6-8,ban,False,False,False,0.37113415733347677
+SYNTH C058 Arts,Arts,6-8,neutral,False,False,True,0.49399641201696903
+SYNTH C059 Social studies,Social studies,6-8,ban,False,False,False,0.29892779976408257
+SYNTH C060 ELA,ELA,6-8,neutral,False,False,False,0.29488754292430713
+SYNTH C061 CTE,CTE,6-8,neutral,False,True,False,0.42739553311765227
+SYNTH C062 Special ed,Special ed,6-8,neutral,False,False,False,0.3980331081024615
+SYNTH C063 CTE,CTE,9-12,ban,True,False,False,0.5400704777915315
+SYNTH C064 ELA,ELA,9-12,neutral,False,False,False,0.4171770430064471
+SYNTH C065 Science,Science,6-8,ban,True,False,False,0.25880281377918424
+SYNTH C066 ELA,ELA,6-8,mandate,False,False,False,0.2917588157377936
+SYNTH C067 Special ed,Special ed,9-12,neutral,True,True,False,0.6583219897328512
+SYNTH C068 Math,Math,9-12,ban,True,False,True,0.4757998439431922
+SYNTH C069 Social studies,Social studies,6-8,ban,False,False,False,0.3465717472991365
+SYNTH C070 Math,Math,6-8,ban,False,False,True,0.7372789692694297
+SYNTH C071 Social studies,Social studies,9-12,ban,False,False,False,0.26464529829364064
+SYNTH C072 Science,Science,9-12,neutral,False,False,False,0.4724617061306932
+SYNTH C073 Special ed,Special ed,6-8,neutral,True,False,False,0.42703920863472816
+SYNTH C074 Arts,Arts,6-8,ban,False,True,True,0.6510872951958632
+SYNTH C075 Special ed,Special ed,9-12,neutral,False,False,False,0.3303955390157522
+SYNTH C076 World languages,World languages,9-12,neutral,False,False,False,0.05734295109921783
+SYNTH C077 Math,Math,6-8,ban,False,False,False,0.30618649595529235
+SYNTH C078 Arts,Arts,6-8,neutral,True,False,False,0.7247281921688402
+SYNTH C079 Science,Science,9-12,neutral,False,False,True,0.35955633540067633
+SYNTH C080 World languages,World languages,9-12,ban,True,False,False,0.47505871326199595
+SYNTH C081 World languages,World languages,6-8,neutral,False,False,True,0.6052044607228684
+SYNTH C082 Special ed,Special ed,6-8,mandate,False,False,False,0.2424066695870627
+SYNTH C083 CTE,CTE,6-8,ban,False,True,False,0.5208680783070269
+SYNTH C084 CTE,CTE,6-8,neutral,False,True,False,0.6375220780088289
+SYNTH C085 Arts,Arts,9-12,neutral,False,False,True,0.4130900987809372
+SYNTH C086 Math,Math,9-12,neutral,True,False,False,0.5446177216048531
+SYNTH C087 Science,Science,9-12,ban,True,False,False,0.6316563008191285
+SYNTH C088 Other,Other,9-12,neutral,False,False,False,0.24831335279241068
+SYNTH C089 Math,Math,6-8,neutral,True,False,False,0.4562773394222919
+SYNTH C090 Special ed,Special ed,9-12,ban,False,False,True,0.5131894733232427
+SYNTH C091 Special ed,Special ed,9-12,neutral,False,True,False,0.5399252406982815
+SYNTH C092 Other,Other,6-8,neutral,False,False,True,0.3885757651996232
+SYNTH C093 Social studies,Social studies,9-12,neutral,False,False,False,0.32780540772192673
+SYNTH C094 ELA,ELA,6-8,neutral,True,False,False,0.41495188672910255
+SYNTH C095 ELA,ELA,9-12,ban,False,False,False,0.2666256784876571
+SYNTH C096 CTE,CTE,9-12,ban,False,False,False,0.34017196417241696
+SYNTH C097 World languages,World languages,6-8,ban,False,False,True,0.44772260437023165
+SYNTH C098 Science,Science,6-8,neutral,True,True,False,0.6881365340123737
+SYNTH C099 Other,Other,9-12,ban,False,True,False,0.5754248487981483
+SYNTH C100 Other,Other,6-8,ban,False,False,False,0.33151788410056066
+SYNTH C101 Social studies,Social studies,9-12,ban,False,True,False,0.5909054648296677
+SYNTH C102 Special ed,Special ed,6-8,neutral,False,False,True,0.6702912920255808
+SYNTH C103 World languages,World languages,9-12,ban,False,False,True,0.8144724071565104
+SYNTH C104 Science,Science,6-8,neutral,True,False,False,0.5876475030071215
+SYNTH C105 ELA,ELA,9-12,neutral,True,False,False,0.44346955394798754
+SYNTH C106 CTE,CTE,9-12,ban,True,False,False,0.5319600350193093
+SYNTH C107 CTE,CTE,9-12,ban,True,False,False,0.4284927021845475
+SYNTH C108 Other,Other,9-12,mandate,True,False,False,0.5222794095521369
+SYNTH C109 CTE,CTE,9-12,neutral,False,False,True,0.374570299892785
+SYNTH C110 Social studies,Social studies,6-8,neutral,False,True,False,0.4844484717841655
+SYNTH C111 Other,Other,9-12,neutral,False,True,False,0.4528239269744488
+SYNTH C112 Other,Other,6-8,neutral,True,False,True,0.573889100439811
+SYNTH C113 Science,Science,9-12,neutral,False,True,False,0.4582858848797867
+SYNTH C114 ELA,ELA,6-8,ban,True,False,False,0.4313161720989038
+SYNTH C115 Science,Science,6-8,mandate,True,False,False,0.5753835256470434
+SYNTH C116 CTE,CTE,6-8,mandate,True,True,False,0.7306101604818241
+SYNTH C117 Math,Math,6-8,ban,False,False,True,0.49555926511443615
+SYNTH C118 CTE,CTE,9-12,neutral,False,False,False,0.26840190618704257
+SYNTH C119 Social studies,Social studies,6-8,ban,False,True,False,0.563974288989535
+SYNTH C120 CTE,CTE,6-8,ban,False,False,True,0.5368050419139555
+SYNTH C121 Science,Science,9-12,ban,False,False,True,0.5540773858458341
+SYNTH C122 Math,Math,9-12,neutral,False,False,True,0.5056955041754784
+SYNTH C123 ELA,ELA,9-12,neutral,False,False,False,0.4558445977969273
+SYNTH C124 Arts,Arts,9-12,neutral,False,False,True,0.6149818191906742
+SYNTH C125 Other,Other,9-12,mandate,False,False,False,0.2678433073297577
+SYNTH C126 Arts,Arts,6-8,neutral,True,False,False,0.3810521296264567
+SYNTH C127 Other,Other,9-12,mandate,False,False,False,0.27641460247273386
+SYNTH C128 ELA,ELA,9-12,neutral,False,True,True,0.5236100272822
+SYNTH C129 Arts,Arts,6-8,ban,False,True,False,0.4672902364023068
+SYNTH C130 Math,Math,9-12,ban,False,False,False,0.37722968488315917
+SYNTH C131 Science,Science,6-8,neutral,False,False,False,0.39669218997916705
+SYNTH C132 World languages,World languages,9-12,ban,False,False,False,0.12098691539542158
+SYNTH C133 Science,Science,9-12,neutral,False,False,False,0.28988290318218296
+SYNTH C134 Other,Other,6-8,neutral,True,False,False,0.3305263782982721
+SYNTH C135 ELA,ELA,6-8,ban,False,False,True,0.6749950073849151
+SYNTH C136 ELA,ELA,6-8,ban,False,True,False,0.517498820048182
+SYNTH C137 Social studies,Social studies,6-8,neutral,False,False,True,0.4503917597229645
+SYNTH C138 Social studies,Social studies,9-12,ban,True,False,True,0.4189018302525831
+SYNTH C139 Arts,Arts,9-12,neutral,True,False,False,0.34774621761023555
+SYNTH C140 ELA,ELA,9-12,neutral,True,True,False,0.758987911981779
+SYNTH C141 ELA,ELA,6-8,ban,False,True,False,0.5223334227268515
+SYNTH C142 Special ed,Special ed,9-12,neutral,False,False,True,0.36257386008078407
+SYNTH C143 World languages,World languages,9-12,neutral,False,True,True,0.6747794049669517

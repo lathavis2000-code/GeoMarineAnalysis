@@ -1,0 +1,260 @@
+"""Loader / validator for the REAL AI Class Log CSV (see docs/00b_AICLASSLOG_INTERFACE.md).
+
+The pipeline input contract is the exact export of the user's app:
+  date,class,grades,subject,ai_use,teacher_purposes,student_purposes,
+  teacher_minutes_saved,student_understanding,flag,note
+
+Design: malformed ROWS are reported and rejected (severity "error"); fixable
+oddities are reported and cleaned (severity "warning"). A wrong HEADER raises.
+Blank fields are legal wherever the app leaves them blank. `|`-joined purpose
+codes are parsed into tuples. SYNTHETIC-data prototype; no real student data.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import os
+import re
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+REAL_COLUMNS = ["date", "class", "grades", "subject", "ai_use", "teacher_purposes",
+                "student_purposes", "teacher_minutes_saved", "student_understanding", "flag", "note"]
+GRADES_REAL = ("6-8", "9-12")
+GRADES_K5_EXT = ("K-2", "3-5")           # synthetic extension only, never in the real app
+SUBJECTS_REAL = ("ELA", "Math", "Science", "Social studies", "World languages", "Arts", "CTE",
+                 "Special ed", "Other")
+AI_USE = ("none", "teacher", "students", "both")
+T_CODES = ("plan", "materials", "differentiate", "feedback", "grading", "comms", "admin",
+           "learning", "other")
+S_CODES = ("explain", "steps", "study", "proofread", "brainstorm", "feedback", "draft", "copied",
+           "translate", "other")
+MINUTES = (5, 10, 15, 30, 45, 60)
+UNDERSTANDING = ("helped", "same", "hindered", "unsure")
+FLAGS = ("none", "good", "concern")
+UND_SCORE = {"helped": 1.0, "same": 0.0, "hindered": -1.0}   # "unsure" -> NaN (not scored)
+CTX_COLUMNS = ["class", "ctx_class_size", "ctx_iep_share", "ctx_district_policy",
+               "ctx_testing_pressure", "ctx_prep_deficit", "ctx_device_access"]
+POLICIES = ("ban", "neutral", "mandate")
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class HeaderError(ValueError):
+    """The CSV header is not the exact real-app header."""
+
+
+@dataclass
+class LoadReport:
+    issues: pd.DataFrame
+    n_rows_read: int = 0
+    n_rows_kept: int = 0
+    n_rows_rejected: int = 0
+    n_warnings: int = 0
+    n_duplicates_dropped: int = 0
+    counts: dict = field(default_factory=dict)
+
+    def summary(self) -> dict:
+        return dict(n_rows_read=self.n_rows_read, n_rows_kept=self.n_rows_kept,
+                    n_rows_rejected=self.n_rows_rejected, n_warnings=self.n_warnings,
+                    n_duplicates_dropped=self.n_duplicates_dropped, issue_counts=self.counts)
+
+
+def _split_codes(s: str):
+    return tuple(c.strip() for c in s.split("|") if c.strip()) if s else ()
+
+
+def _strip_formula_guard(v: str) -> str:
+    # the app prefixes text cells starting with = + - @ with an apostrophe
+    return v[1:] if len(v) > 1 and v[0] == "'" and v[1] in "=+-@\t\r" else v
+
+
+def read_ai_class_log(src, allow_k5: bool = False):
+    """Read and validate a real-format AI Class Log.
+
+    src: file path, or a text string / file-like holding the CSV.
+    allow_k5: accept K-2 / 3-5 rows (ONLY for the labelled synthetic extension file).
+    Returns (clean DataFrame, LoadReport). Raises HeaderError on a wrong header.
+    """
+    if isinstance(src, (str, os.PathLike)) and os.path.exists(str(src)):
+        with open(src, newline="", encoding="utf-8-sig") as f:
+            text = f.read()
+    elif isinstance(src, str):
+        text = src
+    else:
+        text = src.read()
+        if isinstance(text, bytes):
+            text = text.decode("utf-8-sig")
+    text = text.lstrip("﻿")
+    rdr = csv.reader(io.StringIO(text, newline=""))
+    try:
+        header = next(rdr)
+    except StopIteration:
+        raise HeaderError("empty file") from None
+    if [h.strip() for h in header] != REAL_COLUMNS:
+        raise HeaderError(f"header mismatch: got {header}, expected {REAL_COLUMNS}")
+    issues, rows = [], []
+    grades_ok = GRADES_REAL + (GRADES_K5_EXT if allow_k5 else ())
+
+    def issue(line, col, sev, code, msg):
+        issues.append(dict(line=line, column=col, severity=sev, code=code, message=msg))
+
+    n_read = 0
+    for rec in rdr:
+        line = rdr.line_num
+        if not rec or all(not c.strip() for c in rec):
+            continue                              # fully blank line: ignore silently
+        n_read += 1
+        if len(rec) != len(REAL_COLUMNS):
+            issue(line, "*", "error", "ragged_row", f"{len(rec)} fields, expected {len(REAL_COLUMNS)}")
+            continue
+        r = {c: _strip_formula_guard(v.strip()) if c in ("class", "note") else v.strip()
+             for c, v in zip(REAL_COLUMNS, rec)}
+        err = False
+
+        d = pd.NaT
+        if not _DATE_RE.match(r["date"]):
+            issue(line, "date", "error", "bad_date", f"not YYYY-MM-DD: {r['date']!r}"); err = True
+        else:
+            d = pd.to_datetime(r["date"], errors="coerce")
+            if pd.isna(d):
+                issue(line, "date", "error", "bad_date", f"invalid calendar date: {r['date']!r}"); err = True
+        if not r["class"]:
+            issue(line, "class", "error", "blank_class", "class name is blank"); err = True
+        elif len(r["class"]) > 40:
+            issue(line, "class", "warning", "long_class", "class name longer than 40 chars (kept)")
+        if r["grades"] not in grades_ok:
+            code = "k5_not_in_app" if r["grades"] in GRADES_K5_EXT else "bad_grades"
+            issue(line, "grades", "error", code, f"grades {r['grades']!r} not in {grades_ok}"); err = True
+        if r["subject"] not in SUBJECTS_REAL:
+            issue(line, "subject", "error", "bad_subject", f"unknown subject {r['subject']!r}"); err = True
+        if r["ai_use"] not in AI_USE:
+            issue(line, "ai_use", "error", "bad_ai_use", f"ai_use {r['ai_use']!r}"); err = True
+        flag = r["flag"]
+        if flag == "":
+            issue(line, "flag", "warning", "blank_flag", "blank flag treated as 'none'"); flag = "none"
+        elif flag not in FLAGS:
+            issue(line, "flag", "error", "bad_flag", f"flag {flag!r}"); err = True
+        if len(r["note"]) > 140:
+            issue(line, "note", "warning", "long_note", "note longer than 140 chars (truncated)")
+            r["note"] = r["note"][:140]
+        if err:
+            continue
+
+        use = r["ai_use"]
+        t_ok, s_ok = use in ("teacher", "both"), use in ("students", "both")
+        tc, sc = _split_codes(r["teacher_purposes"]), _split_codes(r["student_purposes"])
+        for codes, allowed, col, ok_side in ((tc, T_CODES, "teacher_purposes", t_ok),
+                                              (sc, S_CODES, "student_purposes", s_ok)):
+            bad = [c for c in codes if c not in allowed]
+            if bad:
+                issue(line, col, "warning", "unknown_purpose", f"unknown codes dropped: {bad}")
+                codes = tuple(c for c in codes if c in allowed)
+            if codes and not ok_side:
+                issue(line, col, "warning", "purposes_without_use",
+                      f"{col} present but ai_use={use!r}; dropped")
+                codes = ()
+            if col == "teacher_purposes":
+                tc = codes
+            else:
+                sc = codes
+        mins = np.nan
+        if r["teacher_minutes_saved"] != "":
+            try:
+                mv = int(float(r["teacher_minutes_saved"]))
+                if mv not in MINUTES:
+                    raise ValueError
+                if t_ok:
+                    mins = float(mv)
+                else:
+                    issue(line, "teacher_minutes_saved", "warning", "minutes_without_teacher_use",
+                          "minutes present but ai_use has no teacher side; dropped")
+            except ValueError:
+                issue(line, "teacher_minutes_saved", "warning", "bad_minutes",
+                      f"minutes {r['teacher_minutes_saved']!r} not in {MINUTES}; set blank")
+        und = r["student_understanding"]
+        if und != "" and und not in UNDERSTANDING:
+            issue(line, "student_understanding", "warning", "bad_understanding",
+                  f"{und!r} not in {UNDERSTANDING}; set blank"); und = ""
+        if und != "" and not s_ok:
+            issue(line, "student_understanding", "warning", "understanding_without_students",
+                  "understanding present but no student AI use; dropped"); und = ""
+        rows.append(dict(date=d, **{"class": r["class"]}, grades=r["grades"], subject=r["subject"],
+                         ai_use=use, t_codes=tc, s_codes=sc, minutes=mins, understanding=und,
+                         und_score=UND_SCORE.get(und, np.nan), flag=flag, note=r["note"], line=line))
+    df = pd.DataFrame(rows, columns=["date", "class", "grades", "subject", "ai_use", "t_codes",
+                                     "s_codes", "minutes", "understanding", "und_score", "flag",
+                                     "note", "line"])
+    n_dup = 0
+    if len(df):
+        dup = df.duplicated(["class", "date"], keep="first")
+        n_dup = int(dup.sum())
+        for ln in df.loc[dup, "line"]:
+            issue(int(ln), "class,date", "error", "duplicate_class_date",
+                  "second entry for the same class and date dropped (app keys entries by class+date)")
+        df = df[~dup]
+        # a class has one grade band and one subject; flag inconsistent rows
+        for col in ("grades", "subject"):
+            nun = df.groupby("class")[col].nunique()
+            for c in nun[nun > 1].index:
+                issue(0, col, "warning", f"class_{col}_varies", f"class {c!r} has several {col} values")
+        df = df.sort_values(["class", "date"], kind="stable").reset_index(drop=True)
+        t0 = df["date"].min()
+        df["week"] = ((df["date"] - t0).dt.days // 7 + 1).astype(int)
+        df["classroom_id"] = df["class"]
+        df["grade_band"] = df["grades"]
+    iss = pd.DataFrame(issues, columns=["line", "column", "severity", "code", "message"])
+    rej = int((iss.severity == "error").sum()) if len(iss) else 0
+    rep = LoadReport(issues=iss, n_rows_read=n_read, n_rows_kept=len(df), n_rows_rejected=n_read - len(df),
+                     n_warnings=int((iss.severity == "warning").sum()) if len(iss) else 0,
+                     n_duplicates_dropped=n_dup,
+                     counts=iss.code.value_counts().to_dict() if len(iss) else {})
+    return df, rep
+
+
+def read_context(src, log: pd.DataFrame | None = None):
+    """Read the OPTIONAL context file (ctx_* columns; PROPOSED app additions, not in the real app).
+
+    Returns (DataFrame indexed by `class`, issues DataFrame). Unknown classes / bad values are reported.
+    """
+    ctx = pd.read_csv(src, dtype=str, keep_default_na=False)
+    issues = []
+    missing = [c for c in CTX_COLUMNS if c not in ctx.columns]
+    if missing:
+        raise HeaderError(f"context file missing columns {missing}")
+    ctx = ctx[CTX_COLUMNS].copy()
+    num = {"ctx_class_size": (1, 80), "ctx_iep_share": (0, 1), "ctx_testing_pressure": (1, 5),
+           "ctx_prep_deficit": (1, 5), "ctx_device_access": (1, 5)}
+    for c, (lo, hi) in num.items():
+        v = pd.to_numeric(ctx[c], errors="coerce")
+        bad = ctx[c].ne("") & (v.isna() | (v < lo) | (v > hi))
+        for i in ctx.index[bad]:
+            issues.append(dict(line=i + 2, column=c, severity="warning", code="bad_ctx_value",
+                               message=f"{ctx.at[i, c]!r} outside [{lo},{hi}]; set blank"))
+        ctx[c] = v.where(~bad)
+    bad = ctx.ctx_district_policy.ne("") & ~ctx.ctx_district_policy.isin(POLICIES)
+    for i in ctx.index[bad]:
+        issues.append(dict(line=i + 2, column="ctx_district_policy", severity="warning",
+                           code="bad_ctx_value", message=f"{ctx.at[i, 'ctx_district_policy']!r}; set blank"))
+    ctx.loc[bad, "ctx_district_policy"] = ""
+    ctx["ctx_district_policy"] = ctx.ctx_district_policy.replace("", np.nan)
+    dup = ctx.duplicated("class", keep="first")
+    for i in ctx.index[dup]:
+        issues.append(dict(line=i + 2, column="class", severity="error", code="duplicate_class",
+                           message="duplicate class row dropped"))
+    ctx = ctx[~dup].set_index("class")
+    if log is not None:
+        classes = set(log["class"])
+        for c in sorted(classes - set(ctx.index)):
+            issues.append(dict(line=0, column="class", severity="warning", code="class_without_context",
+                               message=f"class {c!r} in log has no context row"))
+        for c in sorted(set(ctx.index) - classes):
+            issues.append(dict(line=0, column="class", severity="warning", code="context_without_log",
+                               message=f"context row {c!r} matches no class in the log"))
+    return ctx, pd.DataFrame(issues, columns=["line", "column", "severity", "code", "message"])
+
+
+def join_context(log: pd.DataFrame, ctx: pd.DataFrame) -> pd.DataFrame:
+    """Join ctx_* columns onto the log by class (left join; unmatched classes get NaN)."""
+    return log.merge(ctx.reset_index(), on="class", how="left")

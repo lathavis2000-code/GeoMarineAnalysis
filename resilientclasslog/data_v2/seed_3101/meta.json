@@ -1,0 +1,11 @@
+{
+  "n_classrooms": 144,
+  "weeks": 36,
+  "n_k5": 0,
+  "seed": 3101,
+  "null": false,
+  "n_rows": 13056,
+  "generator": "synth v2 (real AI Class Log format)",
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "context_file_status": "PROPOSED app additions; not collected by the real app"
+}

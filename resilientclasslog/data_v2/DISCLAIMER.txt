@@ -1,0 +1,1 @@
+SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.

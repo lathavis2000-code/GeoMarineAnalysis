@@ -1,0 +1,307 @@
+side,purpose,subject,grade_band,true_time,true_delta,true_use,true_roi,true_bleached
+t,t:plan,ELA,6-8,15.0,,0.3525524731019749,0.0,False
+t,t:plan,ELA,9-12,15.0,,0.4805488633679728,0.0,False
+t,t:plan,Math,6-8,15.0,,0.44700896832163367,0.0,False
+t,t:plan,Math,9-12,15.0,,0.3516557614706909,0.0,False
+t,t:plan,Science,6-8,15.0,,0.6915761790212158,0.0,False
+t,t:plan,Science,9-12,15.0,,0.5605158680674796,0.0,False
+t,t:plan,Social studies,6-8,15.0,,0.5001200336354943,0.0,False
+t,t:plan,Social studies,9-12,15.0,,0.5350099461637222,0.0,False
+t,t:plan,World languages,6-8,15.0,,0.4840784985276179,0.0,False
+t,t:plan,World languages,9-12,15.0,,0.33859209224938536,0.0,False
+t,t:plan,Arts,6-8,15.0,,0.5493673863037409,0.0,False
+t,t:plan,Arts,9-12,15.0,,0.40069593124488456,0.0,False
+t,t:plan,CTE,6-8,15.0,,0.5029772027905449,0.0,False
+t,t:plan,CTE,9-12,15.0,,0.2979816516725666,0.0,False
+t,t:plan,Special ed,6-8,15.0,,0.566877525981718,0.0,False
+t,t:plan,Special ed,9-12,15.0,,0.46060506769974885,0.0,False
+t,t:plan,Other,6-8,15.0,,0.3971705792135602,0.0,False
+t,t:plan,Other,9-12,15.0,,0.35369282883614583,0.0,False
+t,t:materials,ELA,6-8,15.0,,0.333840321741119,0.0,False
+t,t:materials,ELA,9-12,15.0,,0.41354324757014366,0.0,False
+t,t:materials,Math,6-8,15.0,,0.32129216269322247,0.0,False
+t,t:materials,Math,9-12,15.0,,0.27701295225250483,0.0,False
+t,t:materials,Science,6-8,15.0,,0.4073312600089182,0.0,False
+t,t:materials,Science,9-12,15.0,,0.46841682287041336,0.0,False
+t,t:materials,Social studies,6-8,15.0,,0.43345553468933257,0.0,False
+t,t:materials,Social studies,9-12,15.0,,0.3687423810651308,0.0,False
+t,t:materials,World languages,6-8,15.0,,0.44908785249614813,0.0,False
+t,t:materials,World languages,9-12,15.0,,0.5109693795211974,0.0,False
+t,t:materials,Arts,6-8,15.0,,0.4173427181583919,0.0,False
+t,t:materials,Arts,9-12,15.0,,0.30972509741488474,0.0,False
+t,t:materials,CTE,6-8,15.0,,0.38960870298245753,0.0,False
+t,t:materials,CTE,9-12,15.0,,0.4014384223227039,0.0,False
+t,t:materials,Special ed,6-8,15.0,,0.33300313467600584,0.0,False
+t,t:materials,Special ed,9-12,15.0,,0.4484964896627049,0.0,False
+t,t:materials,Other,6-8,15.0,,0.40892201893794866,0.0,False
+t,t:materials,Other,9-12,15.0,,0.3465945735263433,0.0,False
+t,t:differentiate,ELA,6-8,15.0,,0.23187136369191,0.0,False
+t,t:differentiate,ELA,9-12,15.0,,0.30162941094649726,0.0,False
+t,t:differentiate,Math,6-8,15.0,,0.22307912426454385,0.0,False
+t,t:differentiate,Math,9-12,15.0,,0.12385676263908243,0.0,False
+t,t:differentiate,Science,6-8,15.0,,0.20474497146485562,0.0,False
+t,t:differentiate,Science,9-12,15.0,,0.1907464370803999,0.0,False
+t,t:differentiate,Social studies,6-8,15.0,,0.27935012339154647,0.0,False
+t,t:differentiate,Social studies,9-12,15.0,,0.29270579169358263,0.0,False
+t,t:differentiate,World languages,6-8,15.0,,0.18151140747620884,0.0,False
+t,t:differentiate,World languages,9-12,15.0,,0.17056353761149934,0.0,False
+t,t:differentiate,Arts,6-8,15.0,,0.18204669581153446,0.0,False
+t,t:differentiate,Arts,9-12,15.0,,0.174188296653223,0.0,False
+t,t:differentiate,CTE,6-8,15.0,,0.19528541531413673,0.0,False
+t,t:differentiate,CTE,9-12,15.0,,0.215611665633962,0.0,False
+t,t:differentiate,Special ed,6-8,15.0,,0.3388617702882043,0.0,False
+t,t:differentiate,Special ed,9-12,15.0,,0.31591234641703675,0.0,False
+t,t:differentiate,Other,6-8,15.0,,0.21735094329981003,0.0,False
+t,t:differentiate,Other,9-12,15.0,,0.16337003882234458,0.0,False
+t,t:feedback,ELA,6-8,15.0,,0.19303501483632077,0.0,False
+t,t:feedback,ELA,9-12,15.0,,0.14273520794498176,0.0,False
+t,t:feedback,Math,6-8,15.0,,0.21569368284273982,0.0,False
+t,t:feedback,Math,9-12,15.0,,0.1920722085204299,0.0,False
+t,t:feedback,Science,6-8,15.0,,0.24843873304333586,0.0,False
+t,t:feedback,Science,9-12,15.0,,0.19824716827127753,0.0,False
+t,t:feedback,Social studies,6-8,15.0,,0.20420263733723748,0.0,False
+t,t:feedback,Social studies,9-12,15.0,,0.22544621277972177,0.0,False
+t,t:feedback,World languages,6-8,15.0,,0.21605620417650165,0.0,False
+t,t:feedback,World languages,9-12,15.0,,0.1712711820181197,0.0,False
+t,t:feedback,Arts,6-8,15.0,,0.2091530058494533,0.0,False
+t,t:feedback,Arts,9-12,15.0,,0.29937876777292793,0.0,False
+t,t:feedback,CTE,6-8,15.0,,0.1368559237336879,0.0,False
+t,t:feedback,CTE,9-12,15.0,,0.18507167426196588,0.0,False
+t,t:feedback,Special ed,6-8,15.0,,0.25532955793321227,0.0,False
+t,t:feedback,Special ed,9-12,15.0,,0.21231000255315946,0.0,False
+t,t:feedback,Other,6-8,15.0,,0.22814848831485648,0.0,False
+t,t:feedback,Other,9-12,15.0,,0.17514340075995583,0.0,False
+t,t:grading,ELA,6-8,15.0,,0.22717631262183502,0.0,False
+t,t:grading,ELA,9-12,15.0,,0.19885560002599606,0.0,False
+t,t:grading,Math,6-8,15.0,,0.22132253442339747,0.0,False
+t,t:grading,Math,9-12,15.0,,0.1664646785369679,0.0,False
+t,t:grading,Science,6-8,15.0,,0.20878036047379667,0.0,False
+t,t:grading,Science,9-12,15.0,,0.19322017206382236,0.0,False
+t,t:grading,Social studies,6-8,15.0,,0.27900839853087483,0.0,False
+t,t:grading,Social studies,9-12,15.0,,0.20929830239368613,0.0,False
+t,t:grading,World languages,6-8,15.0,,0.20101172965590505,0.0,False
+t,t:grading,World languages,9-12,15.0,,0.13815890974238876,0.0,False
+t,t:grading,Arts,6-8,15.0,,0.2358037764440212,0.0,False
+t,t:grading,Arts,9-12,15.0,,0.14484605314750182,0.0,False
+t,t:grading,CTE,6-8,15.0,,0.2391500263253694,0.0,False
+t,t:grading,CTE,9-12,15.0,,0.15954686890832825,0.0,False
+t,t:grading,Special ed,6-8,15.0,,0.22301183475445102,0.0,False
+t,t:grading,Special ed,9-12,15.0,,0.18271653786201053,0.0,False
+t,t:grading,Other,6-8,15.0,,0.1896579488236741,0.0,False
+t,t:grading,Other,9-12,15.0,,0.19573235614254098,0.0,False
+t,t:comms,ELA,6-8,15.0,,0.10570487458874443,0.0,False
+t,t:comms,ELA,9-12,15.0,,0.0975900534646031,0.0,False
+t,t:comms,Math,6-8,15.0,,0.08964921890787608,0.0,False
+t,t:comms,Math,9-12,15.0,,0.15981091578349338,0.0,False
+t,t:comms,Science,6-8,15.0,,0.08622802672440769,0.0,False
+t,t:comms,Science,9-12,15.0,,0.06706461411596047,0.0,False
+t,t:comms,Social studies,6-8,15.0,,0.11859160831396738,0.0,False
+t,t:comms,Social studies,9-12,15.0,,0.07861224275002554,0.0,False
+t,t:comms,World languages,6-8,15.0,,0.07924324461665731,0.0,False
+t,t:comms,World languages,9-12,15.0,,0.1261852646287594,0.0,False
+t,t:comms,Arts,6-8,15.0,,0.1162989869332341,0.0,False
+t,t:comms,Arts,9-12,15.0,,0.1214926473807352,0.0,False
+t,t:comms,CTE,6-8,15.0,,0.08515292682763055,0.0,False
+t,t:comms,CTE,9-12,15.0,,0.10234072315479498,0.0,False
+t,t:comms,Special ed,6-8,15.0,,0.08612771111096372,0.0,False
+t,t:comms,Special ed,9-12,15.0,,0.11046288029168493,0.0,False
+t,t:comms,Other,6-8,15.0,,0.07812240509731228,0.0,False
+t,t:comms,Other,9-12,15.0,,0.07575766061781179,0.0,False
+t,t:admin,ELA,6-8,15.0,,0.10409560803178951,0.0,False
+t,t:admin,ELA,9-12,15.0,,0.09148174428735018,0.0,False
+t,t:admin,Math,6-8,15.0,,0.10381943311668809,0.0,False
+t,t:admin,Math,9-12,15.0,,0.09941294669442538,0.0,False
+t,t:admin,Science,6-8,15.0,,0.0904037811899608,0.0,False
+t,t:admin,Science,9-12,15.0,,0.1824743795667546,0.0,False
+t,t:admin,Social studies,6-8,15.0,,0.11085071025017973,0.0,False
+t,t:admin,Social studies,9-12,15.0,,0.10797451931909796,0.0,False
+t,t:admin,World languages,6-8,15.0,,0.09627526041274684,0.0,False
+t,t:admin,World languages,9-12,15.0,,0.08984783641178079,0.0,False
+t,t:admin,Arts,6-8,15.0,,0.14657415092639753,0.0,False
+t,t:admin,Arts,9-12,15.0,,0.10761997641779529,0.0,False
+t,t:admin,CTE,6-8,15.0,,0.08631907763615748,0.0,False
+t,t:admin,CTE,9-12,15.0,,0.1205190583738236,0.0,False
+t,t:admin,Special ed,6-8,15.0,,0.12871064701798354,0.0,False
+t,t:admin,Special ed,9-12,15.0,,0.08111845411177065,0.0,False
+t,t:admin,Other,6-8,15.0,,0.08673660102981041,0.0,False
+t,t:admin,Other,9-12,15.0,,0.0864494894763485,0.0,False
+t,t:learning,ELA,6-8,15.0,,0.08082504299518296,0.0,False
+t,t:learning,ELA,9-12,15.0,,0.09636640020757264,0.0,False
+t,t:learning,Math,6-8,15.0,,0.11385966434225081,0.0,False
+t,t:learning,Math,9-12,15.0,,0.12828434511596923,0.0,False
+t,t:learning,Science,6-8,15.0,,0.10281863933418126,0.0,False
+t,t:learning,Science,9-12,15.0,,0.1088307933182382,0.0,False
+t,t:learning,Social studies,6-8,15.0,,0.07162140349656175,0.0,False
+t,t:learning,Social studies,9-12,15.0,,0.10963253750283329,0.0,False
+t,t:learning,World languages,6-8,15.0,,0.08811179043631912,0.0,False
+t,t:learning,World languages,9-12,15.0,,0.060363452071955925,0.0,False
+t,t:learning,Arts,6-8,15.0,,0.11212584244988551,0.0,False
+t,t:learning,Arts,9-12,15.0,,0.09455431800959722,0.0,False
+t,t:learning,CTE,6-8,15.0,,0.0935693387009291,0.0,False
+t,t:learning,CTE,9-12,15.0,,0.1518893964366239,0.0,False
+t,t:learning,Special ed,6-8,15.0,,0.08918375440550874,0.0,False
+t,t:learning,Special ed,9-12,15.0,,0.09308717368782399,0.0,False
+t,t:learning,Other,6-8,15.0,,0.09957073691835024,0.0,False
+t,t:learning,Other,9-12,15.0,,0.0793723716171329,0.0,False
+s,s:explain,ELA,6-8,,0.0,0.3,0.0,False
+s,s:explain,ELA,9-12,,0.0,0.3,0.0,False
+s,s:explain,Math,6-8,,0.0,0.3,0.0,False
+s,s:explain,Math,9-12,,0.0,0.3,0.0,False
+s,s:explain,Science,6-8,,0.0,0.3,0.0,False
+s,s:explain,Science,9-12,,0.0,0.3,0.0,False
+s,s:explain,Social studies,6-8,,0.0,0.3,0.0,False
+s,s:explain,Social studies,9-12,,0.0,0.3,0.0,False
+s,s:explain,World languages,6-8,,0.0,0.3,0.0,False
+s,s:explain,World languages,9-12,,0.0,0.3,0.0,False
+s,s:explain,Arts,6-8,,0.0,0.3,0.0,False
+s,s:explain,Arts,9-12,,0.0,0.3,0.0,False
+s,s:explain,CTE,6-8,,0.0,0.3,0.0,False
+s,s:explain,CTE,9-12,,0.0,0.3,0.0,False
+s,s:explain,Special ed,6-8,,0.0,0.3,0.0,False
+s,s:explain,Special ed,9-12,,0.0,0.3,0.0,False
+s,s:explain,Other,6-8,,0.0,0.3,0.0,False
+s,s:explain,Other,9-12,,0.0,0.3,0.0,False
+s,s:steps,ELA,6-8,,0.0,0.22,0.0,False
+s,s:steps,ELA,9-12,,0.0,0.22,0.0,False
+s,s:steps,Math,6-8,,0.0,0.22,0.0,False
+s,s:steps,Math,9-12,,0.0,0.22,0.0,False
+s,s:steps,Science,6-8,,0.0,0.22,0.0,False
+s,s:steps,Science,9-12,,0.0,0.22,0.0,False
+s,s:steps,Social studies,6-8,,0.0,0.22,0.0,False
+s,s:steps,Social studies,9-12,,0.0,0.22,0.0,False
+s,s:steps,World languages,6-8,,0.0,0.22,0.0,False
+s,s:steps,World languages,9-12,,0.0,0.22,0.0,False
+s,s:steps,Arts,6-8,,0.0,0.22,0.0,False
+s,s:steps,Arts,9-12,,0.0,0.22,0.0,False
+s,s:steps,CTE,6-8,,0.0,0.22,0.0,False
+s,s:steps,CTE,9-12,,0.0,0.22,0.0,False
+s,s:steps,Special ed,6-8,,0.0,0.22,0.0,False
+s,s:steps,Special ed,9-12,,0.0,0.22,0.0,False
+s,s:steps,Other,6-8,,0.0,0.22,0.0,False
+s,s:steps,Other,9-12,,0.0,0.22,0.0,False
+s,s:study,ELA,6-8,,0.0,0.2,0.0,False
+s,s:study,ELA,9-12,,0.0,0.2,0.0,False
+s,s:study,Math,6-8,,0.0,0.2,0.0,False
+s,s:study,Math,9-12,,0.0,0.2,0.0,False
+s,s:study,Science,6-8,,0.0,0.2,0.0,False
+s,s:study,Science,9-12,,0.0,0.2,0.0,False
+s,s:study,Social studies,6-8,,0.0,0.2,0.0,False
+s,s:study,Social studies,9-12,,0.0,0.2,0.0,False
+s,s:study,World languages,6-8,,0.0,0.2,0.0,False
+s,s:study,World languages,9-12,,0.0,0.2,0.0,False
+s,s:study,Arts,6-8,,0.0,0.2,0.0,False
+s,s:study,Arts,9-12,,0.0,0.2,0.0,False
+s,s:study,CTE,6-8,,0.0,0.2,0.0,False
+s,s:study,CTE,9-12,,0.0,0.2,0.0,False
+s,s:study,Special ed,6-8,,0.0,0.2,0.0,False
+s,s:study,Special ed,9-12,,0.0,0.2,0.0,False
+s,s:study,Other,6-8,,0.0,0.2,0.0,False
+s,s:study,Other,9-12,,0.0,0.2,0.0,False
+s,s:proofread,ELA,6-8,,0.0,0.18,0.0,False
+s,s:proofread,ELA,9-12,,0.0,0.18,0.0,False
+s,s:proofread,Math,6-8,,0.0,0.18,0.0,False
+s,s:proofread,Math,9-12,,0.0,0.18,0.0,False
+s,s:proofread,Science,6-8,,0.0,0.18,0.0,False
+s,s:proofread,Science,9-12,,0.0,0.18,0.0,False
+s,s:proofread,Social studies,6-8,,0.0,0.18,0.0,False
+s,s:proofread,Social studies,9-12,,0.0,0.18,0.0,False
+s,s:proofread,World languages,6-8,,0.0,0.18,0.0,False
+s,s:proofread,World languages,9-12,,0.0,0.18,0.0,False
+s,s:proofread,Arts,6-8,,0.0,0.18,0.0,False
+s,s:proofread,Arts,9-12,,0.0,0.18,0.0,False
+s,s:proofread,CTE,6-8,,0.0,0.18,0.0,False
+s,s:proofread,CTE,9-12,,0.0,0.18,0.0,False
+s,s:proofread,Special ed,6-8,,0.0,0.18,0.0,False
+s,s:proofread,Special ed,9-12,,0.0,0.18,0.0,False
+s,s:proofread,Other,6-8,,0.0,0.18,0.0,False
+s,s:proofread,Other,9-12,,0.0,0.18,0.0,False
+s,s:brainstorm,ELA,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,ELA,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,Math,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,Math,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,Science,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,Science,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,Social studies,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,Social studies,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,World languages,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,World languages,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,Arts,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,Arts,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,CTE,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,CTE,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,Special ed,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,Special ed,9-12,,0.0,0.15,0.0,False
+s,s:brainstorm,Other,6-8,,0.0,0.15,0.0,False
+s,s:brainstorm,Other,9-12,,0.0,0.15,0.0,False
+s,s:feedback,ELA,6-8,,0.0,0.1,0.0,False
+s,s:feedback,ELA,9-12,,0.0,0.1,0.0,False
+s,s:feedback,Math,6-8,,0.0,0.1,0.0,False
+s,s:feedback,Math,9-12,,0.0,0.1,0.0,False
+s,s:feedback,Science,6-8,,0.0,0.1,0.0,False
+s,s:feedback,Science,9-12,,0.0,0.1,0.0,False
+s,s:feedback,Social studies,6-8,,0.0,0.1,0.0,False
+s,s:feedback,Social studies,9-12,,0.0,0.1,0.0,False
+s,s:feedback,World languages,6-8,,0.0,0.1,0.0,False
+s,s:feedback,World languages,9-12,,0.0,0.1,0.0,False
+s,s:feedback,Arts,6-8,,0.0,0.1,0.0,False
+s,s:feedback,Arts,9-12,,0.0,0.1,0.0,False
+s,s:feedback,CTE,6-8,,0.0,0.1,0.0,False
+s,s:feedback,CTE,9-12,,0.0,0.1,0.0,False
+s,s:feedback,Special ed,6-8,,0.0,0.1,0.0,False
+s,s:feedback,Special ed,9-12,,0.0,0.1,0.0,False
+s,s:feedback,Other,6-8,,0.0,0.1,0.0,False
+s,s:feedback,Other,9-12,,0.0,0.1,0.0,False
+s,s:draft,ELA,6-8,,0.0,0.12,0.0,False
+s,s:draft,ELA,9-12,,0.0,0.12,0.0,False
+s,s:draft,Math,6-8,,0.0,0.12,0.0,False
+s,s:draft,Math,9-12,,0.0,0.12,0.0,False
+s,s:draft,Science,6-8,,0.0,0.12,0.0,False
+s,s:draft,Science,9-12,,0.0,0.12,0.0,False
+s,s:draft,Social studies,6-8,,0.0,0.12,0.0,False
+s,s:draft,Social studies,9-12,,0.0,0.12,0.0,False
+s,s:draft,World languages,6-8,,0.0,0.12,0.0,False
+s,s:draft,World languages,9-12,,0.0,0.12,0.0,False
+s,s:draft,Arts,6-8,,0.0,0.12,0.0,False
+s,s:draft,Arts,9-12,,0.0,0.12,0.0,False
+s,s:draft,CTE,6-8,,0.0,0.12,0.0,False
+s,s:draft,CTE,9-12,,0.0,0.12,0.0,False
+s,s:draft,Special ed,6-8,,0.0,0.12,0.0,False
+s,s:draft,Special ed,9-12,,0.0,0.12,0.0,False
+s,s:draft,Other,6-8,,0.0,0.12,0.0,False
+s,s:draft,Other,9-12,,0.0,0.12,0.0,False
+s,s:copied,ELA,6-8,,0.0,0.08,0.0,False
+s,s:copied,ELA,9-12,,0.0,0.08,0.0,False
+s,s:copied,Math,6-8,,0.0,0.08,0.0,False
+s,s:copied,Math,9-12,,0.0,0.08,0.0,False
+s,s:copied,Science,6-8,,0.0,0.08,0.0,False
+s,s:copied,Science,9-12,,0.0,0.08,0.0,False
+s,s:copied,Social studies,6-8,,0.0,0.08,0.0,False
+s,s:copied,Social studies,9-12,,0.0,0.08,0.0,False
+s,s:copied,World languages,6-8,,0.0,0.08,0.0,False
+s,s:copied,World languages,9-12,,0.0,0.08,0.0,False
+s,s:copied,Arts,6-8,,0.0,0.08,0.0,False
+s,s:copied,Arts,9-12,,0.0,0.08,0.0,False
+s,s:copied,CTE,6-8,,0.0,0.08,0.0,False
+s,s:copied,CTE,9-12,,0.0,0.08,0.0,False
+s,s:copied,Special ed,6-8,,0.0,0.08,0.0,False
+s,s:copied,Special ed,9-12,,0.0,0.08,0.0,False
+s,s:copied,Other,6-8,,0.0,0.08,0.0,False
+s,s:copied,Other,9-12,,0.0,0.08,0.0,False
+s,s:translate,ELA,6-8,,0.0,0.05,0.0,False
+s,s:translate,ELA,9-12,,0.0,0.05,0.0,False
+s,s:translate,Math,6-8,,0.0,0.05,0.0,False
+s,s:translate,Math,9-12,,0.0,0.05,0.0,False
+s,s:translate,Science,6-8,,0.0,0.05,0.0,False
+s,s:translate,Science,9-12,,0.0,0.05,0.0,False
+s,s:translate,Social studies,6-8,,0.0,0.05,0.0,False
+s,s:translate,Social studies,9-12,,0.0,0.05,0.0,False
+s,s:translate,World languages,6-8,,0.0,0.05,0.0,False
+s,s:translate,World languages,9-12,,0.0,0.05,0.0,False
+s,s:translate,Arts,6-8,,0.0,0.05,0.0,False
+s,s:translate,Arts,9-12,,0.0,0.05,0.0,False
+s,s:translate,CTE,6-8,,0.0,0.05,0.0,False
+s,s:translate,CTE,9-12,,0.0,0.05,0.0,False
+s,s:translate,Special ed,6-8,,0.0,0.05,0.0,False
+s,s:translate,Special ed,9-12,,0.0,0.05,0.0,False
+s,s:translate,Other,6-8,,0.0,0.05,0.0,False
+s,s:translate,Other,9-12,,0.0,0.05,0.0,False
