@@ -128,8 +128,11 @@ def run(design_s, enzyme=None, mat=None, t_end=5e4, dt=None, G0_field=None, deg=
         p_prev_max = pm
         if n in snap_set:
             record(n, E)
-    ledger = dict(cleaved_integral=cleaved, X_mass_change=float(X0_mass - X.sum() * h2),
-                  rel_diff=abs(cleaved - (X0_mass - X.sum() * h2)) / max(abs(cleaved), 1e-300))
+    # mass change evaluated as sum(1 - X) h^2 (elementwise differences first): X0_mass - X.sum()*h2 subtracts two large
+    # nearly equal numbers and its float round-off alone reached ~1e-9 relative for tiny k_cat (ledger conditioning)
+    mass_change = float(np.sum(1.0 - X) * h2)
+    ledger = dict(cleaved_integral=cleaved, X_mass_change=mass_change,
+                  rel_diff=abs(cleaved - mass_change) / max(abs(cleaved), 1e-300))
     lam_arr = np.array(lam_h) if lam_h else np.zeros((0, eig_k))
     return DegResult(t=np.array(ts), X=np.array(Xs), G=np.array(Gs), p=np.array(pmax), E_mass=np.array(Em),
                      reach=np.array(reach), t_breach=float(t_breach), lam_hist=lam_arr, ipr_hist=np.array(ipr_h),
