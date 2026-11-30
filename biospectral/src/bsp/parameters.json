@@ -1,0 +1,370 @@
+{
+ "d_nucleus_squeeze_um": {
+  "low": 2.5,
+  "nominal": 3.0,
+  "high": 7.0,
+  "unit": "um",
+  "verified": "P",
+  "source": "https://rupress.org/jcb/article-pdf/201/7/1069/698875/jcb_201210152.pdf"
+ },
+ "cell_diameter_um": {
+  "low": 10,
+  "nominal": 15,
+  "high": 20,
+  "unit": "um",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "nucleus_diameter_um": {
+  "low": 10,
+  "nominal": 12.5,
+  "high": 15,
+  "unit": "um",
+  "verified": "P",
+  "source": "https://www.nature.com/articles/nrc.2016.42 (candidate)"
+ },
+ "squeeze_margin_um": {
+  "low": 0.5,
+  "nominal": 1.0,
+  "high": 2.0,
+  "unit": "um",
+  "verified": "N",
+  "source": "ASSUMPTION (design choice)"
+ },
+ "pore_min_um": {
+  "low": 0.5,
+  "nominal": 1.0,
+  "high": 2.0,
+  "unit": "um",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "pore_max_phys_um": {
+  "low": 10,
+  "nominal": 30,
+  "high": 100,
+  "unit": "um",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "D_mmp_free_um2_s": {
+  "low": 0.8,
+  "nominal": 10,
+  "high": 66,
+  "unit": "um^2/s",
+  "verified": "P",
+  "source": "https://arxiv.org/pdf/2509.12413 (low end, candidate); high end computed Stokes-Einstein"
+ },
+ "r_mmp_nm": {
+  "low": 3.0,
+  "nominal": 3.7,
+  "high": 5.0,
+  "unit": "nm",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "k_mmp_decay_s": {
+  "low": 1e-06,
+  "nominal": 0.0001,
+  "high": 0.001,
+  "unit": "1/s",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "K_bind_mmp": {
+  "low": 0,
+  "nominal": 10,
+  "high": 1000,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "mmp_source_rate": {
+  "low": 1,
+  "nominal": 1,
+  "high": 1,
+  "unit": "a.u. (normalized)",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "E_thr_rel": {
+  "low": 0.05,
+  "nominal": 0.1,
+  "high": 0.2,
+  "unit": "fraction",
+  "verified": "N",
+  "source": "ASSUMPTION (design choice)"
+ },
+ "spread_target_um": {
+  "low": 10,
+  "nominal": 50,
+  "high": 100,
+  "unit": "um",
+  "verified": "N",
+  "source": "ASSUMPTION (design target)"
+ },
+ "spread_target_y_um": {
+  "low": 5,
+  "nominal": 25,
+  "high": 50,
+  "unit": "um",
+  "verified": "N",
+  "source": "ASSUMPTION (design target)"
+ },
+ "D_o2_free_um2_s": {
+  "low": 240,
+  "nominal": 1700,
+  "high": 2700,
+  "unit": "um^2/s",
+  "verified": "P",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3638538 (candidate)"
+ },
+ "D_glucose_free_um2_s": {
+  "low": 300,
+  "nominal": 600,
+  "high": 680,
+  "unit": "um^2/s",
+  "verified": "P",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3638538 (candidate)"
+ },
+ "r_glucose_nm": {
+  "low": 0.3,
+  "nominal": 0.36,
+  "high": 0.45,
+  "unit": "nm",
+  "verified": "N",
+  "source": "ASSUMPTION (consistent with Stokes-Einstein)"
+ },
+ "q_nutrient_demand": {
+  "low": 0.00067,
+  "nominal": 0.0067,
+  "high": 0.067,
+  "unit": "mol m^-3 s^-1",
+  "verified": "P",
+  "source": "https://arxiv.org/pdf/2606.04004 (per-cell rate); density ASSUMPTION"
+ },
+ "cell_density_per_mm3": {
+  "low": 10000.0,
+  "nominal": 100000.0,
+  "high": 1000000.0,
+  "unit": "cells/mm^3",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "K_m_nutrient": {
+  "low": 0.0005,
+  "nominal": 0.0013,
+  "high": 0.005,
+  "unit": "mol/m^3",
+  "verified": "P",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4448765/ (Km = 1 mmHg; solubility conversion unverified)"
+ },
+ "nutrient_boundary_conc": {
+  "low": 0.04,
+  "nominal": 0.13,
+  "high": 0.2,
+  "unit": "mol/m^3",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "nutrient_crit_frac": {
+  "low": 0.01,
+  "nominal": 0.05,
+  "high": 0.1,
+  "unit": "fraction",
+  "verified": "P",
+  "source": "https://Www.wikipedia.org/wiki/Tumor_hypoxia (weak)"
+ },
+ "D_drug_free_um2_s": {
+  "low": 400,
+  "nominal": 600,
+  "high": 700,
+  "unit": "um^2/s",
+  "verified": "N",
+  "source": "ASSUMPTION (small molecule; antibody ~45-55)"
+ },
+ "r_drug_nm": {
+  "low": 0.5,
+  "nominal": 0.7,
+  "high": 1.0,
+  "unit": "nm",
+  "verified": "N",
+  "source": "ASSUMPTION (small molecule); antibody 4.7-5.5 nm, candidate https://pmc.ncbi.nlm.nih.gov/articles/PMC3010216/table/Tab1"
+ },
+ "K_bind_drug": {
+  "low": 0,
+  "nominal": 1,
+  "high": 100,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "drug_time_budget_s": {
+  "low": 3600,
+  "nominal": 86400,
+  "high": 604800,
+  "unit": "s",
+  "verified": "N",
+  "source": "ASSUMPTION (design choice)"
+ },
+ "eps_min": {
+  "low": 0.5,
+  "nominal": 0.7,
+  "high": 0.9,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "eps_max": {
+  "low": 0.8,
+  "nominal": 0.9,
+  "high": 0.97,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "bruggeman_exp": {
+  "low": 1.5,
+  "nominal": 1.5,
+  "high": 2.0,
+  "unit": "dimensionless",
+  "verified": "P",
+  "source": "https://doc.comsol.com/6.3/doc/com.comsol.help.fce/fce_ug_chemsptrans.08.157.html"
+ },
+ "mesh_size_nm": {
+  "low": 3.4,
+  "nominal": 7.4,
+  "high": 16,
+  "unit": "nm",
+  "verified": "N",
+  "source": "computed (kT/G)^(1/3); formula not confirmed"
+ },
+ "phi_polymer": {
+  "low": 0.02,
+  "nominal": 0.05,
+  "high": 0.2,
+  "unit": "volume fraction",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "G_min_kPa": {
+  "low": 1,
+  "nominal": 3,
+  "high": 10,
+  "unit": "kPa",
+  "verified": "P",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12734296/"
+ },
+ "G_max_kPa": {
+  "low": 10,
+  "nominal": 30,
+  "high": 100,
+  "unit": "kPa",
+  "verified": "P",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12734296/"
+ },
+ "rho_kg_m3": {
+  "low": 1000,
+  "nominal": 1020,
+  "high": 1100,
+  "unit": "kg/m^3",
+  "verified": "N",
+  "source": "ASSUMPTION (water-like)"
+ },
+ "nu_poisson": {
+  "low": 0.45,
+  "nominal": 0.5,
+  "high": 0.5,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION (unused in scalar model)"
+ },
+ "tan_delta": {
+  "low": 0.01,
+  "nominal": 0.1,
+  "high": 0.5,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "eta_hydrogel_Pa_s": {
+  "low": 0.02,
+  "nominal": 0.2,
+  "high": 2.0,
+  "unit": "Pa s",
+  "verified": "N",
+  "source": "ASSUMPTION (derived from G tan_delta/omega)"
+ },
+ "k_perm_m2": {
+  "low": 1e-18,
+  "nominal": 1e-15,
+  "high": 1e-12,
+  "unit": "m^2",
+  "verified": "P",
+  "source": "https://pubs.rsc.org/en/content/articlehtml/2022/sm/d2sm01215d ; https://pmc.ncbi.nlm.nih.gov/articles/PMC4623072/table/Tab1"
+ },
+ "mu_fluid_Pa_s": {
+  "low": 0.0007,
+  "nominal": 0.00089,
+  "high": 0.001,
+  "unit": "Pa s",
+  "verified": "P",
+  "source": "standard water value, not web-checked"
+ },
+ "c_contrast_max": {
+  "low": 1.5,
+  "nominal": 5,
+  "high": 100,
+  "unit": "ratio",
+  "verified": "P",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12734296/ (1.5x single gel); photopatterning 10-240x snippets"
+ },
+ "k_cat_mmp": {
+  "low": 0.001,
+  "nominal": 0.0383,
+  "high": 0.0725,
+  "unit": "1/s",
+  "verified": "P",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6735613/table/i1552-5783-60-1-282-t02 (substrate unidentified)"
+ },
+ "K_M_mmp": {
+  "low": 3.31,
+  "nominal": 3.9,
+  "high": 4.43,
+  "unit": "uM",
+  "verified": "P",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6735613/table/i1552-5783-60-1-282-t02 (substrate unidentified)"
+ },
+ "alpha_G": {
+  "low": 1,
+  "nominal": 1.5,
+  "high": 2,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION"
+ },
+ "beta_pore": {
+  "low": 0.33,
+  "nominal": 0.33,
+  "high": 0.5,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION (derived from mesh ~ G^-1/3)"
+ },
+ "X_floor": {
+  "low": 0.01,
+  "nominal": 0.02,
+  "high": 0.05,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION (numerical)"
+ },
+ "enzyme_sink_per_cleavage": {
+  "low": 0,
+  "nominal": 0,
+  "high": 0,
+  "unit": "dimensionless",
+  "verified": "N",
+  "source": "ASSUMPTION (default 0)"
+ }
+}
