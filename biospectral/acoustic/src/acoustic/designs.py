@@ -144,3 +144,68 @@ def shuffle_blocks(c, seed, bl=2):
     for k, (i, j) in enumerate((i, j) for i in range(ny) for j in range(nx)):
         out[i * bl:(i + 1) * bl, j * bl:(j + 1) * bl] = blocks[perm[k]]
     return out
+
+
+# ------------------------------------------------------------------ soft-island nulls (same structure type as the optimised design)
+def island_field(shape, cy, cx, ry, rx, ang, mean_s, s_in=0.0, w=0.15):
+    """Soft elliptical island (s = s_in, low c) in a stiff matrix (s = 1), edge width w (units of the panel height).
+    The size scale of the ellipse is bisected so that mean(s) equals `mean_s` (equal volume). Returns None if that
+    mean is not reachable for the given shape/contrast (caller resamples). Coordinates: panel height = 1."""
+    Ny, Nx = shape
+    X, Y = np.meshgrid((np.arange(Nx) + .5) / Ny, (np.arange(Ny) + .5) / Ny)
+    u = (X - cx) * np.cos(ang) + (Y - cy) * np.sin(ang)
+    v = -(X - cx) * np.sin(ang) + (Y - cy) * np.cos(ang)
+    d = np.sqrt((u / rx) ** 2 + (v / ry) ** 2)
+    f = lambda k: s_in + (1.0 - s_in) / (1 + np.exp(-(d * k - 1) / w))
+    lo, hi = .05, 60.
+    if not (f(hi).mean() >= mean_s >= f(lo).mean()):
+        return None
+    for _ in range(60):
+        mid = .5 * (lo + hi)
+        lo, hi = (mid, hi) if f(mid).mean() < mean_s else (lo, mid)
+    return f(.5 * (lo + hi))
+
+
+def sample_island_params(rng, s_in_max=0.0):
+    """Random island: centre inside the panel, semi-axes, orientation and (optionally) contrast s_in in [0, s_in_max]."""
+    return dict(cy=float(rng.uniform(.3, .7)), cx=float(rng.uniform(.3, 1.0)), ry=float(rng.uniform(.2, .45)),
+                rx=float(rng.uniform(.2, .55)), ang=float(rng.uniform(0, np.pi)),
+                s_in=float(rng.uniform(0, s_in_max)) if s_in_max > 0 else 0.0)
+
+
+def random_island(shape, mean_s, rng, s_in_max=0.0, tries=50):
+    """Draw random island parameters until an equal-volume field exists. Returns (s, params)."""
+    for _ in range(tries):
+        p = sample_island_params(rng, s_in_max)
+        s = island_field(shape, mean_s=mean_s, **p)
+        if s is not None:
+            return s, p
+    raise RuntimeError("no equal-volume island found")
+
+
+def random_island_ensemble(grid, kappa, mean_s, n=40, seed0=700):
+    """Fair null: n random equal-volume soft islands (same structure type as the optimised design: one low-c island
+    in a stiff matrix, contrast s_in = 0, random position / size / aspect / angle). Mean(s) matched to ~1e-10."""
+    out = []
+    for k in range(n):
+        s, p = random_island((grid.Ny, grid.Nx), mean_s, np.random.default_rng(seed0 + k))
+        out.append(dict(kind="island", seed=seed0 + k, s=s, c=c_from_s(s, kappa), params=p))
+    return out
+
+
+def translate_ensemble(grid, kappa, s_opt, n=40, seed0=900, max_dmean=0.005):
+    """Position-only null: the optimised field itself (same size, shape, contrast, nearly the same area) moved by a
+    random integer shift (|dy| <= 10, |dx| <= 12 cells, edge-replicated). Shifts that change mean(s) by more than
+    max_dmean are redrawn. Shift (0, 0) is excluded."""
+    from scipy import ndimage
+    rng = np.random.default_rng(seed0)
+    out, target = [], float(s_opt.mean())
+    while len(out) < n:
+        dy, dx = int(rng.integers(-10, 11)), int(rng.integers(-12, 13))
+        if dy == 0 and dx == 0:
+            continue
+        s = ndimage.shift(s_opt, (dy, dx), order=0, mode="nearest")
+        if abs(s.mean() - target) > max_dmean:
+            continue
+        out.append(dict(kind="translated", seed=seed0 + len(out), s=s, c=c_from_s(s, kappa), shift=(dy, dx)))
+    return out

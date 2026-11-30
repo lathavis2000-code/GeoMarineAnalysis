@@ -8,7 +8,7 @@ import numpy as np  # noqa: E402
 
 from . import LABEL, LIMITATIONS, forced  # noqa: E402
 
-COL = dict(uniform="#222222", designed="#c0392b", random="#2c6fbb", blocks="#2a9d8f", shuffled="#e09f3e")
+COL = dict(uniform="#222222", designed="#c0392b", random="#2c6fbb", blocks="#2a9d8f", shuffled="#e09f3e", island="#8e44ad", search="#16a085")
 
 
 def _save(fig, path):
@@ -32,6 +32,13 @@ def tl_curves(res, etas, path):
         a.fill_between(om, np.percentile(r, 10, axis=0), np.percentile(r, 90, axis=0), color=COL["random"], alpha=0.25,
                        label=f"random disorder 10-90% (n={len(r)})")
         a.plot(om, np.median(r, axis=0), color=COL["random"], lw=1.2, label="random median")
+        isl = _stack(res, ("island_null",), eta)
+        if len(isl):
+            a.fill_between(om, np.percentile(isl, 10, axis=0), np.percentile(isl, 90, axis=0), color=COL["island"], alpha=0.25,
+                           label=f"equal-volume soft islands 10-90% (n={len(isl)})")
+        ds = _stack(res, tuple(k for k in {kd for _, kd in res["items"]} if k.startswith("dsearch")), eta)
+        if len(ds):
+            a.plot(om, ds.max(axis=0), color=COL["search"], lw=0.6, alpha=0.7, label="direct search (all designs), upper envelope")
         d = _stack(res, ("optimised",), eta)
         for i, y in enumerate(d):
             a.plot(om, y, color=COL["designed"], lw=0.7, alpha=0.8, label="optimised (each seed)" if i == 0 else None)
@@ -44,7 +51,7 @@ def tl_curves(res, etas, path):
         a.grid(alpha=0.25)
     np.atleast_1d(ax)[0].set_ylabel("transmission loss TL (dB)")
     np.atleast_1d(ax)[0].legend(fontsize=6.5, loc="upper left")
-    fig.suptitle(f"TL(omega), kappa = {res['kappa']:g} (dotted: first six uniform-panel eigenfrequencies)", fontsize=10)
+    fig.suptitle(f"TL(omega), kappa = {res['kappa']:g} (dotted: lowest six uniform-panel eigenfrequencies)", fontsize=10)
     fig.tight_layout(rect=(0, 0.04, 1, 0.95))
     return _save(fig, path)
 
@@ -73,6 +80,46 @@ def distributions(res, etas, path):
                 a.legend(fontsize=6.5)
     fig.suptitle(f"Distributions, kappa = {res['kappa']:g}: designed vs equal-volume random vs damped uniform", fontsize=10)
     fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+    return _save(fig, path)
+
+
+def fair_nulls(res, etas, path):
+    """Band-mean TL of every design class (strip plot): the optimised design against the fair nulls and direct search."""
+    rows = res["rows"]
+    classes = [("random_smooth", "smooth\nrandom"), ("random_blocks", "block\nrandom"), ("island_null", "equal-volume\nsoft islands"),
+               ("translated_null", "optimised,\ntranslated"), ("dsearch60", "direct search\n(B=60)"),
+               ("dsearch300", "direct search\n(B=300)"), ("optimised", "optimised\n(eig/IPR)")]
+    present = {r["kind"] for r in rows}
+    classes = [(k, lab) for k, lab in classes if k in present or k.startswith("dsearch") and any(p.startswith("dsearch") for p in present)]
+    dkinds = sorted(p for p in present if p.startswith("dsearch"))
+    if len(dkinds) == 2:
+        classes = [(dkinds[0] if k == "dsearch60" else dkinds[1] if k == "dsearch300" else k,
+                    lab.replace("60", dkinds[0][7:]).replace("300", dkinds[1][7:]) if k.startswith("dsearch") else lab) for k, lab in classes]
+    fig, ax = plt.subplots(1, len(etas), figsize=(5.2 * len(etas), 4.6), sharey=False)
+    for a, eta in zip(np.atleast_1d(ax), etas):
+        for i, (kd, lab) in enumerate(classes):
+            v = np.array([x["TL_mean_dB"] for x in rows if x["eta"] == eta and x["kind"] == kd])
+            if not len(v):
+                continue
+            jit = np.random.default_rng(i).uniform(-0.18, 0.18, len(v))
+            col = COL["designed"] if kd == "optimised" else COL["island"] if "island" in kd or "translated" in kd else (
+                COL["search"] if kd.startswith("dsearch") else COL["random"])
+            a.scatter(i + jit, v, s=14, color=col, alpha=0.75)
+            a.hlines(np.median(v), i - 0.3, i + 0.3, color="k", lw=1.5)
+        u = [x["TL_mean_dB"] for x in rows if x["eta"] == eta and x["kind"] == "uniform"]
+        a.axhline(u[0], color=COL["uniform"], ls="--", lw=1, label="damped uniform c=1")
+        d = [x["TL_mean_dB"] for x in rows if x["eta"] == eta and x["kind"] == "optimised"]
+        a.axhline(np.median(d), color=COL["designed"], lw=0.8, ls=":", label="optimised median")
+        a.set_xticks(range(len(classes)))
+        a.set_xticklabels([lab for _, lab in classes], fontsize=6.5)
+        a.set_title(f"eta = {eta:g}", fontsize=9)
+        a.set_ylabel("band-averaged TL (dB)")
+        a.grid(alpha=0.25)
+        if eta == etas[0]:
+            a.legend(fontsize=6.5, loc="upper left")
+    fig.suptitle(f"Fair nulls and direct search, kappa = {res['kappa']:g} (black bar = median; direct search selected on eta = 0.05)",
+                 fontsize=10)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.95))
     return _save(fig, path)
 
 

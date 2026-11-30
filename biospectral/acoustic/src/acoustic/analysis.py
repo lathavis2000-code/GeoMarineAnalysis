@@ -72,6 +72,8 @@ def compare(des, rnd, uni, uni_eqvol=None):
     out["distinguishable_from_random"] = bool(out["rank_p_vs_random"] <= RANK_ALPHA)
     same_side = bool(np.all(des > uni) or np.all(des < uni))
     out["distinguishable_from_uniform"] = bool(abs(dmed - uni) >= UNIFORM_MARGIN_DB and same_side)
+    out["caveat"] = ("vs smooth+block random fields only; designed set is ~1 distinct design; the fair nulls (soft islands, "
+                     "translated copies, direct search) are in 'fair_nulls' and decide the headline")
     out["designed_better_than_random"] = bool(out["distinguishable_from_random"] and dmed > np.median(rnd))
     out["designed_better_than_uniform"] = bool(out["distinguishable_from_uniform"] and dmed > uni)
     out["kill_criterion_triggered"] = bool(not (out["distinguishable_from_random"] and out["distinguishable_from_uniform"]))
@@ -86,3 +88,56 @@ def correlation(x, y):
     r = stats.spearmanr(x, y)
     rho, p = float(r.statistic), float(r.pvalue)
     return dict(rho=rho, p=p, n=int(len(x)), correlates=bool(abs(rho) >= CORR_MIN_ABS and p < 0.05))
+
+
+def null_compare(des, null):
+    """Designed samples vs a null ensemble of the same metric. rank_p as in `rank_p` (floor 2/(n+1))."""
+    des, null = np.asarray(des, float), np.asarray(null, float)
+    dmed = float(np.median(des))
+    out = dict(summarize(null))
+    out["designed_median"] = dmed
+    out["n_null_ge_designed_median"] = int(np.sum(null >= dmed))
+    out["frac_null_ge_designed_median"] = float(np.mean(null >= dmed))
+    out["rank_p"] = rank_p(dmed, null)
+    out["rank_p_floor"] = 2.0 / (len(null) + 1)
+    out["designed_minus_null_median_dB"] = float(dmed - np.median(null))
+    out["designed_separable"] = bool(out["rank_p"] <= RANK_ALPHA and dmed > np.median(null))
+    return out
+
+
+def search_compare(des, vals):
+    """Designed samples vs the outcomes of independent direct-search runs (one value per search seed)."""
+    des, vals = np.asarray(des, float), np.asarray(vals, float)
+    dmed = float(np.median(des))
+    out = dict(summarize(vals))
+    out["values"] = [float(v) for v in vals]
+    out["designed_median"] = dmed
+    out["n_search_ge_designed_median"] = int(np.sum(vals >= dmed))
+    out["frac_search_ge_designed_median"] = float(np.mean(vals >= dmed))
+    out["designed_minus_search_median_dB"] = float(dmed - np.median(vals))
+    out["designed_beats_search"] = bool(np.all(vals < dmed))
+    return out
+
+
+def fair_verdict(islands, translated, ds):
+    """Preregistered fair-null verdict: the optimised design is credited only if it is separable from BOTH equal-volume
+    nulls AND every direct-search run (at every budget) ends below it."""
+    ok_isl, ok_trn = islands["designed_separable"], translated["designed_separable"]
+    ok_ds = all(v["designed_beats_search"] for v in ds.values())
+    return dict(separable_from_islands=bool(ok_isl), separable_from_translated=bool(ok_trn),
+                beats_all_direct_search_runs=bool(ok_ds), designed_beats_fair_nulls=bool(ok_isl and ok_trn and ok_ds))
+
+
+def cluster_designs(fields, tol=0.1):
+    """Greedy grouping of designed fields: same cluster if relative L2 distance to the cluster leader < tol.
+    Returns list of clusters (lists of indices): its length is the number of distinct designs."""
+    leaders, clusters = [], []
+    for i, f in enumerate(fields):
+        for j, l in enumerate(leaders):
+            if np.linalg.norm(f - l) / np.linalg.norm(l) < tol:
+                clusters[j].append(i)
+                break
+        else:
+            leaders.append(f)
+            clusters.append([i])
+    return clusters
