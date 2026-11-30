@@ -226,6 +226,11 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     writeStore();
   }
 
+  // remove leftover demo entries saved by earlier versions; real entries are kept
+  var beforeN = D.entries.length;
+  D.entries = D.entries.filter(function (e) { return !e.sample; });
+  if (D.entries.length !== beforeN) writeStore();
+
   /* ---------- dates ---------- */
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ds(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -471,7 +476,8 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     // weekly minutes
     var wk = {}; tUse.forEach(function (e) { var w = weekStart(e.date); wk[w] = (wk[w] || 0) + (e.mins || 0); });
     var weeks = [], cur = weekStart(TODAY);
-    for (var i = 5; i >= 0; i--) weeks.push(addDays(cur, -7 * i));
+    var firstWk = weekStart(all.reduce(function (m, e) { return e.date < m ? e.date : m; }, all[0].date));
+    for (var i = 5; i >= 0; i--) { var w0 = addDays(cur, -7 * i); if (w0 >= firstWk) weeks.push(w0); }
     var wmax = Math.max.apply(null, weeks.map(function (w) { return wk[w] || 0; }).concat([1]));
     out.push('<div class="card stack-sm"><h3>Teacher time saved per week (minutes, weeks start Monday)</h3><div class="weeks">' + weeks.map(function (w) {
       var v = wk[w] || 0;
