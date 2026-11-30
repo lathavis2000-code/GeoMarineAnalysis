@@ -220,11 +220,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   if (!D || !Array.isArray(D.classes) || !Array.isArray(D.entries)) {
     firstRun = true;
     D = {
-      classes: [
-        { id: uid(), name: "Period 1 Algebra I", band: "9-12", subject: "Math" },
-        { id: uid(), name: "Period 3 English 9", band: "9-12", subject: "ELA" },
-        { id: uid(), name: "Period 5 Biology", band: "9-12", subject: "Science" }
-      ],
+      classes: [],
       entries: [], hintSeen: false
     };
     writeStore();
@@ -293,9 +289,6 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       out.push('<div class="card empty"><h2>Add your classes first</h2><p class="muted" style="margin:6px 0 14px">It takes under a minute and you only do it once.</p><button class="btn" data-a="tab" data-v="setup">Go to Setup</button></div></div>');
       return out.join("");
     }
-    if (firstRun && !D.hintSeen) {
-      out.push('<div class="hint stack-sm"><b>Quick start</b><span>These three classes are examples. Rename them in Setup. Then each day: tap a class, tap one button. "No AI" saves in a single tap.</span><div><button class="btn sm quiet" data-a="hint">Got it</button></div></div>');
-    }
     var logged = loggedSet(S.date), nLogged = 0;
     D.classes.forEach(function (c) { if (logged[c.id]) nLogged++; });
     var total = D.classes.length;
@@ -341,20 +334,13 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
           (form.flag !== "none" ? '<div style="margin-top:10px"><label class="small muted" for="flagNote">One short line. Do not use student names.</label><input type="text" id="flagNote" maxlength="140" data-i="note" value="' + esc(form.note) + '" placeholder="e.g. Used it to check lab units, then fixed own errors"></div>' : "") + '</div>');
         out.push('<button class="btn" data-a="save">' + (existing ? "Update entry" : "Save and next class") + '</button>');
       }
-      var last = lastEntry(S.classId, S.date);
       var extras = [];
-      if (last && last.use !== "none" && (!form.use)) extras.push('<button class="btn quiet" data-a="same">Same as ' + esc(shortDate(last.date)) + ' (' + esc(USE_LABEL[last.use]) + ')</button>');
       if (remaining >= 2 && !existing) extras.push('<button class="btn quiet" data-a="allnone">No AI in any of my remaining ' + remaining + ' classes</button>');
       if (extras.length) out.push('<div class="stack-sm">' + extras.join("") + '</div>');
       out.push('</div>');
     }
     out.push('<p class="small muted">Saved on this device only. No student names or IDs are collected.</p></div>');
     return out.join("");
-  }
-  function lastEntry(classId, beforeDate) {
-    var best = null;
-    D.entries.forEach(function (e) { if (e.classId === classId && e.date < beforeDate && (!best || e.date > best.date)) best = e; });
-    return best;
   }
 
   /* ---------- saving ---------- */
@@ -424,7 +410,6 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     if (e.comp) tags.push('<span class="tag ' + (e.comp === "helped" ? "good" : e.comp === "hindered" ? "bad" : "") + '">' + esc(labelOf(COMP, e.comp)) + '</span>');
     if (e.flag === "good") tags.push('<span class="tag good">Good moment</span>');
     if (e.flag === "concern") tags.push('<span class="tag bad">Concern</span>');
-    if (e.sample) tags.push('<span class="tag warn">Sample</span>');
     return tags.join("");
   }
   function viewHistory() {
@@ -468,7 +453,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var out = ['<div class="stack"><div class="head"><div class="brand">AI Class Log</div><h1>Insights</h1></div>'];
     out.push('<div class="chips">' + [["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "All time"]].map(function (r) { return chipBtn("range", r[0], r[1], S.range === r[0]); }).join("") + '</div>');
     if (!all.length) {
-      out.push('<div class="card empty stack-sm"><h2>Nothing to show for this period</h2><p class="muted">Log a few days and your patterns appear here. You can also load sample data in Setup to see how this page looks.</p></div></div>');
+      out.push('<div class="card empty stack-sm"><h2>Nothing to show for this period</h2><p class="muted">Log a few days and your patterns appear here.</p></div></div>');
       return out.join("");
     }
     var withAI = all.filter(function (e) { return e.use !== "none"; });
@@ -546,51 +531,17 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       '<div class="field"><label class="small muted" for="restoreBox">Restore from a backup: paste it here</label><textarea id="restoreBox" data-i="restore" placeholder="Paste backup text">' + esc(S.restoreText) + '</textarea></div>' +
       '<button class="btn quiet" data-a="restore">Restore backup (replaces current data)</button></div>');
 
-    var hasSample = D.entries.some(function (e) { return e.sample; });
-    out.push('<div class="stack-sm"><h2>Try it out</h2><p class="small muted">Fills the last three weeks with made-up entries so you can see History and Insights. Sample entries are labeled and can be removed.</p>' +
-      (hasSample ? confirmBtn("clearsample", "Remove sample entries", "quiet") : '<button class="btn quiet" data-a="sample">Load sample data</button>') + '</div>');
-    out.push('<div class="stack-sm"><h2>Reset</h2>' + confirmBtn("wipe", "Delete all my data") + '</div>');
+    out.push('<div class="stack-sm"><h2>Clear all data</h2><p class="small muted">Removes every class and entry stored on this device, including any test data. This cannot be undone.</p>' + confirmBtn("wipe", "Clear all data") + '</div>');
     out.push('<p class="small muted">Prototype for research on AI use in US secondary classrooms (grades 6 to 12). Do not enter student names or any identifying details.</p></div>');
     return out.join("");
-  }
-
-  /* ---------- sample data ---------- */
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function loadSample() {
-    var r = rng(42), made = 0;
-    var pickN = function (list, n) { var a = list.map(function (x) { return x[0]; }); var o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(r() * a.length), 1)[0]); return o; };
-    var goodNotes = ["Used it to check units in a lab write-up, then fixed own errors", "Quiet student asked it to explain a term first, then joined discussion", "Translated instructions for an English learner"];
-    var concernNotes = ["Several answers looked pasted in with no edits", "Homework summary identical across a few submissions"];
-    for (var back = 20; back >= 1; back--) {
-      var date = addDays(TODAY, -back), dow = parse(date).getDay();
-      if (dow === 0 || dow === 6) continue;
-      D.classes.forEach(function (c) {
-        if (entryFor(c.id, date)) return;
-        var x = r(), use = x < 0.42 ? "none" : x < 0.62 ? "teacher" : x < 0.82 ? "students" : "both";
-        var tOn = use === "teacher" || use === "both", sOn = use === "students" || use === "both";
-        var flag = "none", note = "";
-        if (use !== "none") { var f = r(); if (f < 0.1) { flag = "good"; note = goodNotes[Math.floor(r() * goodNotes.length)]; } else if (f < 0.17) { flag = "concern"; note = concernNotes[Math.floor(r() * concernNotes.length)]; } }
-        var cr = r();
-        D.entries.push({
-          id: uid(), date: date, classId: c.id, cname: c.name, band: c.band, subject: c.subject, use: use,
-          t: tOn ? pickN(T_PURPOSES, 1 + Math.floor(r() * 2)) : [], s: sOn ? pickN(S_PURPOSES, 1 + Math.floor(r() * 2)) : [],
-          mins: tOn ? [5, 10, 15, 15, 30, 45][Math.floor(r() * 6)] : null,
-          comp: sOn ? (cr < 0.5 ? "helped" : cr < 0.75 ? "same" : cr < 0.85 ? "hindered" : "unsure") : null,
-          flag: flag, note: note, sample: true, ts: Date.now() + made
-        });
-        made++;
-      });
-    }
-    writeStore(); S.classId = firstUnlogged(S.date); loadForm();
-    toast("Loaded " + made + " sample entries", false);
   }
 
   /* ---------- export ---------- */
   function csvCell(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function toCSV() {
-    var head = ["date", "class", "grades", "subject", "ai_use", "teacher_purposes", "student_purposes", "teacher_minutes_saved", "student_understanding", "flag", "note", "sample"];
+    var head = ["date", "class", "grades", "subject", "ai_use", "teacher_purposes", "student_purposes", "teacher_minutes_saved", "student_understanding", "flag", "note"];
     var rows = D.entries.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (e) {
-      return [e.date, e.cname, e.band, e.subject, e.use, e.t.join("|"), e.s.join("|"), e.mins || "", e.comp || "", e.flag || "none", e.note || "", e.sample ? "yes" : ""].map(csvCell).join(",");
+      return [e.date, e.cname, e.band, e.subject, e.use, e.t.join("|"), e.s.join("|"), e.mins || "", e.comp || "", e.flag || "none", e.note || ""].map(csvCell).join(",");
     });
     return [head.join(",")].concat(rows).join("\n");
   }
@@ -622,7 +573,6 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     if (a !== "confirm" && a !== "del") S.confirm = null;
     switch (a) {
       case "tab": S.tab = v; if (v === "log") { pickDefaultClass(); } break;
-      case "hint": D.hintSeen = true; writeStore(); break;
       case "prev": setDate(addDays(S.date, -1)); break;
       case "next": if (S.date < TODAY) setDate(addDays(S.date, 1)); break;
       case "class": S.classId = v; loadForm(); break;
@@ -635,7 +585,6 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       case "comp": form.comp = form.comp === v ? null : v; break;
       case "flag": form.flag = v; if (v === "none") form.note = ""; break;
       case "save": saveEntry(false); return;
-      case "same": var l = lastEntry(S.classId, S.date); if (l) { form = { use: l.use, t: l.t.slice(), s: l.s.slice(), mins: l.mins, comp: l.comp, flag: "none", note: "" }; } break;
       case "allnone": allNone(); return;
       case "undo": undoLast(); return;
       case "range": S.range = v; break;
@@ -647,8 +596,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       case "confirm":
         if (S.confirm === v) {
           S.confirm = null;
-          if (v === "wipe") { D.entries = []; writeStore(); S.classId = firstUnlogged(S.date); loadForm(); toast("All entries deleted", false); }
-          else if (v === "clearsample") { D.entries = D.entries.filter(function (x) { return !x.sample; }); writeStore(); S.classId = firstUnlogged(S.date); loadForm(); toast("Sample entries removed", false); }
+          if (v === "wipe") { D = { classes: [], entries: [], hintSeen: true }; writeStore(); S.classId = null; S.exportText = ""; S.restoreText = ""; loadForm(); toast("All data cleared", false); }
           else if (v.indexOf("delc:") === 0) { var id = v.slice(5); D.classes = D.classes.filter(function (c) { return c.id !== id; }); writeStore(); if (S.classId === id) S.classId = null; pickDefaultClass(); toast("Class removed. Past entries are kept.", false); }
         } else armConfirm(v);
         break;
@@ -657,7 +605,6 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
         if (!nm) { toast("Type a class name first", false); document.getElementById("newName").focus(); return; }
         D.classes.push({ id: uid(), name: nm, band: document.getElementById("newBand").value, subject: document.getElementById("newSubj").value });
         writeStore(); toast("Added " + nm, false); break;
-      case "sample": loadSample(); break;
       case "exportcsv": copyOut(toCSV(), "CSV, one row per class session."); return;
       case "exportjson": copyOut(JSON.stringify(D), "Full backup."); return;
       case "restore":
