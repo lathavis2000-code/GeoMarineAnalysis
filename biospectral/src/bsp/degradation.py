@@ -45,7 +45,7 @@ def _coeffs(X, s, mat, solute, enz, deg, eps_design):
 
 def run(design_s, enzyme=None, mat=None, t_end=5e4, dt=None, G0_field=None, deg=None, solute=None, L=400.0,
         feedback=True, n_snap=20, refresh_tol=0.01, eig_k=4, src="center", compute_spectral=True, max_steps=40000,
-        eig_every_snap=True):
+        eig_every_snap=True, E0=None):
     """Run the degradation test on the design field design_s (Ny,Nx) over a grid of size L (um)."""
     enz = enzyme or EnzymeParams.from_params()
     mat = mat or MaterialParams.from_params()
@@ -60,7 +60,7 @@ def run(design_s, enzyme=None, mat=None, t_end=5e4, dt=None, G0_field=None, deg=
     b = (deg.S_hat * g_src).ravel()
     Xf = deg.X_floor
     X = np.ones_like(s)
-    E = np.zeros(grid.n)
+    E = np.zeros(grid.n) if E0 is None else np.broadcast_to(np.asarray(E0, float), (Ny, Nx)).ravel().copy()
     f0, p0 = _coeffs(X, s, mat, solute, enz, deg, eps_d)
     f_cur, p_cur = f0, p0
     # time step guideline

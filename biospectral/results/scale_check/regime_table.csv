@@ -1,0 +1,14 @@
+G_kPa,L_mm,f11_Hz,band,zeta_KV,Q_KV,overdamped_KV,zeta_tan,overdamped_tan,tau_poro_s,f_times_tau_poro
+1.0,0.1,7001.4,100 Hz-80 kHz,4.399,0.1137,True,0.05,False,8.9,6.231e+04,undrained
+1.0,1.0,700.14,100 Hz-80 kHz,0.4399,1.137,False,0.05,False,890,6.231e+05,undrained
+1.0,10.0,70.014,in 0.1-100 Hz,0.04399,11.37,False,0.05,False,8.9e+04,6.231e+06,undrained
+1.0,100.0,7.0014,in 0.1-100 Hz,0.004399,113.7,False,0.05,False,8.9e+06,6.231e+07,undrained
+10.0,0.1,22140.4,100 Hz-80 kHz,1.391,0.3594,True,0.05,False,0.89,1.97e+04,undrained
+10.0,1.0,2214.04,100 Hz-80 kHz,0.1391,3.594,False,0.05,False,89,1.97e+05,undrained
+10.0,10.0,221.404,100 Hz-80 kHz,0.01391,35.94,False,0.05,False,8900,1.97e+06,undrained
+10.0,100.0,22.1404,in 0.1-100 Hz,0.001391,359.4,False,0.05,False,8.9e+05,1.97e+07,undrained
+100.0,0.1,70014,100 Hz-80 kHz,0.4399,1.137,False,0.05,False,0.089,6231,undrained
+100.0,1.0,7001.4,100 Hz-80 kHz,0.04399,11.37,False,0.05,False,8.9,6.231e+04,undrained
+100.0,10.0,700.14,100 Hz-80 kHz,0.004399,113.7,False,0.05,False,890,6.231e+05,undrained
+100.0,100.0,70.014,in 0.1-100 Hz,0.0004399,1137,False,0.05,False,8.9e+04,6.231e+06,undrained
+# research simulation, not a medical device, parameters unverified

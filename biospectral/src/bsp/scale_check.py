@@ -51,7 +51,7 @@ def regime_map(G_range=(1e3, 1e4, 1e5), L_range=(1e-4, 1e-3, 1e-2, 1e-1), rho=No
                k_perm=None, mu=None, aspect=1.0):
     """Regime table for the lowest Dirichlet mode of a (aspect x 1) L x L-scale gel. Arrays shape (nG, nL).
     Damping: Kelvin-Voigt zeta = omega eta/(2G) (eta frequency independent: overstates damping at high f) and
-    constant loss tangent zeta = tan_delta/2. Poroelastic: tau_p = L^2 mu/(k G); f*tau_p >> 1 drained, << 1 undrained."""
+    constant loss tangent zeta = tan_delta/2. Poroelastic: tau_p = L^2 mu/(k G); f*tau_p >> 1: fluid cannot redistribute within a cycle (undrained limit); << 1: drained. Indicator only (the model has no fluid phase)."""
     ps = PARAMS
     rho = ps.get("rho_kg_m3") if rho is None else rho
     eta = ps.get("eta_hydrogel_Pa_s") if eta is None else eta
@@ -69,9 +69,10 @@ def regime_map(G_range=(1e3, 1e4, 1e5), L_range=(1e-4, 1e-3, 1e-2, 1e-1), rho=No
     zeta_tan = tan_delta / 2 * np.ones_like(f)
     tau_p = L ** 2 * mu / (k_perm * G)
     labels = np.vectorize(band_label)(f)
+    poro = np.where(f * tau_p > 1.0, "undrained", "drained")
     return dict(G_Pa=G, L_m=L, f11_Hz=f, band=labels, zeta_kv=zeta_kv, Q_kv=1 / (2 * zeta_kv),
                 overdamped_kv=zeta_kv >= 1.0, zeta_tan=zeta_tan, Q_tan=1 / (2 * zeta_tan),
-                overdamped_tan=zeta_tan >= 1.0, tau_p_s=tau_p, f_tau_p=f * tau_p,
+                overdamped_tan=zeta_tan >= 1.0, tau_p_s=tau_p, f_tau_p=f * tau_p, poroelastic=poro,
                 params=dict(rho=rho, eta=eta, tan_delta=tan_delta, k_perm=k_perm, mu=mu),
                 n_unverified=ps.n_unverified())
 

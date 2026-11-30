@@ -1,0 +1,13 @@
+Stage 1b trade-off map (research simulation, not a medical device, parameters unverified)
+n_unverified_params_used = 24
+scaffold thickness L = 400.0 um; reach target R* = 50.0 um; nutrient = oxygen (Michaelis-Menten)
+window fraction (all samples, n=2000): 0.0885  CI95 (0.0755, 0.1005)
+window fraction (admissible cap rows, n=2000): 0.0885  CI95 (0.0755, 0.1005)  (n_window=177)
+window fraction (admissible and Stokes-Einstein-consistent D, n=580): 0.0948  CI95 (0.07409482758620689, 0.11724137931034483)
+failure counts among admissible rows: {'fail_squeeze': 91, 'fail_viability': 1198, 'fail_drug': 1274, 'fail_reach': 696}
+sole-failure counts: {'fail_squeeze': 8, 'fail_viability': 257, 'fail_drug': 302, 'fail_reach': 117}; most frequent sole failure / binding constraint: fail_drug
+rows failing all four constraints: 10 of 2000
+csv sha256 = 6410f141904ee08893867571d3bed8a57c6552957f932fe090736cd2f547ce85
+
+research simulation, not a medical device, parameters unverified
+Limitations: passive barrier only (no active cell remodelling); scalar anti-plane model (not full elasticity); homogenised pores (nm mesh and um pores not resolved on the grid).

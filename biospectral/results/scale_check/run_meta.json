@@ -1,0 +1,19 @@
+{
+ "stage": "scale_check",
+ "seed": 0,
+ "runtime_s": 1.38,
+ "label": "research simulation, not a medical device, parameters unverified",
+ "limitations": "Limitations: passive barrier only (no active cell remodelling); scalar anti-plane model (not full elasticity); homogenised pores (nm mesh and um pores not resolved on the grid).",
+ "numpy": "2.5.3",
+ "scipy": "1.18.1",
+ "matplotlib": "3.11.2",
+ "python": "3.13.18",
+ "n_unverified_params_used": 5,
+ "unverified_params_used": [
+  "eta_hydrogel_Pa_s",
+  "k_perm_m2",
+  "mu_fluid_Pa_s",
+  "rho_kg_m3",
+  "tan_delta"
+ ]
+}

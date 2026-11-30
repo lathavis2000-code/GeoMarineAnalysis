@@ -65,7 +65,7 @@ def plot_stage1(res, grid, target, path, enz=None, i0=None, j0=None):
     ax[1, 1].set_title("all seeds vs uniform baseline")
     ax[1, 2].axis("off")
     txt = (f"cap_ok = {res.cap_ok}\nfeasible = {res.feasible}\n"
-           f"p_max = {res.meta.get('p_max_um', float('nan')):.3f} um (cap {res.meta.get('p_max_um', 0):.3f})\n"
+           f"p_max = {res.meta.get('p_max_um', float('nan')):.3f} um (cap {res.meta.get('pore_cap_um', float('nan')):.3f} um <= d_squeeze {res.meta.get('d_squeeze_um', float('nan')):.2f} - margin)\n"
            f"best-uniform error = {res.baseline['err']:.3f}\n"
            f"grid {grid.Nx}x{grid.Ny}, h = {grid.h:g} um\n\n" + LIMITATIONS)
     ax[1, 2].text(0, 1, txt, va="top", fontsize=7, wrap=True)

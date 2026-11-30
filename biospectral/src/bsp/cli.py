@@ -103,6 +103,7 @@ def cmd_stage1(a):
 
 # ------------------------------------------------------------------------------------------------ stage 1b
 def _tradeoff_outputs(res, out, prefix, seed):
+    os.makedirs(out, exist_ok=True)
     csv = os.path.join(out, prefix + "sweep.csv")
     h = tradeoff.write_csv(csv, res)
     txt = tradeoff.summary_text(res, h)
@@ -193,6 +194,16 @@ def cmd_stage2(a):
         loc = r["loc"]
         prob = stage2.Stage2Problem(N, stage2.default_bounds(kappa), loc.meta["targets"], 0, r["picked_alpha"])
         tag = f"kappa{kappa:g}"
+        # guard against discretisation overfitting: re-evaluate (not re-optimise) the design on a 2N grid
+        N2 = 2 * N
+        bnd = stage2.default_bounds(kappa)
+        g2 = Grid(N2, 1.0, Nx=int(round(1.3 * N2)))
+        s2, _ = design_field.build(loc.theta, g2, 8.0, 1.5 * 2)
+        c2 = bnd["kappa"] ** -0.5 + s2 * (bnd["kappa"] ** 0.5 - bnd["kappa"] ** -0.5)
+        lam2, U2, _ = spectral.eigen_solve(c2, g2, fv.DIRICHLET, k=6)
+        tg = np.asarray(loc.meta["targets"])
+        refined = dict(eig_err=[float(x) for x in np.abs(lam2[:3] - tg) / tg], ipr=spectral.ipr(U2[:, 0], g2),
+                       area80=spectral.area_fraction_for_energy(U2[:, 0], g2, 0.8))
         viz.plot_stage2(loc, prob, r["pareto"], os.path.join(out, f"stage2_{tag}.png"))
         np.savez(os.path.join(out, f"design_{tag}.npz"), c=loc.c, s=loc.s, theta=loc.theta, lam=loc.lam, U=loc.U[:, :3])
         b = loc.baselines
@@ -205,7 +216,7 @@ def cmd_stage2(a):
                                            random_smooth_max=float(np.max(b["random_smooth"]["ipr"])),
                                            random_blocks_median=b["random_blocks"]["median"],
                                            random_blocks_max=float(np.max(b["random_blocks"]["ipr"]))),
-                            G_range_kPa=[1.0, kappa], grid=dict(N=N, Nx=int(round(1.3 * N))))
+                            refined_2N=refined, G_range_kPa=[1.0, kappa], grid=dict(N=N, Nx=int(round(1.3 * N))))
         print(tag, "alpha", r["picked_alpha"], "verdict", loc.meta["verdict"])
     dump_json(summary, os.path.join(out, "summary.json"))
     dump_json(run_meta("stage2", a.seed, t0, dict(N=N)), os.path.join(out, "run_meta.json"))
@@ -228,7 +239,7 @@ def cmd_scale(a):
                                                   tab["band"][i, j], "%.4g" % tab["zeta_kv"][i, j], "%.4g" % tab["Q_kv"][i, j],
                                                   bool(tab["overdamped_kv"][i, j]), "%.4g" % tab["zeta_tan"][i, j],
                                                   bool(tab["overdamped_tan"][i, j]), "%.4g" % tab["tau_p_s"][i, j],
-                                                  "%.4g" % tab["f_tau_p"][i, j])))
+                                                  "%.4g" % tab["f_tau_p"][i, j], tab["poroelastic"][i, j])))
     with open(os.path.join(out, "regime_table.csv"), "w") as f:
         f.write("\n".join(rows) + "\n# " + LABEL + "\n")
     summary = dict(numeric_f11=dict(f_num=fn, f_analytic=fa, rel_err=err, ok=bool(err < 0.005)),
@@ -237,7 +248,7 @@ def cmd_scale(a):
                    eta_sensitivity_G10kPa_L1mm=scale_check.eta_sensitivity(),
                    table=dict(G_kPa=tab["G_Pa"][:, 0] / 1e3, L_mm=tab["L_m"][0] * 1e3, f11_Hz=tab["f11_Hz"], band=tab["band"],
                               zeta_kv=tab["zeta_kv"], overdamped_kv=tab["overdamped_kv"], zeta_tan=tab["zeta_tan"],
-                              tau_p_s=tab["tau_p_s"], f_tau_p=tab["f_tau_p"]),
+                              tau_p_s=tab["tau_p_s"], f_tau_p=tab["f_tau_p"], poroelastic_limit=tab["poroelastic"]),
                    table_aspect1p3_f11_Hz=tab_rect["f11_Hz"], params=tab["params"],
                    n_in_cell_band_0p1_100=int(np.sum(tab["band"] == "in 0.1-100 Hz")),
                    n_in_ultrasound_band=int(np.sum(tab["band"] == "in 80 kHz-0.67 MHz")),

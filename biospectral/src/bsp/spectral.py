@@ -28,7 +28,8 @@ def eigen_solve(c, grid, bc=None, k=12, sigma=None, dense=False):
                 sigma = -1e-6 * cm * (np.pi / max(grid.Lx, grid.Ly)) ** 2
             else:
                 sigma = 0.0
-        lam, V = spla.eigsh(K, k=k, sigma=sigma, which="LM")
+        v0 = np.random.default_rng(20240601).standard_normal(n)   # fixed start vector: bitwise reproducible
+        lam, V = spla.eigsh(K, k=k, sigma=sigma, which="LM", v0=v0)
         o = np.argsort(lam)
         lam, V = lam[o], V[:, o]
     U = V / grid.h

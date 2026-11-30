@@ -196,7 +196,7 @@ def run_design(target, mat=None, enzyme=None, seed=0, N=80, L=400.0, Q=10, seeds
                                          Ry=r["reach"]["Ry"]) for r in runs],
                         meta=dict(N=N, L=L, Q=Q, beta=betas[-1], filter_radius_cells=prob.filt,
                                   R_uniform_s0=(r0["Rx"], r0["Ry"]), R_uniform_s1=(r1["Rx"], r1["Ry"]),
-                                  p_max_um=float(p.max()), target=target.__dict__))
+                                  p_max_um=float(p.max()), pore_cap_um=mat.pore_cap_um, d_squeeze_um=mat.d_squeeze_um, target=target.__dict__))
 
 
 def reevaluate(theta, beta, filt, N, L, mat, solute, enz, target):

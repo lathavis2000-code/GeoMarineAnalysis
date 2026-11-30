@@ -65,8 +65,8 @@ def _core(p_um, xi_nm, eps, mat, solute, enz, with_deriv=False, dp=None, dxi=Non
         unclipped = l_raw < LAM_MAX
         dl = np.where(unclipped, -solute.r_nm / r_h ** 2 * dr_h, 0.0)
         out["dD_ds"] = solute.D_free_um2_s * (b * eps ** (b - 1) * deps * H + eps ** b * drenkin(l) * dl)
-        out["dcap_ds"] = deps * (1.0 + enz.K_bind)
-        out["dloss_ds"] = deps * enz.k_decay_s * (1.0 + enz.theta_b * enz.K_bind)
+        out["dcap_ds"] = deps * (1.0 + enz.K_bind) * np.ones_like(eps)
+        out["dloss_ds"] = deps * enz.k_decay_s * (1.0 + enz.theta_b * enz.K_bind) * np.ones_like(eps)
     return out
 
 
