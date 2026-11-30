@@ -1,0 +1,11 @@
+Pre-registered before any optimisation run (fixed in code: run_killcheck.py constants):
+Geometry nh=24, mouth=0.2, sea 3.0 x 1.25, Sommerfeld outer/side boundary. Depth bounds [0.5,1.5], mean depth 1.0 (equal volume).
+Band = +-10% of the flat-basin forced-response peak (0.760) = [0.684, 0.836], 12 design frequencies; 11 interleaved held-out frequencies.
+Objective J = max over band of harbor rms amplification A(omega) (lower is better).
+Budget 160 objective evaluations per optimiser run, 5 seeds (0..4), same (1+4)-ES from the flat basin for all three optimisers.
+Solver checks (kill if any fails): closed modes max rel err < 1% at nh=32; 1D open analytic max rel err < 5% at nh=24;
+ |Q_eig/Q_forced - 1| < 10% for the lowest mode; lowest-mode Q >= 3.
+Eigen-targeted = better (by median J_in) of E_detune and E_localise (generous to the idea).
+"Eigen beats random bathymetry" = median eigen J_in below the 10th percentile of J_in of 100 random smooth AND of 100 random block bathymetries.
+"Eigen beats direct" = median eigen J_in < median direct J_in AND paired wins >= 4 of 5 seeds.
+Verdict: KILL if neither is true (or solver fails / Q<3). CONTINUE-WITH-CHANGES if it beats random only (or direct only). CONTINUE if both.
