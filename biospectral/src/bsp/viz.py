@@ -108,15 +108,15 @@ def plot_tradeoff(res, slices, stats, fc, rho, path_prefix, empty):
 
 
 def plot_stage2(loc, prob, pareto_pts, path, verdict=None):
-    fig, ax = plt.subplots(2, 3, figsize=(14, 8))
+    fig, ax = plt.subplots(2, 3, figsize=(16, 8.5))
     g = prob.grid
     ext = [0, g.Lx, 0, g.Ly]
     im = ax[0, 0].imshow(loc.c, origin="lower", extent=ext, cmap="coolwarm")
-    ax[0, 0].set_title(f"c_hat = G/G_ref (kappa={prob.bounds['kappa']:g})")
+    ax[0, 0].set_title(f"c_hat = G/G_ref (kappa={prob.bounds['kappa']:g})", fontsize=9)
     fig.colorbar(im, ax=ax[0, 0])
     u = loc.U[:, prob.j].reshape(g.Ny, g.Nx)
     im = ax[0, 1].imshow(u ** 2, origin="lower", extent=ext, cmap="magma")
-    ax[0, 1].set_title(f"mode {prob.j + 1} energy u^2, IPR={loc.ipr:.2f} (uniform 2.25)")
+    ax[0, 1].set_title(f"mode {prob.j + 1} energy, IPR={loc.ipr:.2f} (uniform 2.25)", fontsize=9)
     fig.colorbar(im, ax=ax[0, 1])
     b = loc.baselines
     ax[0, 2].hist(b["random_smooth"]["ipr"], bins=10, alpha=0.6, label="random smooth (20)")

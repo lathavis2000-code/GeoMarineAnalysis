@@ -1,0 +1,190 @@
+{
+ "t_breach": 875.3778412590626,
+ "breach_msg": "breach at t=875.4 s",
+ "t_breach_feedback_off": 855.5389547987668,
+ "breach_msg_off": "breach at t=855.5 s",
+ "reach_start_end_on": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   114.44886141534022,
+   90.37344380961336
+  ]
+ ],
+ "reach_start_end_off": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   34.628056046430956,
+   28.489853343820233
+  ]
+ ],
+ "lam_ratio_end": [
+  0.006698137815380439,
+  0.006330858591649128,
+  0.006896022617702456,
+  0.0061433378827601
+ ],
+ "ipr_start_end": [
+  25.054428414160604,
+  58.71316836384297
+ ],
+ "p_max_start_end": [
+  1.6993970354803847,
+  6.179523067366721
+ ],
+ "G_mean_ratio_end": 0.8097875475464148,
+ "X_min": 0.02000000000000011,
+ "X_monotone": true,
+ "ledger": {
+  "cleaved_integral": 29074.18339775469,
+  "X_mass_change": 29074.18339775472,
+  "rel_diff": 1.126147166917643e-15
+ },
+ "dt_check": {
+  "dt": 2.6109660574412534,
+  "t_breach_dt": 863.4863725882342,
+  "t_breach_dt_half": 862.1954931305784,
+  "t_breach_rel_change": 0.0014949621657450217,
+  "lam1_drift_rel_change": 7.019663122276353e-05
+ },
+ "sensitivity": [
+  {
+   "name": "k_cat_mmp",
+   "value": 0.001,
+   "t_breach": 7543.151272782265,
+   "breach": "breach at t=7543 s",
+   "reach_end": [
+    37.73511890685779,
+    32.800993205059015
+   ]
+  },
+  {
+   "name": "k_cat_mmp",
+   "value": 0.0383,
+   "t_breach": 863.4863725882342,
+   "breach": "breach at t=863.5 s",
+   "reach_end": [
+    72.59368025623677,
+    57.78946441637235
+   ]
+  },
+  {
+   "name": "k_cat_mmp",
+   "value": 0.0725,
+   "t_breach": 615.3291940862088,
+   "breach": "breach at t=615.3 s",
+   "reach_end": [
+    80.84843751663409,
+    61.21190163580494
+   ]
+  },
+  {
+   "name": "K_bind_mmp",
+   "value": 0.0,
+   "t_breach": 306.2017921958928,
+   "breach": "breach at t=306.2 s",
+   "reach_end": [
+    187.5,
+    184.2675341465567
+   ]
+  },
+  {
+   "name": "K_bind_mmp",
+   "value": 10.0,
+   "t_breach": 863.4863725882342,
+   "breach": "breach at t=863.5 s",
+   "reach_end": [
+    72.59368025623677,
+    57.78946441637235
+   ]
+  },
+  {
+   "name": "K_bind_mmp",
+   "value": 1000.0,
+   "t_breach": 7718.322130664287,
+   "breach": "breach at t=7718 s",
+   "reach_end": [
+    23.965081093650515,
+    24.033770217976414
+   ]
+  },
+  {
+   "name": "mmp_source_rate",
+   "value": 0.1,
+   "t_breach": 2770.3546157700684,
+   "breach": "breach at t=2770 s",
+   "reach_end": [
+    49.55071563994403,
+    37.21765110907769
+   ]
+  },
+  {
+   "name": "mmp_source_rate",
+   "value": 1.0,
+   "t_breach": 863.4863725882342,
+   "breach": "breach at t=863.5 s",
+   "reach_end": [
+    72.59368025623677,
+    57.78946441637235
+   ]
+  },
+  {
+   "name": "mmp_source_rate",
+   "value": 10.0,
+   "t_breach": 298.6463079494796,
+   "breach": "breach at t=298.6 s",
+   "reach_end": [
+    98.78418637333472,
+    82.98994483795217
+   ]
+  },
+  {
+   "name": "corner_fast",
+   "value": 0.0,
+   "t_breach": 80.35230914450563,
+   "breach": "breach at t=80.35 s",
+   "reach_end": [
+    187.5,
+    187.5
+   ]
+  },
+  {
+   "name": "corner_slow",
+   "value": 0.0,
+   "t_breach": Infinity,
+   "breach": "no breach within t_end",
+   "reach_end": [
+    23.904685858658382,
+    24.00191864277376
+   ]
+  }
+ ],
+ "kcat0_max_deviation": 0.0,
+ "meta": {
+  "dt": 2.6109660574412534,
+  "nsteps": 7660,
+  "refactorisations": 4187,
+  "feedback": true,
+  "t_end": 20000.0,
+  "tau_cleave": 26.109660574412533,
+  "tau_transport": 109999.99999999997,
+  "deg": {
+   "k_cat_mmp": 0.0383,
+   "K_M_mmp_uM": 3.9,
+   "alpha_G": 1.5,
+   "beta_pore": 0.33,
+   "X_floor": 0.02,
+   "enzyme_sink_per_cleavage": 0.0,
+   "S_hat": 1.0,
+   "verified": false
+  }
+ },
+ "used_stage2_G0": true,
+ "used_stage1_design": true,
+ "note": "Stiffness field G0 from stage 2 resampled to the stage-3 grid (aspect not preserved); unverified parameters throughout."
+}

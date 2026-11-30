@@ -1,0 +1,19 @@
+{
+ "stage": "stage2",
+ "seed": 0,
+ "runtime_s": 774.67,
+ "label": "research simulation, not a medical device, parameters unverified",
+ "limitations": "Limitations: passive barrier only (no active cell remodelling); scalar anti-plane model (not full elasticity); homogenised pores (nm mesh and um pores not resolved on the grid).",
+ "numpy": "2.5.3",
+ "scipy": "1.18.1",
+ "matplotlib": "3.11.2",
+ "python": "3.13.18",
+ "n_unverified_params_used": 4,
+ "unverified_params_used": [
+  "G_max_kPa",
+  "G_min_kPa",
+  "c_contrast_max",
+  "rho_kg_m3"
+ ],
+ "N": 40
+}

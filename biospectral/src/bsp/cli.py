@@ -184,6 +184,8 @@ def cmd_stage2(a):
     out = os.path.join(a.out, "stage2")
     os.makedirs(out, exist_ok=True)
     PARAMS.used.clear()
+    for name in ("G_min_kPa", "G_max_kPa", "c_contrast_max", "rho_kg_m3"):
+        PARAMS.get(name)          # parameters defining the stiffness window / density (counted as unverified)
     N = 28 if a.quick else 40
     kappas = (10.0,) if a.quick else (3.0, 10.0, 100.0)
     summary = {}
