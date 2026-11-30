@@ -110,7 +110,7 @@ p { margin: 0; }
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn.quiet { background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 500; }
 .btn.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
-.btn.sm { min-height: 40px; padding: 6px 12px; width: auto; border-radius: 10px; font-size: 0.9rem; }
+.btn.sm { min-height: 44px; min-width: 44px; padding: 6px 12px; width: auto; border-radius: 10px; font-size: 0.9rem; }
 
 /* form bits */
 input[type="text"], select, textarea {
@@ -167,12 +167,16 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   background: var(--ink); color: var(--bg); border-radius: 12px; padding: 10px 14px; display: flex; gap: 14px; align-items: center;
   max-width: calc(100vw - 32px); font-size: 0.92rem;
 }
-.toast button { background: transparent; border: 0; color: inherit; font-weight: 700; text-decoration: underline; padding: 6px; min-height: 36px; }
+.toast button { background: transparent; border: 0; color: inherit; font-weight: 700; text-decoration: underline; padding: 6px; min-height: 44px; min-width: 44px; }
 .empty { text-align: center; padding: 28px 12px; }
 @media (prefers-reduced-motion: no-preference) {
   .prog > i, .bar .track i, .wk i { transition: width .25s ease, height .25s ease; }
 }
 @media (max-width: 380px) { .stats { grid-template-columns: 1fr 1fr 1fr; } .stat b { font-size: 1.4rem; } }
+.entry, .small, .chip, .tags, .tag, .bar .t, .toast, .card, .hint, .banner, .subjhead h3, .day, .label, .stat span, h1, h2, h3, .wk .w { overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+.chip, .tag { text-align: left; }
+.entry b { min-width: 0; overflow-wrap: anywhere; }
+.toast { overflow-wrap: anywhere; }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -202,34 +206,55 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   var SUBJECTS = ["ELA", "Math", "Science", "Social studies", "World languages", "Arts", "CTE", "Special ed", "Other"];
   var USE_LABEL = { none: "No AI", teacher: "Teacher used AI", students: "Students used AI", both: "Teacher and students" };
   var KEY = "aiclasslog.v1";
+  var BANDS = ["6-8", "9-12"];
 
+  function pl(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
   function labelOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return k; }
 
   /* ---------- storage (falls back to memory if the browser blocks it) ---------- */
   var storageOK = true;
-  function readStore() {
-    try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (e) { storageOK = false; return null; }
-  }
   function writeStore() {
     try { localStorage.setItem(KEY, JSON.stringify(D)); storageOK = true; } catch (e) { storageOK = false; }
   }
   function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 
-  var D = readStore();
-  var firstRun = false;
-  if (!D || !Array.isArray(D.classes) || !Array.isArray(D.entries)) {
-    firstRun = true;
-    D = {
-      classes: [],
-      entries: [], hintSeen: false
-    };
-    writeStore();
+  var ID_RE = /^[A-Za-z0-9_-]{1,64}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/, USES = ["none", "teacher", "students", "both"];
+  function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function strs(a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : []; }
+  function str(x, d) { return typeof x === "string" ? x : d; }
+  // Validate and normalise stored or restored data. Returns null when the top level is not a usable backup.
+  function clean(o) {
+    if (!isObj(o) || !Array.isArray(o.classes) || !Array.isArray(o.entries)) return null;
+    var classes = [], seen = {};
+    o.classes.forEach(function (c) {
+      if (!isObj(c) || typeof c.id !== "string" || !ID_RE.test(c.id) || seen[c.id] || typeof c.name !== "string") return;
+      seen[c.id] = true;
+      classes.push({ id: c.id, name: c.name.trim() || "Untitled class", band: BANDS.indexOf(c.band) > -1 ? c.band : BANDS[0], subject: SUBJECTS.indexOf(c.subject) > -1 ? c.subject : "Other" });
+    });
+    var entries = [];
+    o.entries.forEach(function (e) {
+      if (!isObj(e) || e.sample || typeof e.id !== "string" || !ID_RE.test(e.id) || typeof e.date !== "string" || !DATE_RE.test(e.date) || ds(parse(e.date)) !== e.date) return;
+      if (typeof e.classId !== "string" || !e.classId || USES.indexOf(e.use) < 0) return;
+      entries.push({
+        id: e.id, date: e.date, classId: e.classId, cname: str(e.cname, "(deleted class)"), band: str(e.band, ""), subject: str(e.subject, ""),
+        use: e.use, t: strs(e.t), s: strs(e.s), mins: typeof e.mins === "number" && isFinite(e.mins) ? e.mins : null, comp: str(e.comp, null),
+        flag: e.flag === "good" || e.flag === "concern" ? e.flag : "none", note: str(e.note, "").slice(0, 140), ts: typeof e.ts === "number" && isFinite(e.ts) ? e.ts : 0
+      });
+    });
+    return { classes: classes, entries: entries, hintSeen: !!o.hintSeen };
   }
 
-  // remove leftover demo entries saved by earlier versions; real entries are kept
-  var beforeN = D.entries.length;
-  D.entries = D.entries.filter(function (e) { return !e.sample; });
-  if (D.entries.length !== beforeN) writeStore();
+  var D = null, firstRun = false;
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      try { D = clean(JSON.parse(raw)); } catch (pe) { D = null; }
+      // unreadable or malformed: keep a copy before starting fresh
+      if (!D) { try { localStorage.setItem(KEY + ".corrupt", raw); } catch (ce) { /* ignore */ } }
+    }
+  } catch (e) { storageOK = false; }
+  if (!D) { firstRun = true; D = { classes: [], entries: [], hintSeen: false }; }
+  writeStore();  // saves the cleaned data (also purges leftover sample:true entries, dropped in clean)
 
   /* ---------- dates ---------- */
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -242,7 +267,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   /* ---------- state ---------- */
-  var S = { tab: "log", date: TODAY, classId: null, range: "30", confirm: null, exportText: "", exportLabel: "", undo: null, restoreText: "", note: "" };
+  var S = { tab: "log", date: TODAY, classId: null, range: "30", confirm: null, exportText: "", exportLabel: "", undo: null, restoreText: "", note: "", newName: "", newBand: "", newSubj: "" };
   var form = blank();
   function blank() { return { use: null, t: [], s: [], mins: null, comp: null, flag: "none", note: "" }; }
   function entryFor(classId, date) {
@@ -304,7 +329,8 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
 
     var remaining = total - nLogged;
     if (!S.classId) {
-      out.push('<div class="card empty"><h2>All classes logged for ' + (S.date === TODAY ? "today" : esc(shortDate(S.date))) + '</h2><p class="muted" style="margin:6px 0 14px">Tap a class above to change an entry.</p><button class="btn ghost" data-a="tab" data-v="insights">See insights</button></div>');
+      if (!remaining) out.push('<div class="card empty"><h2>All classes logged for ' + (S.date === TODAY ? "today" : esc(shortDate(S.date))) + '</h2><p class="muted" style="margin:6px 0 14px">Tap a class above to change an entry.</p><button class="btn ghost" data-a="tab" data-v="insights">See insights</button></div>');
+      else out.push('<div class="card empty"><h2>Nothing selected</h2><p class="muted" style="margin:6px 0 0">Tap a class above to log it' + (S.date === TODAY ? "" : " for " + esc(shortDate(S.date))) + '.</p></div>');
     } else {
       var cls = classById(S.classId), existing = entryFor(S.classId, S.date);
       out.push('<div class="stack">');
@@ -392,7 +418,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       n++;
     });
     writeStore(); S.undo = null; S.classId = null; loadForm();
-    toast("Logged no AI for " + n + " classes", false); render();
+    toast("Logged no AI for " + pl(n, "class").replace(/classs$/, "classes"), false); render();
   }
 
   /* ---------- toast ---------- */
@@ -427,7 +453,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
         var key = "del:" + e.id, arm = S.confirm === key;
         out.push('<div class="card entry"><div class="row between"><b>' + esc(e.cname) + '</b></div><div class="tags">' + entrySummary(e) + '</div>' +
           (e.note ? '<div class="small muted">' + esc(e.note) + '</div>' : "") +
-          '<div class="row"><button class="btn sm quiet" data-a="edit" data-v="' + e.id + '">Edit</button>' +
+          '<div class="row">' + (classById(e.classId) ? '<button class="btn sm quiet" data-a="edit" data-v="' + e.id + '">Edit</button>' : '<span class="small muted">Class removed</span>') +
           '<button class="btn sm danger" data-a="del" data-v="' + e.id + '">' + (arm ? "Tap again to delete" : "Delete") + '</button></div></div>');
       });
       out.push('</div></div>');
@@ -468,7 +494,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var hrs = mins >= 60 ? (Math.round(mins / 6) / 10) + " h" : mins + " m";
 
     out.push('<div class="card stack-sm"><div class="stats">' +
-      '<div class="stat"><b>' + all.length + '</b><span>Class sessions logged</span></div>' +
+      '<div class="stat"><b>' + all.length + '</b><span>' + (all.length === 1 ? "Class session logged" : "Class sessions logged") + '</span></div>' +
       '<div class="stat"><b>' + pct(withAI.length) + '</b><span>Had any AI use</span></div>' +
       '<div class="stat"><b>' + hrs + '</b><span>Teacher time saved</span></div></div>' +
       '<div class="small muted">Teacher AI use in ' + pct(tUse.length) + ' of sessions. Student AI use in ' + pct(sUse.length) + '. Time saved is teacher-estimated' + (minsN ? ", averaging " + Math.round(mins / minsN) + " min when reported" : "") + '.</div></div>');
@@ -494,7 +520,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var sk = Object.keys(subj).sort(function (a, b) { return subj[b].ai / subj[b].n - subj[a].ai / subj[a].n; });
     out.push('<div class="card stack-sm"><h3>AI use by subject</h3><div class="bars">' + sk.map(function (k) {
       var p = Math.round(100 * subj[k].ai / subj[k].n);
-      return '<div class="bar"><div class="t">' + esc(k) + ' <span class="muted small">(' + subj[k].n + ' sessions)</span></div><div class="n">' + p + '%</div><div class="track"><i style="width:' + p + '%"></i></div></div>';
+      return '<div class="bar"><div class="t">' + esc(k) + ' <span class="muted small">(' + pl(subj[k].n, 'session') + ')</span></div><div class="n">' + p + '%</div><div class="track"><i style="width:' + p + '%"></i></div></div>';
     }).join("") + '</div></div>');
 
     var flags = all.filter(function (e) { return e.flag && e.flag !== "none"; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
@@ -503,7 +529,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       (flags.length ? '<div class="stack-sm">' + flags.slice(0, 6).map(function (e) {
         return '<div class="small"><span class="tag ' + (e.flag === "good" ? "good" : "bad") + '">' + esc(shortDate(e.date)) + '</span> ' + esc(e.cname) + (e.note ? ': ' + esc(e.note) : "") + '</div>';
       }).join("") + '</div>' : '<p class="small muted">No flags in this period.</p>') + '</div>');
-    out.push('<p class="small muted">Based on ' + all.length + ' entries stored on this device.</p></div>');
+    out.push('<p class="small muted">Based on ' + pl(all.length, 'entry').replace(/entrys$/, 'entries') + ' stored on this device.</p></div>');
     return out.join("");
   }
 
@@ -518,14 +544,14 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       var key = "delc:" + c.id;
       return '<div class="card stack-sm"><div class="field"><label class="small muted" for="cn' + i + '">Class name</label><input type="text" id="cn' + i + '" data-c="name" data-id="' + c.id + '" value="' + esc(c.name) + '" maxlength="40"></div>' +
         '<div class="grid2"><div class="field"><label class="small muted" for="cb' + i + '">Grades</label><select id="cb' + i + '" data-c="band" data-id="' + c.id + '">' +
-        ["6-8", "9-12"].map(function (b) { return '<option' + (c.band === b ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</select></div>' +
+        BANDS.map(function (b) { return '<option' + (c.band === b ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</select></div>' +
         '<div class="field"><label class="small muted" for="cs' + i + '">Subject</label><select id="cs' + i + '" data-c="subject" data-id="' + c.id + '">' +
         SUBJECTS.map(function (b) { return '<option' + (c.subject === b ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</select></div></div>' +
         '<div><button class="btn sm danger" data-a="confirm" data-v="' + key + '">' + (S.confirm === key ? "Tap again to remove" : "Remove class") + '</button></div></div>';
     }).join("") +
-      '<div class="card stack-sm"><h3>Add a class</h3><div class="field"><label class="small muted" for="newName">Class name</label><input type="text" id="newName" maxlength="40" placeholder="e.g. Period 2 Chemistry"></div>' +
-      '<div class="grid2"><div class="field"><label class="small muted" for="newBand">Grades</label><select id="newBand"><option>6-8</option><option selected>9-12</option></select></div>' +
-      '<div class="field"><label class="small muted" for="newSubj">Subject</label><select id="newSubj">' + SUBJECTS.map(function (b) { return '<option>' + b + '</option>'; }).join("") + '</select></div></div>' +
+      '<div class="card stack-sm"><h3>Add a class</h3><div class="field"><label class="small muted" for="newName">Class name</label><input type="text" id="newName" maxlength="40" placeholder="e.g. Period 2 Chemistry" data-i="newName" value="' + esc(S.newName) + '"></div>' +
+      '<div class="grid2"><div class="field"><label class="small muted" for="newBand">Grades</label><select id="newBand" data-i="newBand">' + BANDS.map(function (b) { return '<option' + ((S.newBand || "9-12") === b ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</select></div>' +
+      '<div class="field"><label class="small muted" for="newSubj">Subject</label><select id="newSubj" data-i="newSubj">' + SUBJECTS.map(function (b) { return '<option' + (S.newSubj === b ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</select></div></div>' +
       '<button class="btn" data-a="addclass">Add class</button></div></div>');
 
     out.push('<div class="stack-sm"><h2>Your data</h2><p class="small muted">Everything stays in this browser on this device. Copy your data out regularly if you want a backup or to share with a researcher.</p>' +
@@ -533,7 +559,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       '<button class="btn quiet" data-a="exportjson">Copy full backup</button>' +
       (S.exportText ? '<div class="stack-sm"><div class="small muted">' + esc(S.exportLabel) + '</div><textarea id="exportBox" readonly>' + esc(S.exportText) + '</textarea></div>' : "") +
       '<div class="field"><label class="small muted" for="restoreBox">Restore from a backup: paste it here</label><textarea id="restoreBox" data-i="restore" placeholder="Paste backup text">' + esc(S.restoreText) + '</textarea></div>' +
-      '<button class="btn quiet" data-a="restore">Restore backup (replaces current data)</button></div>');
+      '<button class="btn quiet" data-a="restore">' + (S.confirm === "restore" ? "Tap again to restore" : "Restore backup (replaces current data)") + '</button></div>');
 
     out.push('<div class="stack-sm"><h2>Clear all data</h2><p class="small muted">Removes every class and entry stored on this device, including any test data. This cannot be undone.</p>' + confirmBtn("wipe", "Clear all data") + '</div>');
     out.push('<p class="small muted">Prototype for research on AI use in US secondary classrooms (grades 6 to 12). Do not enter student names or any identifying details.</p></div>');
@@ -541,11 +567,15 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   }
 
   /* ---------- export ---------- */
-  function csvCell(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function csvCell(v, raw) {
+    v = v == null ? "" : String(v);
+    if (!raw && /^[=+\-@\t\r]/.test(v)) v = "'" + v;  // stop spreadsheet formula injection in text cells
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
   function toCSV() {
     var head = ["date", "class", "grades", "subject", "ai_use", "teacher_purposes", "student_purposes", "teacher_minutes_saved", "student_understanding", "flag", "note"];
     var rows = D.entries.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (e) {
-      return [e.date, e.cname, e.band, e.subject, e.use, e.t.join("|"), e.s.join("|"), e.mins || "", e.comp || "", e.flag || "none", e.note || ""].map(csvCell).join(",");
+      return [csvCell(e.date, true), csvCell(e.cname), csvCell(e.band), csvCell(e.subject), csvCell(e.use), csvCell(e.t.join("|")), csvCell(e.s.join("|")), csvCell(e.mins || "", true), csvCell(e.comp || ""), csvCell(e.flag || "none"), csvCell(e.note || "")].join(",");
     });
     return [head.join(",")].concat(rows).join("\n");
   }
@@ -574,7 +604,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-a]"); if (!el) return;
     var a = el.getAttribute("data-a"), v = el.getAttribute("data-v");
-    if (a !== "confirm" && a !== "del") S.confirm = null;
+    if (a !== "confirm" && a !== "del" && a !== "restore") S.confirm = null;
     switch (a) {
       case "tab": S.tab = v; if (v === "log") { pickDefaultClass(); } break;
       case "today": setDate(TODAY); break;
@@ -599,7 +629,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       case "confirm":
         if (S.confirm === v) {
           S.confirm = null;
-          if (v === "wipe") { D = { classes: [], entries: [], hintSeen: true }; writeStore(); S.classId = null; S.exportText = ""; S.restoreText = ""; loadForm(); toast("All data cleared", false); }
+          if (v === "wipe") { D = { classes: [], entries: [], hintSeen: true }; writeStore(); S.classId = null; S.exportText = ""; S.restoreText = ""; S.newName = ""; S.undo = null; loadForm(); toast("All data cleared", false); }
           else if (v.indexOf("delc:") === 0) { var id = v.slice(5); D.classes = D.classes.filter(function (c) { return c.id !== id; }); writeStore(); if (S.classId === id) S.classId = null; pickDefaultClass(); toast("Class removed. Past entries are kept.", false); }
         } else armConfirm(v);
         break;
@@ -607,16 +637,15 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
         var nm = document.getElementById("newName").value.trim();
         if (!nm) { toast("Type a class name first", false); document.getElementById("newName").focus(); return; }
         D.classes.push({ id: uid(), name: nm, band: document.getElementById("newBand").value, subject: document.getElementById("newSubj").value });
-        writeStore(); toast("Added " + nm, false); break;
+        writeStore(); S.newName = ""; toast("Added " + nm, false); break;
       case "exportcsv": copyOut(toCSV(), "CSV, one row per class session."); return;
       case "exportjson": copyOut(JSON.stringify(D), "Full backup."); return;
       case "restore":
-        try {
-          var obj = JSON.parse(S.restoreText);
-          if (!obj || !Array.isArray(obj.classes) || !Array.isArray(obj.entries)) throw new Error("bad");
-          if (S.confirm === "restore") { D = obj; writeStore(); S.confirm = null; S.restoreText = ""; S.classId = null; pickDefaultClass(); toast("Backup restored", false); }
-          else { armConfirm("restore"); toast("Tap Restore again to replace your current data", false); }
-        } catch (err) { toast("That does not look like a backup from this app", false); }
+        var obj = null;
+        try { obj = clean(JSON.parse(S.restoreText)); } catch (err) { obj = null; }
+        if (!obj) { S.confirm = null; toast("That does not look like a backup from this app", false); }
+        else if (S.confirm === "restore") { D = obj; D.hintSeen = true; writeStore(); S.confirm = null; S.restoreText = ""; S.exportText = ""; S.undo = null; S.classId = null; pickDefaultClass(); toast("Backup restored", false); }
+        else { armConfirm("restore"); toast("Tap Restore again to replace your current data", false); }
         break;
     }
     render();
@@ -625,9 +654,12 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var t = ev.target;
     if (t.getAttribute("data-i") === "note") form.note = t.value;
     if (t.getAttribute("data-i") === "restore") S.restoreText = t.value;
+    var di = t.getAttribute("data-i"); if (di === "newName" || di === "newBand" || di === "newSubj") S[di] = t.value;
   });
   document.addEventListener("change", function (ev) {
-    var t = ev.target, k = t.getAttribute("data-c"); if (!k) return;
+    var t = ev.target, k = t.getAttribute("data-c"), di = t.getAttribute("data-i");
+    if (di === "newBand" || di === "newSubj") S[di] = t.value;
+    if (!k) return;
     var c = classById(t.getAttribute("data-id")); if (!c) return;
     c[k] = k === "name" ? (t.value.trim() || c.name) : t.value;
     writeStore();
