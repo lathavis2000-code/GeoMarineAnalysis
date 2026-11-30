@@ -1,4 +1,4 @@
-"""Optimiser-free direct search baseline: random search over soft-island position / size / aspect / angle / contrast,
+"""Optimiser-free direct search baseline: random search over (a) soft-island position / size / aspect / angle / contrast and (b) smooth random fields,
 selecting on the forced band-mean TL itself (no eigenvalue problem, no IPR, no gradients).
 
 Protocol (fixed before the run): for each search seed, draw `budget_max` candidate equal-volume islands in sequence
@@ -16,13 +16,19 @@ SEARCH_ETA = 0.05
 S_IN_MAX = 0.3
 PROXY_NFREQ = 96
 BUDGETS = (60, 300)
+FAMILIES = ("island", "field")      # island: soft-island parameters (position, size, aspect, angle, contrast);
+#                                     field: smooth random fields (the same generator as the smooth random baseline)
 
 
-def candidate(kappa, shape, mean_s, seed, k):
-    """k-th candidate of search `seed` (deterministic, independent of budget and of the other candidates)."""
-    rng = np.random.default_rng([int(seed), int(k), int(kappa), 4242])
-    s, p = designs.random_island(shape, mean_s, rng, s_in_max=S_IN_MAX)
-    return s, p
+def candidate(kappa, grid, mean_s, seed, k, family="island"):
+    """k-th candidate of search `seed` (deterministic, independent of budget and of the other candidates).
+    `grid` is the panel grid; all candidates have mean(s) == mean_s (equal volume)."""
+    if family == "island":
+        rng = np.random.default_rng([int(seed), int(k), int(kappa), 4242])
+        return designs.random_island((grid.Ny, grid.Nx), mean_s, rng, s_in_max=S_IN_MAX)
+    if family == "field":
+        return designs.random_smooth(grid, kappa, int(seed) * 100003 + int(k) + 5_000_000, mean_s), dict(kind="smooth")
+    raise ValueError(family)
 
 
 def select(proxy, budgets):

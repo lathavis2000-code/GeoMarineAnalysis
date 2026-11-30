@@ -46,9 +46,10 @@ def spectrum_job(args):
 
 def proxy_job(args):
     """Proxy score (band-mean TL at search.SEARCH_ETA on a coarse grid) of one direct-search candidate."""
-    kappa, shape, mean_s, seed, k, N, om_key = args
-    s, _ = search.candidate(kappa, shape, mean_s, seed, k)
-    fp = _problem(N, shape[1], om_key)
+    kappa, family, mean_s, seed, k, N, om_key = args
+    grid = designs.make_grid(N)
+    s, _ = search.candidate(kappa, grid, mean_s, seed, k, family)
+    fp = _problem(N, grid.Nx, om_key)
     return float(fp.spectrum(designs.c_from_s(s, kappa), search.SEARCH_ETA, False)["TL"].mean())
 
 
@@ -102,21 +103,21 @@ def run_kappa(kappa, seed, cfg, jobs, cache_dir, log=print):
         items.append((f"trn_{r['seed']}", "translated_null", r["c"], ETAS))
 
     # optimiser-free direct search on the forced TL (random search over island position/size/contrast)
-    shape = (grid.Ny, grid.Nx)
     budgets = tuple(int(b) for b in cfg["ds_budgets"])
     ds_om = tuple(float(x) for x in band(N, n_freq=cfg["ds_proxy"])[0])
     ds_seeds = [seed * 100 + d for d in range(cfg["ds_seeds"])]
     t1 = time.time()
-    scores = _pmap(proxy_job, [(kappa, shape, des_s_mean, sd, k, N, ds_om) for sd in ds_seeds for k in range(max(budgets))], jobs)
-    scores = np.array(scores).reshape(len(ds_seeds), max(budgets))
     ds_meta = {}
-    for d, sd in enumerate(ds_seeds):
-        for b, idx in search.select(scores[d], budgets).items():
-            sfld, prm = search.candidate(kappa, shape, des_s_mean, sd, idx)
-            key = f"ds{b}_s{d}"
-            items.append((key, f"dsearch{b}", designs.c_from_s(sfld, kappa), ETAS))
-            ds_meta[key] = dict(budget=b, seed=sd, index=idx, proxy_TL=float(scores[d][idx]), params=prm)
-    log(f"  kappa={kappa:g}: direct search {len(ds_seeds)} seeds x {max(budgets)} candidates in {time.time() - t1:.0f}s")
+    for fam in search.FAMILIES:
+        scores = _pmap(proxy_job, [(kappa, fam, des_s_mean, sd, k, N, ds_om) for sd in ds_seeds for k in range(max(budgets))], jobs)
+        scores = np.array(scores).reshape(len(ds_seeds), max(budgets))
+        for d, sd in enumerate(ds_seeds):
+            for b, idx in search.select(scores[d], budgets).items():
+                sfld, prm = search.candidate(kappa, grid, des_s_mean, sd, idx, fam)
+                key = f"ds{fam[0]}{b}_s{d}"
+                items.append((key, f"dsearch_{fam}{b}", designs.c_from_s(sfld, kappa), ETAS))
+                ds_meta[key] = dict(family=fam, budget=b, seed=sd, index=idx, proxy_TL=float(scores[d][idx]), params=prm)
+    log(f"  kappa={kappa:g}: direct search {len(search.FAMILIES)} families x {len(ds_seeds)} seeds x {max(budgets)} candidates in {time.time() - t1:.0f}s")
 
     # alpha-sweep family (eigenvalue-constrained designs with different IPR weight; alpha = 0 is eigenvalue-only):
     # gives a spread of IPR at fixed eigenvalue constraints to test whether IPR predicts TL beyond a single cluster.
@@ -186,8 +187,8 @@ def run_kappa(kappa, seed, cfg, jobs, cache_dir, log=print):
         fn = dict(island_null=analysis.null_compare(des_m, g(lambda k: k == "island_null", "TL_mean_dB")),
                   translated_null=analysis.null_compare(des_m, g(lambda k: k == "translated_null", "TL_mean_dB")),
                   smooth_block_null=analysis.null_compare(des_m, g(lambda k: k.startswith("random"), "TL_mean_dB")),
-                  direct_search={f"B{b}": analysis.search_compare(des_m, g(lambda k, b=b: k == f"dsearch{b}", "TL_mean_dB"))
-                                 for b in budgets})
+                  direct_search={f"{fam}_B{b}": analysis.search_compare(des_m, g(lambda k, b=b, fam=fam: k == f"dsearch_{fam}{b}", "TL_mean_dB"))
+                                 for fam in search.FAMILIES for b in budgets})
         fn["verdict"] = analysis.fair_verdict(fn["island_null"], fn["translated_null"], fn["direct_search"])
         fn["best_designed_dB"] = float(des_m.max())
         fn["designed_rank_among_all_nulls"] = dict(
@@ -210,7 +211,8 @@ def run_kappa(kappa, seed, cfg, jobs, cache_dir, log=print):
             d["ipr_vs_TL_alpha_family"] = analysis.correlation([r["ipr1"] for r in ff], [r["TL_mean_dB"] for r in ff])
             d["alpha_family_TL_median"] = analysis.summarize([r["TL_mean_dB"] for r in ff])
         pool = [r for r in rows if r["eta"] == eta and (r["kind"].startswith("random") or r["kind"] in (
-            "island_null", "translated_null", "dsearch%d" % budgets[0], "dsearch%d" % budgets[-1]))]
+            "island_null", "translated_null", "dsearch_island%d" % budgets[0], "dsearch_island%d" % budgets[-1], "dsearch_field%d" % budgets[0],
+            "dsearch_field%d" % budgets[-1]))]
         d["ipr_vs_TL_island_null"] = analysis.correlation([r["ipr1"] for r in rows if r["eta"] == eta and r["kind"] == "island_null"],
                                                           [r["TL_mean_dB"] for r in rows if r["eta"] == eta and r["kind"] == "island_null"])
         d["ipr_vs_TL_all_nondesigned"] = analysis.correlation([r["ipr1"] for r in pool], [r["TL_mean_dB"] for r in pool])

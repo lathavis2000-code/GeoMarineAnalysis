@@ -117,7 +117,7 @@ def headline(results):
                 translated_frac_ge=f["translated_null"]["frac_null_ge_designed_median"],
                 direct_search_frac_ge={k: v["frac_search_ge_designed_median"] for k, v in f["direct_search"].items()},
                 direct_search_median_dB={k: v["median"] for k, v in f["direct_search"].items()},
-                designed_beats_fair_nulls=f["verdict"]["designed_beats_fair_nulls"])
+                designed_exceeds_fair_nulls=f["verdict"]["designed_exceeds_fair_nulls"])
     return out
 
 
@@ -133,7 +133,7 @@ def print_table(summary):
                   f"{c['distinguishable_from_uniform']} | {c['kill_criterion_triggered']} | "
                   f"{d['ipr_vs_TL_random']['rho']:.2f}")
     print("\nFAIR NULLS (band-mean TL, dB): kappa eta | designed | smooth/block frac>= | island median [max] frac>= p | "
-          "translated frac>= | direct search median [max] per budget | beats fair nulls")
+          "translated frac>= | direct search median [max] per budget | exceeds fair nulls")
     for kk, r in summary["results"].items():
         for eta, d in r["stats"].items():
             f = d["fair_nulls"]
@@ -141,8 +141,8 @@ def print_table(summary):
             print(f"{kk} {eta:>5} | {isl['designed_median']:6.2f} | {f['smooth_block_null']['frac_null_ge_designed_median']:.2f} | "
                   f"{isl['median']:5.2f} [{isl['max']:5.2f}] {isl['frac_null_ge_designed_median']:.2f} p={isl['rank_p']:.2f} | "
                   f"{f['translated_null']['frac_null_ge_designed_median']:.2f} | "
-                  + " ".join(f"{b}:{v['median']:.2f}[{v['max']:.2f}]" for b, v in ds.items()) +
-                  f" | {f['verdict']['designed_beats_fair_nulls']}")
+                  + " ".join(f"{b[0]}{b.split('B')[1]}:{v['median']:.2f}[{v['max']:.2f}]" for b, v in ds.items()) +
+                  f" | {f['verdict']['designed_exceeds_fair_nulls']}")
 
 
 def main(argv=None):

@@ -38,10 +38,12 @@ def test_translated_null_keeps_area_and_moves_island():
 
 
 def test_direct_search_candidates_deterministic_and_budget_prefix():
-    a = search.candidate(10, (32, 42), 0.7, 5, 17)[0]
-    b = search.candidate(10, (32, 42), 0.7, 5, 17)[0]
-    assert np.array_equal(a, b) and abs(a.mean() - 0.7) < 1e-9
-    assert not np.array_equal(a, search.candidate(10, (32, 42), 0.7, 5, 18)[0])
+    g = designs.make_grid(32)
+    for fam in search.FAMILIES:
+        a = search.candidate(10, g, 0.7, 5, 17, fam)[0]
+        b = search.candidate(10, g, 0.7, 5, 17, fam)[0]
+        assert np.array_equal(a, b) and abs(a.mean() - 0.7) < 1e-6
+        assert not np.array_equal(a, search.candidate(10, g, 0.7, 5, 18, fam)[0])
     sc = np.array([1., 5., 2., 9., 3., 4.])
     assert search.select(sc, (3, 6)) == {3: 1, 6: 3}                  # best of the FIRST B candidates
 
@@ -57,11 +59,11 @@ def test_null_compare_and_verdict_logic():
     assert not nh["designed_separable"] and nh["n_null_ge_designed_median"] == 5
     s_low = analysis.search_compare(des, [5.0, 5.5, 5.9])
     s_hi = analysis.search_compare(des, [5.0, 7.5, 5.9])
-    assert s_low["designed_beats_search"] and not s_hi["designed_beats_search"] and s_hi["n_search_ge_designed_median"] == 1
+    assert s_low["designed_above_all_search_runs"] and not s_hi["designed_above_all_search_runs"] and s_hi["n_search_ge_designed_median"] == 1
     v = analysis.fair_verdict(nc, nc, dict(B60=s_low, B300=s_low))
-    assert v["designed_beats_fair_nulls"]
-    assert not analysis.fair_verdict(nc, nc, dict(B60=s_low, B300=s_hi))["designed_beats_fair_nulls"]
-    assert not analysis.fair_verdict(nh, nc, dict(B60=s_low))["designed_beats_fair_nulls"]
+    assert v["designed_exceeds_fair_nulls"]
+    assert not analysis.fair_verdict(nc, nc, dict(B60=s_low, B300=s_hi))["designed_exceeds_fair_nulls"]
+    assert not analysis.fair_verdict(nh, nc, dict(B60=s_low))["designed_exceeds_fair_nulls"]
 
 
 def test_cluster_designs_counts_distinct_designs():
@@ -89,11 +91,13 @@ def test_saved_fair_null_numbers_recomputed_from_spectra():
                 v = g(pre)
                 assert len(v) == 40
                 assert abs(np.median(v) - f[key]["median"]) < 1e-9 and f[key]["n_null_ge_designed_median"] == int(np.sum(v >= o))
-            for b in (60, 300):
-                v = g(f"ds{b}_s")
-                assert len(v) == 5 and abs(np.median(v) - f["direct_search"][f"B{b}"]["median"]) < 1e-9
-                assert f["direct_search"][f"B{b}"]["n_search_ge_designed_median"] == int(np.sum(v >= o))
-            assert f["verdict"]["designed_beats_fair_nulls"] is False       # honest negative: recorded, not hidden
+            for fam in ("island", "field"):
+                for b in (60, 300):
+                    v = g(f"ds{fam[0]}{b}_s")
+                    e = f["direct_search"][f"{fam}_B{b}"]
+                    assert len(v) == 5 and abs(np.median(v) - e["median"]) < 1e-9
+                    assert e["n_search_ge_designed_median"] == int(np.sum(v >= o))
+            assert f["verdict"]["designed_exceeds_fair_nulls"] is False       # honest negative: recorded, not hidden
 
 
 @pytest.mark.skipif(not have_results, reason="no saved full results with fair nulls")
@@ -109,5 +113,6 @@ def test_notes_and_release_doc_wording_and_headline_numbers():
     S = json.load(open(os.path.join(FULL, "summary.json")))
     f = S["results"]["kappa10"]["stats"]["0.05"]["fair_nulls"]
     for needle in (f"{f['island_null']['median']:.2f}", f"{f['island_null']['max']:.2f}", f"{f['island_null']['designed_median']:.2f}",
-                   f"{f['direct_search']['B60']['median']:.2f}", f"{f['direct_search']['B300']['median']:.2f}"):
+                   f"{f['direct_search']['island_B60']['median']:.2f}", f"{f['direct_search']['island_B300']['median']:.2f}",
+                   f"{f['direct_search']['field_B60']['median']:.2f}", f"{f['direct_search']['field_B300']['median']:.2f}"):
         assert needle in notes and needle in rel, needle

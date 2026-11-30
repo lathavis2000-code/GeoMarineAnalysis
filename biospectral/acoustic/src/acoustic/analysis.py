@@ -115,7 +115,7 @@ def search_compare(des, vals):
     out["n_search_ge_designed_median"] = int(np.sum(vals >= dmed))
     out["frac_search_ge_designed_median"] = float(np.mean(vals >= dmed))
     out["designed_minus_search_median_dB"] = float(dmed - np.median(vals))
-    out["designed_beats_search"] = bool(np.all(vals < dmed))
+    out["designed_above_all_search_runs"] = bool(np.all(vals < dmed))
     return out
 
 
@@ -123,9 +123,9 @@ def fair_verdict(islands, translated, ds):
     """Preregistered fair-null verdict: the optimised design is credited only if it is separable from BOTH equal-volume
     nulls AND every direct-search run (at every budget) ends below it."""
     ok_isl, ok_trn = islands["designed_separable"], translated["designed_separable"]
-    ok_ds = all(v["designed_beats_search"] for v in ds.values())
+    ok_ds = all(v["designed_above_all_search_runs"] for v in ds.values())
     return dict(separable_from_islands=bool(ok_isl), separable_from_translated=bool(ok_trn),
-                beats_all_direct_search_runs=bool(ok_ds), designed_beats_fair_nulls=bool(ok_isl and ok_trn and ok_ds))
+                exceeds_all_direct_search_runs=bool(ok_ds), designed_exceeds_fair_nulls=bool(ok_isl and ok_trn and ok_ds))
 
 
 def cluster_designs(fields, tol=0.1):

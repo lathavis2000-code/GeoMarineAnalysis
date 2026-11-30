@@ -86,16 +86,13 @@ def distributions(res, etas, path):
 def fair_nulls(res, etas, path):
     """Band-mean TL of every design class (strip plot): the optimised design against the fair nulls and direct search."""
     rows = res["rows"]
-    classes = [("random_smooth", "smooth\nrandom"), ("random_blocks", "block\nrandom"), ("island_null", "equal-volume\nsoft islands"),
-               ("translated_null", "optimised,\ntranslated"), ("dsearch60", "direct search\n(B=60)"),
-               ("dsearch300", "direct search\n(B=300)"), ("optimised", "optimised\n(eig/IPR)")]
-    present = {r["kind"] for r in rows}
-    classes = [(k, lab) for k, lab in classes if k in present or k.startswith("dsearch") and any(p.startswith("dsearch") for p in present)]
-    dkinds = sorted(p for p in present if p.startswith("dsearch"))
-    if len(dkinds) == 2:
-        classes = [(dkinds[0] if k == "dsearch60" else dkinds[1] if k == "dsearch300" else k,
-                    lab.replace("60", dkinds[0][7:]).replace("300", dkinds[1][7:]) if k.startswith("dsearch") else lab) for k, lab in classes]
-    fig, ax = plt.subplots(1, len(etas), figsize=(5.2 * len(etas), 4.6), sharey=False)
+    classes = [("random_smooth", "smooth\nrandom"), ("random_blocks", "block\nrandom"), ("island_null", "soft\nislands"),
+               ("translated_null", "translated\noptimised")]
+    for fam in ("island", "field"):
+        for b in sorted({int(x["kind"].split(fam)[1]) for x in rows if x["kind"].startswith("dsearch_" + fam)}):
+            classes.append((f"dsearch_{fam}{b}", f"search\n{fam[:5]}\nB={b}"))
+    classes.append(("optimised", "optimised\n(eig/IPR)"))
+    fig, ax = plt.subplots(1, len(etas), figsize=(5.6 * len(etas), 4.8), sharey=False)
     for a, eta in zip(np.atleast_1d(ax), etas):
         for i, (kd, lab) in enumerate(classes):
             v = np.array([x["TL_mean_dB"] for x in rows if x["eta"] == eta and x["kind"] == kd])
