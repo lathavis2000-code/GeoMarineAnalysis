@@ -149,8 +149,8 @@ textarea { min-height: 120px; font-family: ui-monospace, Menlo, monospace; font-
 .stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 0.78rem; color: var(--muted); }
 .bars { display: flex; flex-direction: column; gap: 8px; }
-.bar { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 4px 10px; align-items: center; }
-.bar .n { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 4px 10px; align-items: center; }
+.bar .n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
 .bar .track { grid-column: 1 / -1; height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; order: 3; }
 .bar .track i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 .bar .t { font-size: 0.9rem; min-width: 0; }
@@ -171,12 +171,12 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
 .tab[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
 
 .toast {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
+  position: fixed; left: 16px; right: 16px; margin: 0 auto; width: fit-content; z-index: 30;
   bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   background: var(--ink); color: var(--bg); border-radius: 12px; padding: 10px 14px; display: flex; gap: 14px; align-items: center;
   max-width: calc(100vw - 32px); font-size: 0.92rem;
 }
-.toast button { background: transparent; border: 0; color: inherit; font-weight: 700; text-decoration: underline; padding: 6px; min-height: 44px; min-width: 44px; }
+.toast button { background: transparent; border: 0; color: inherit; font-weight: 700; text-decoration: underline; padding: 6px; min-height: 44px; min-width: 44px; white-space: nowrap; }
 .empty { text-align: center; padding: 28px 12px; }
 @media (prefers-reduced-motion: no-preference) {
   .prog > i, .bar .track i, .wk i { transition: width .25s ease, height .25s ease; }
@@ -349,7 +349,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var logged = loggedSet(S.date), nLogged = 0;
     D.classes.forEach(function (c) { if (logged[c.id]) nLogged++; });
     var total = D.classes.length;
-    out.push('<div class="stack-sm"><div class="row between"><div class="label" style="margin:0">Today by subject</div><div class="small muted">' + nLogged + ' of ' + total + ' logged</div></div>' +
+    out.push('<div class="stack-sm"><div class="row between"><div class="label" style="margin:0">' + (S.date === TODAY ? "Today by subject" : "By subject") + '</div><div class="small muted">' + nLogged + ' of ' + total + ' logged</div></div>' +
       '<div class="prog"><i style="width:' + Math.round(100 * nLogged / total) + '%"></i></div></div>');
     SUBJ_ORDER.forEach(function (sj) {
       var cs = D.classes.filter(function (c) { return (SUBJECTS.indexOf(c.subject) > -1 ? c.subject : "Other") === sj; });
@@ -673,7 +673,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
       case "confirm":
         if (S.confirm === v) {
           S.confirm = null;
-          if (v === "wipe") { D = { classes: [], entries: [], hintSeen: true }; writeStore(); S.classId = null; S.exportText = ""; S.restoreText = ""; S.newName = ""; S.undo = null; loadForm(); toast("All data cleared", false); }
+          if (v === "wipe") { D = { classes: [], entries: [], hintSeen: true }; writeStore(); try { localStorage.removeItem(KEY + ".corrupt"); } catch (ce) { /* ignore */ } S.classId = null; S.exportText = ""; S.restoreText = ""; S.newName = ""; S.undo = null; loadForm(); toast("All data cleared", false); }
           else if (v.indexOf("delc:") === 0) { var id = v.slice(5); D.classes = D.classes.filter(function (c) { return c.id !== id; }); writeStore(); if (S.classId === id) S.classId = null; pickDefaultClass(); toast("Class removed. Past entries are kept.", false); }
         } else armConfirm(v);
         break;
