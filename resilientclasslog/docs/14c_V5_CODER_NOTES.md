@@ -17,7 +17,7 @@ Role: CODER step of docs/13 section 8. Scope: everything in the "Pipeline" row o
 | `src/rcl/forecast_v5.py` | constants block `FC`; mulberry32, FNV-1a, bootstrap weights; L-BFGS; models HLC, RW2, HOD, FRD, LIN-D with analytic gradients; MAP fit, weighted Bayesian bootstrap, forecasts, inflation, dose mix; baselines Persist/Trail/LinTrend; exact discrete log scores; gate G1-G4, claim rules, shape labels, own-history backtest (G2) |
 | `src/rcl/evaluate_v5.py` | rolling-origin scoring, M1-M7 inputs, selection step, P1-P5, N1-N5, verdict rules, teacher-cluster bootstrap, driver `analyze` (stages select / confirm / all) |
 | `src/rcl/cli.py` (edited) | `generate --v5`, `analyze --v5 [--select] [--final] [--workers N] [--boot-draws B] [--max-teachers N]` |
-| `tests/test_v5_{loader,synth,forecast,evaluate}.py` | 38 tests |
+| `tests/test_v5_{loader,synth,forecast,evaluate}.py` | 35 tests |
 | `scripts/v5_golden.py`, `tests/golden_v5/golden_v5.json` | JS parity golden file (535 KB) |
 | `data_v5/dev/` | dev worlds 6001-6003 and null 6099 (gitignored, regenerable, ~14 MB, byte-identical on regeneration) |
 
@@ -32,7 +32,7 @@ python -m rcl.cli generate --v5 --final                      # registered worlds
 python -m rcl.cli analyze  --v5 --final --workers 4          # THE registered run, for the later agent (see section 5)
 python -m rcl.cli analyze  --v5 --final --select --workers 4 # selection window only (writes selection.json)
 python scripts/v5_golden.py                                  # regenerate tests/golden_v5/golden_v5.json
-python -m pytest -q                                          # 77 existing + 38 v5 tests
+python -m pytest -q                                          # 77 existing + 35 v5 tests
 ```
 
 ## 3. Interpretations and deviations (decided before any result)
@@ -72,10 +72,18 @@ Six cases (dev worlds only): the weekly table rows (`columns` + `table`), for ev
 
 ## 5. Cost and the registered run
 Timings are Python 3.13, numpy 2.x, one core (this container has 4).
-TIMINGS_PLACEHOLDER
+| Item | Measured |
+|---|---|
+| MAP fit, HLC, 8 cells x 52 weeks (416 rows, 3 starts) | 0.07 s |
+| B = 200 bootstrap, same | 1.04 s (HLC), 0.60 s (RW2) |
+| MAP + B = 200, HOD E-IMP, 8 cells x 52 weeks (637 rows) | 1.5 s |
+| One teacher at one origin, everything (4 targets, 9 candidate fits with B = 200, baselines, scores for h = 4 and 8) | 9.2 s without G2, 11.9 s with G2 |
+| 3 dev worlds-teachers smoke (B = 20, G2 on) | about 2.6 s per teacher-origin |
+
+Estimated registered run on 4 workers: selection window (5 worlds x 60 teachers x 2 origins = 600 teacher-origins, about 9 s each, 4 inflation values scored from the same ensemble) about 25 min; confirmation (5 x 60 + 60 null) x 3 origins = 1,080 teacher-origins at about 12 s about 55 min. Total about 1.3 h with `--workers 4`, about 5 h on one core. Memory is small (< 1 GB per worker). These are Python reference numbers, not the P6 JS budget.
 
 ## 6. Checks run
-- 77 existing tests pass unchanged; v5 tests pass. The earlier loader and the edited loader return identical DataFrames, issue tables and summaries on every loader-format CSV under `data*/` (LOADER_CHECK_PLACEHOLDER).
+- 77 existing tests pass unchanged; v5 tests pass. The earlier loader and the edited loader return identical DataFrames, issue tables and summaries on every loader-format CSV under `data*/` (82 files, 0 differences).
 - Gradient, L-BFGS (quadratic, noise-free HLC and ordinal recovery, agreement with scipy L-BFGS-B), prior-only fit, bootstrap reproducibility and spread reduction, normalised predictive pmfs, log score vs scipy, gate edge cases, claim edges, no forecast when the gate is closed, golden regeneration, CLI refusal of registered seeds.
 - Smoke on dev data only (3 teachers/world, B = 20): the pipeline runs end to end and writes `selection.json`, `summary.json`; the verdicts printed there (all DROP-FORECAST) come from 3 teachers and are meaningless.
 

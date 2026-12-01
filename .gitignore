@@ -6,3 +6,5 @@ studies/**/*_flagged.csv
 # Python bytecode from running the study scripts locally
 __pycache__/
 *.pyc
+# v5 synthetic data is regenerable and deterministic: python -m rcl.cli generate --v5 [--final]
+resilientclasslog/data_v5/
