@@ -1,2 +1,4 @@
 # regenerable synthetic data (deterministic): python -m rcl.cli generate --extended --grid all
 resilientclasslog/data_v3/
+# regenerable screenshots (node app_tests/visual_v5.mjs)
+resilientclasslog/app_tests/shots_v5/
