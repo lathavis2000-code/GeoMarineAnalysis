@@ -1,0 +1,224 @@
+{
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "interface": "real AI Class Log CSV (docs/00b)",
+  "use_context": true,
+  "dataset": "null_seed_3199",
+  "null": true,
+  "seed": 3199,
+  "load_report": {
+    "n_rows_read": 11985,
+    "n_rows_kept": 11985,
+    "n_rows_rejected": 0,
+    "n_warnings": 0,
+    "n_duplicates_dropped": 0,
+    "issue_counts": {}
+  },
+  "n_rows": 11985,
+  "n_classrooms": 144,
+  "arr_params": {
+    "alpha": 0.05,
+    "min_sessions": 20,
+    "run_len": 4,
+    "n_perm": 999,
+    "avoid_min_gap": 0.0,
+    "min_ai": 10,
+    "resist_min_gap": 0.15,
+    "min_und": 5,
+    "stable_alpha": 0.05,
+    "explore_window": 12,
+    "min_explore_n": 10,
+    "explore_min_gap": 0.1,
+    "resolve_window": 4,
+    "min_resolved_share": 0.5,
+    "min_concern": 2,
+    "flag_min_gap": 0.03
+  },
+  "res_params": {
+    "k_u": 5.0,
+    "min_block_scored": 3,
+    "block_days": 28,
+    "sd_cap": 0.5,
+    "concern_cap": 0.15,
+    "minutes_cap": 30.0,
+    "window": 4,
+    "k_r": 1.0
+  },
+  "prio_params": {
+    "frac": 0.3,
+    "k_shrink": 5.0,
+    "min_n_ai": 5,
+    "w_time": 0.5,
+    "w_und": 0.5,
+    "min_share": 0.5,
+    "bleach_rhat": 0.3,
+    "bleach_contrast": -0.25
+  },
+  "weights": {
+    "U": 0.35,
+    "S": 0.25,
+    "W": 0.2,
+    "R": 0.2
+  },
+  "sensitivity": {
+    "n_draws": 1000,
+    "concentration": 50.0,
+    "spearman_median": 0.9647295233502131,
+    "spearman_p05": 0.8741644562334219,
+    "jaccard_median": 0.7959183673469388,
+    "jaccard_p05": 0.660377358490566,
+    "robust_top30_n": 33,
+    "top30_n": 44
+  },
+  "representation": {
+    "n_selected": 92,
+    "K": 92,
+    "subject": {
+      "Arts": {
+        "selected": 14,
+        "required": 6
+      },
+      "CTE": {
+        "selected": 20,
+        "required": 6
+      },
+      "ELA": {
+        "selected": 11,
+        "required": 6
+      },
+      "Math": {
+        "selected": 6,
+        "required": 6
+      },
+      "Other": {
+        "selected": 6,
+        "required": 6
+      },
+      "Science": {
+        "selected": 6,
+        "required": 6
+      },
+      "Social studies": {
+        "selected": 6,
+        "required": 6
+      },
+      "Special ed": {
+        "selected": 6,
+        "required": 6
+      },
+      "World languages": {
+        "selected": 17,
+        "required": 6
+      }
+    },
+    "grade_band": {
+      "6-8": {
+        "selected": 52,
+        "required": 23
+      },
+      "9-12": {
+        "selected": 40,
+        "required": 23
+      }
+    },
+    "every_stratum_covered": true,
+    "satisfied": true
+  },
+  "split_half_jaccard": 0.3049645390070922,
+  "n_flagged_bleached": 0,
+  "n_testable": 306,
+  "n_eligible": 306,
+  "arr_counts": {
+    "none": 134,
+    "resistance": 5,
+    "recovery": 4,
+    "avoidance": 1
+  },
+  "arr": {
+    "avoidance": {
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "n_pred": 1,
+      "n_true": 0
+    },
+    "resistance": {
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "n_pred": 5,
+      "n_true": 0
+    },
+    "recovery": {
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "n_pred": 4,
+      "n_true": 0
+    },
+    "macro_f1": 0.0,
+    "avoidance_nonban": {
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "n_pred": 1,
+      "n_true": 0
+    },
+    "flag_rate": {
+      "avoidance": 0.006944444444444444,
+      "resistance": 0.034722222222222224,
+      "recovery": 0.027777777777777776
+    }
+  },
+  "resilience": {
+    "spearman_theta": 0.5021983763363074,
+    "top30_precision": 0.5909090909090909,
+    "spearman_theta_U_adj": 0.6013222409774135,
+    "spearman_theta_U_raw": 0.5994252816121391
+  },
+  "bleached": {
+    "precision": null,
+    "recall": null,
+    "f1": 0.0,
+    "n_pred": 0,
+    "n_true": 0,
+    "flagged_frac_cells": 0.0,
+    "recall_all_true": null
+  },
+  "criteria_seed": [
+    {
+      "criterion": "C6",
+      "name": "null ARR flag rate avoidance",
+      "value": 0.006944444444444444,
+      "threshold": "<=0.10",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "null ARR flag rate resistance",
+      "value": 0.034722222222222224,
+      "threshold": "<=0.10",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "null ARR flag rate recovery",
+      "value": 0.027777777777777776,
+      "threshold": "<=0.10",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "null flagged bleached frac",
+      "value": 0.0,
+      "threshold": "<=0.05",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "null split-half Jaccard",
+      "value": 0.3049645390070922,
+      "threshold": "<=0.30",
+      "passed": false
+    }
+  ]
+}

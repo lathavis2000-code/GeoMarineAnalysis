@@ -1,0 +1,6 @@
+criterion,name,value,threshold,passed
+C6,null ARR flag rate avoidance,0.006944444444444444,<=0.10,True
+C6,null ARR flag rate resistance,0.027777777777777776,<=0.10,True
+C6,null ARR flag rate recovery,0.020833333333333332,<=0.10,True
+C6,null flagged bleached frac,0.0,<=0.05,True
+C6,null split-half Jaccard,0.3049645390070922,<=0.30,False

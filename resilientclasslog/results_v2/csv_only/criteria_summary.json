@@ -1,0 +1,203 @@
+{
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "mode": "csv_only",
+  "criteria": [
+    {
+      "criterion": "C1",
+      "name": "mean ARR macro F1",
+      "value": 0.331188059443509,
+      "threshold": ">=0.70",
+      "passed": false
+    },
+    {
+      "criterion": "C1",
+      "name": "mean F1 avoidance",
+      "value": 0.235874039820414,
+      "threshold": ">=0.60",
+      "passed": false
+    },
+    {
+      "criterion": "C1",
+      "name": "mean F1 resistance",
+      "value": 0.3776584317937702,
+      "threshold": ">=0.60",
+      "passed": false
+    },
+    {
+      "criterion": "C1",
+      "name": "mean F1 recovery",
+      "value": 0.3800317067163428,
+      "threshold": ">=0.60",
+      "passed": false
+    },
+    {
+      "criterion": "C2",
+      "name": "min Spearman(score, theta)",
+      "value": 0.3551965276103208,
+      "threshold": ">=0.60",
+      "passed": false
+    },
+    {
+      "criterion": "C2",
+      "name": "mean top30 precision",
+      "value": 0.5,
+      "threshold": ">=0.50",
+      "passed": true
+    },
+    {
+      "criterion": "C3",
+      "name": "median Dirichlet Spearman",
+      "value": 0.9767703560807008,
+      "threshold": ">=0.90",
+      "passed": true
+    },
+    {
+      "criterion": "C3",
+      "name": "median Dirichlet top30 Jaccard",
+      "value": 0.8333333333333334,
+      "threshold": ">=0.70",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "representation satisfied all seeds",
+      "value": true,
+      "threshold": "True",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "min gain captured",
+      "value": 0.6175803482463216,
+      "threshold": ">=0.60",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "seeds beating naive time-only",
+      "value": 5,
+      "threshold": ">=4",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "seeds above random p95",
+      "value": 5,
+      "threshold": "=5",
+      "passed": true
+    },
+    {
+      "criterion": "C4",
+      "name": "mean Jaccard with oracle",
+      "value": 0.439346445440409,
+      "threshold": ">=0.50",
+      "passed": false
+    },
+    {
+      "criterion": "C4",
+      "name": "mean frac truly bleached in portfolio",
+      "value": 0.006521739130434782,
+      "threshold": "<=0.05",
+      "passed": true
+    },
+    {
+      "criterion": "C5",
+      "name": "mean bleached precision",
+      "value": 0.8360683760683761,
+      "threshold": ">=0.60",
+      "passed": true
+    },
+    {
+      "criterion": "C5",
+      "name": "mean bleached recall",
+      "value": 0.6825,
+      "threshold": ">=0.60",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "structured split-half Jaccard",
+      "value": 0.5318743162445292,
+      "threshold": ">=0.40",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "[null_seed_3199] null ARR flag rate avoidance",
+      "value": 0.006944444444444444,
+      "threshold": "<=0.10",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "[null_seed_3199] null ARR flag rate resistance",
+      "value": 0.027777777777777776,
+      "threshold": "<=0.10",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "[null_seed_3199] null ARR flag rate recovery",
+      "value": 0.020833333333333332,
+      "threshold": "<=0.10",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "[null_seed_3199] null flagged bleached frac",
+      "value": 0.0,
+      "threshold": "<=0.05",
+      "passed": true
+    },
+    {
+      "criterion": "C6",
+      "name": "[null_seed_3199] null split-half Jaccard",
+      "value": 0.3049645390070922,
+      "threshold": "<=0.30",
+      "passed": false
+    },
+    {
+      "criterion": "S1",
+      "name": "seeds with pipeline >= time_only_constrained (SECONDARY)",
+      "value": 4,
+      "threshold": ">=4",
+      "passed": true
+    },
+    {
+      "criterion": "S2",
+      "name": "mean Spearman(U_adj, theta) (SECONDARY)",
+      "value": 0.5552859349118937,
+      "threshold": ">=0.60",
+      "passed": false
+    },
+    {
+      "criterion": "S2",
+      "name": "min Spearman(U_adj, theta) (SECONDARY)",
+      "value": 0.4889648478799236,
+      "threshold": ">=0.50",
+      "passed": false
+    },
+    {
+      "criterion": "S3",
+      "name": "mean gain in Spearman(U_adj, theta) from context file (SECONDARY)",
+      "value": 0.08472643798798794,
+      "threshold": ">=0.02",
+      "passed": true
+    },
+    {
+      "criterion": "S4",
+      "name": "[null_seed_3199] max null ARR flag rate (SECONDARY)",
+      "value": 0.027777777777777776,
+      "threshold": "<=0.05",
+      "passed": true
+    }
+  ],
+  "datasets": [
+    "null_seed_3199",
+    "seed_3101",
+    "seed_3102",
+    "seed_3103",
+    "seed_3104",
+    "seed_3105"
+  ]
+}

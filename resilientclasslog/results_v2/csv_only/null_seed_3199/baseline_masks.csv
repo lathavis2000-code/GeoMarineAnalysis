@@ -1,0 +1,307 @@
+pipeline,pipeline_unconstrained,naive_time_only,time_only_constrained,understanding_only,purpose,subject,grade_band
+False,False,False,False,False,t:plan,ELA,6-8
+True,False,True,True,False,t:plan,ELA,9-12
+True,True,True,True,False,t:plan,Math,6-8
+False,False,False,False,False,t:plan,Math,9-12
+False,False,False,False,False,t:plan,Science,6-8
+False,False,False,False,False,t:plan,Science,9-12
+False,False,True,True,False,t:plan,Social studies,6-8
+False,False,True,True,False,t:plan,Social studies,9-12
+False,False,True,False,False,t:plan,World languages,6-8
+True,True,True,True,False,t:plan,World languages,9-12
+False,False,True,False,False,t:plan,Arts,6-8
+False,False,True,True,False,t:plan,Arts,9-12
+False,False,True,False,False,t:plan,CTE,6-8
+True,True,True,True,False,t:plan,CTE,9-12
+False,False,False,False,False,t:plan,Special ed,6-8
+True,True,True,True,False,t:plan,Special ed,9-12
+False,False,True,False,False,t:plan,Other,6-8
+False,False,False,False,False,t:plan,Other,9-12
+False,False,False,False,False,t:materials,ELA,6-8
+False,False,False,False,False,t:materials,ELA,9-12
+True,True,True,True,False,t:materials,Math,6-8
+False,False,False,False,False,t:materials,Math,9-12
+False,False,True,True,False,t:materials,Science,6-8
+True,False,True,False,False,t:materials,Science,9-12
+True,True,True,True,False,t:materials,Social studies,6-8
+False,False,False,False,False,t:materials,Social studies,9-12
+False,False,True,False,False,t:materials,World languages,6-8
+True,True,True,True,False,t:materials,World languages,9-12
+False,True,True,True,False,t:materials,Arts,6-8
+True,True,True,True,False,t:materials,Arts,9-12
+False,False,False,False,False,t:materials,CTE,6-8
+False,True,True,True,False,t:materials,CTE,9-12
+False,False,True,False,False,t:materials,Special ed,6-8
+False,False,True,False,False,t:materials,Special ed,9-12
+False,True,True,True,False,t:materials,Other,6-8
+False,False,False,False,False,t:materials,Other,9-12
+False,False,True,False,False,t:differentiate,ELA,6-8
+False,False,True,True,False,t:differentiate,ELA,9-12
+False,False,True,False,False,t:differentiate,Math,6-8
+False,False,False,False,False,t:differentiate,Math,9-12
+False,False,False,False,False,t:differentiate,Science,6-8
+False,False,False,False,False,t:differentiate,Science,9-12
+False,False,True,False,False,t:differentiate,Social studies,6-8
+True,True,True,True,False,t:differentiate,Social studies,9-12
+False,False,True,True,False,t:differentiate,World languages,6-8
+True,True,True,True,False,t:differentiate,World languages,9-12
+False,False,False,False,False,t:differentiate,Arts,6-8
+False,False,False,False,False,t:differentiate,Arts,9-12
+False,False,False,False,False,t:differentiate,CTE,6-8
+True,True,True,True,False,t:differentiate,CTE,9-12
+False,False,False,False,False,t:differentiate,Special ed,6-8
+True,False,True,True,False,t:differentiate,Special ed,9-12
+False,False,True,True,False,t:differentiate,Other,6-8
+False,False,True,True,False,t:differentiate,Other,9-12
+False,False,True,True,False,t:feedback,ELA,6-8
+False,False,False,False,False,t:feedback,ELA,9-12
+False,False,False,False,False,t:feedback,Math,6-8
+False,False,False,False,False,t:feedback,Math,9-12
+False,False,True,True,False,t:feedback,Science,6-8
+False,False,False,False,False,t:feedback,Science,9-12
+False,False,False,False,False,t:feedback,Social studies,6-8
+True,True,True,True,False,t:feedback,Social studies,9-12
+False,False,True,False,False,t:feedback,World languages,6-8
+False,False,True,True,False,t:feedback,World languages,9-12
+False,False,False,False,False,t:feedback,Arts,6-8
+False,False,True,False,False,t:feedback,Arts,9-12
+True,True,True,True,False,t:feedback,CTE,6-8
+True,True,True,True,False,t:feedback,CTE,9-12
+False,False,False,False,False,t:feedback,Special ed,6-8
+True,True,True,True,False,t:feedback,Special ed,9-12
+False,True,True,True,False,t:feedback,Other,6-8
+False,False,True,True,False,t:feedback,Other,9-12
+True,True,True,True,False,t:grading,ELA,6-8
+False,False,False,False,False,t:grading,ELA,9-12
+False,False,False,False,False,t:grading,Math,6-8
+False,False,False,False,False,t:grading,Math,9-12
+False,False,False,False,False,t:grading,Science,6-8
+False,False,False,False,False,t:grading,Science,9-12
+False,False,True,False,False,t:grading,Social studies,6-8
+False,False,False,False,False,t:grading,Social studies,9-12
+True,True,True,True,False,t:grading,World languages,6-8
+False,False,False,False,False,t:grading,World languages,9-12
+True,True,True,True,False,t:grading,Arts,6-8
+False,True,True,True,False,t:grading,Arts,9-12
+False,False,True,True,False,t:grading,CTE,6-8
+True,True,True,True,False,t:grading,CTE,9-12
+False,False,True,False,False,t:grading,Special ed,6-8
+True,True,True,True,False,t:grading,Special ed,9-12
+False,False,True,True,False,t:grading,Other,6-8
+False,False,True,False,False,t:grading,Other,9-12
+False,False,True,True,False,t:comms,ELA,6-8
+False,False,False,False,False,t:comms,ELA,9-12
+False,False,True,False,False,t:comms,Math,6-8
+True,False,True,True,False,t:comms,Math,9-12
+False,False,False,False,False,t:comms,Science,6-8
+False,False,False,False,False,t:comms,Science,9-12
+True,True,True,True,False,t:comms,Social studies,6-8
+True,True,True,True,False,t:comms,Social studies,9-12
+False,False,False,False,False,t:comms,World languages,6-8
+True,True,True,True,False,t:comms,World languages,9-12
+False,False,True,True,False,t:comms,Arts,6-8
+True,True,True,True,False,t:comms,Arts,9-12
+False,False,True,True,False,t:comms,CTE,6-8
+True,True,True,True,False,t:comms,CTE,9-12
+True,True,True,True,False,t:comms,Special ed,6-8
+False,False,False,False,False,t:comms,Special ed,9-12
+False,False,True,False,False,t:comms,Other,6-8
+True,True,True,True,False,t:comms,Other,9-12
+False,False,False,False,False,t:admin,ELA,6-8
+False,False,True,False,False,t:admin,ELA,9-12
+False,False,True,False,False,t:admin,Math,6-8
+False,False,False,False,False,t:admin,Math,9-12
+False,False,True,False,False,t:admin,Science,6-8
+False,False,False,False,False,t:admin,Science,9-12
+False,False,True,True,False,t:admin,Social studies,6-8
+False,False,True,True,False,t:admin,Social studies,9-12
+True,True,True,True,False,t:admin,World languages,6-8
+True,True,True,True,False,t:admin,World languages,9-12
+True,True,True,True,False,t:admin,Arts,6-8
+False,False,False,False,False,t:admin,Arts,9-12
+False,False,False,False,False,t:admin,CTE,6-8
+False,False,True,True,False,t:admin,CTE,9-12
+False,False,False,False,False,t:admin,Special ed,6-8
+True,False,True,True,False,t:admin,Special ed,9-12
+False,False,True,False,False,t:admin,Other,6-8
+False,False,True,True,False,t:admin,Other,9-12
+False,False,True,True,False,t:learning,ELA,6-8
+False,False,True,True,False,t:learning,ELA,9-12
+False,False,False,False,False,t:learning,Math,6-8
+False,False,False,False,False,t:learning,Math,9-12
+False,False,True,False,False,t:learning,Science,6-8
+False,False,False,False,False,t:learning,Science,9-12
+False,False,True,False,False,t:learning,Social studies,6-8
+False,True,True,True,False,t:learning,Social studies,9-12
+False,False,False,False,False,t:learning,World languages,6-8
+True,True,True,True,False,t:learning,World languages,9-12
+True,True,True,True,False,t:learning,Arts,6-8
+False,False,True,True,False,t:learning,Arts,9-12
+False,False,False,False,False,t:learning,CTE,6-8
+True,True,True,True,False,t:learning,CTE,9-12
+False,False,False,False,False,t:learning,Special ed,6-8
+False,False,False,False,False,t:learning,Special ed,9-12
+True,True,True,True,False,t:learning,Other,6-8
+False,False,False,False,False,t:learning,Other,9-12
+True,True,False,True,True,s:explain,ELA,6-8
+False,False,False,True,False,s:explain,ELA,9-12
+False,False,False,True,False,s:explain,Math,6-8
+False,False,False,True,False,s:explain,Math,9-12
+False,False,False,True,True,s:explain,Science,6-8
+False,False,False,True,False,s:explain,Science,9-12
+False,False,False,True,False,s:explain,Social studies,6-8
+False,False,False,True,True,s:explain,Social studies,9-12
+False,False,False,True,True,s:explain,World languages,6-8
+True,True,False,True,True,s:explain,World languages,9-12
+True,True,False,True,True,s:explain,Arts,6-8
+False,False,False,True,False,s:explain,Arts,9-12
+True,True,False,True,True,s:explain,CTE,6-8
+True,True,False,True,True,s:explain,CTE,9-12
+False,False,False,True,False,s:explain,Special ed,6-8
+False,False,False,True,False,s:explain,Special ed,9-12
+True,True,False,True,True,s:explain,Other,6-8
+False,False,False,True,True,s:explain,Other,9-12
+True,True,False,True,True,s:steps,ELA,6-8
+False,False,False,True,False,s:steps,ELA,9-12
+False,False,False,True,True,s:steps,Math,6-8
+False,False,False,True,False,s:steps,Math,9-12
+True,True,False,True,True,s:steps,Science,6-8
+False,False,False,True,False,s:steps,Science,9-12
+False,False,False,False,False,s:steps,Social studies,6-8
+False,False,False,False,False,s:steps,Social studies,9-12
+True,True,False,False,True,s:steps,World languages,6-8
+False,False,False,False,False,s:steps,World languages,9-12
+True,True,False,False,True,s:steps,Arts,6-8
+False,False,False,False,True,s:steps,Arts,9-12
+True,True,False,False,True,s:steps,CTE,6-8
+True,True,False,False,True,s:steps,CTE,9-12
+False,False,False,False,False,s:steps,Special ed,6-8
+False,False,False,False,False,s:steps,Special ed,9-12
+True,True,False,False,True,s:steps,Other,6-8
+False,False,False,False,False,s:steps,Other,9-12
+True,True,False,False,True,s:study,ELA,6-8
+False,False,False,False,True,s:study,ELA,9-12
+False,False,False,False,True,s:study,Math,6-8
+False,False,False,False,False,s:study,Math,9-12
+False,False,False,False,True,s:study,Science,6-8
+False,False,False,False,False,s:study,Science,9-12
+False,False,False,False,False,s:study,Social studies,6-8
+False,False,False,False,True,s:study,Social studies,9-12
+False,True,False,False,True,s:study,World languages,6-8
+True,True,False,False,True,s:study,World languages,9-12
+True,True,False,False,True,s:study,Arts,6-8
+False,False,False,False,False,s:study,Arts,9-12
+True,True,False,False,True,s:study,CTE,6-8
+True,True,False,False,True,s:study,CTE,9-12
+False,False,False,False,False,s:study,Special ed,6-8
+False,False,False,False,False,s:study,Special ed,9-12
+False,False,False,False,True,s:study,Other,6-8
+False,False,False,False,True,s:study,Other,9-12
+True,True,False,False,True,s:proofread,ELA,6-8
+False,False,False,False,False,s:proofread,ELA,9-12
+True,False,False,False,True,s:proofread,Math,6-8
+False,False,False,False,False,s:proofread,Math,9-12
+False,False,False,False,False,s:proofread,Science,6-8
+False,False,False,False,False,s:proofread,Science,9-12
+False,False,False,False,False,s:proofread,Social studies,6-8
+False,False,False,False,False,s:proofread,Social studies,9-12
+True,True,False,False,True,s:proofread,World languages,6-8
+False,False,False,False,True,s:proofread,World languages,9-12
+True,True,False,False,True,s:proofread,Arts,6-8
+False,False,False,False,True,s:proofread,Arts,9-12
+False,False,False,False,True,s:proofread,CTE,6-8
+True,True,False,False,True,s:proofread,CTE,9-12
+False,False,False,False,False,s:proofread,Special ed,6-8
+False,False,False,False,False,s:proofread,Special ed,9-12
+False,False,False,False,True,s:proofread,Other,6-8
+False,False,False,False,False,s:proofread,Other,9-12
+True,True,False,False,True,s:brainstorm,ELA,6-8
+False,False,False,False,False,s:brainstorm,ELA,9-12
+True,False,False,False,True,s:brainstorm,Math,6-8
+False,False,False,False,False,s:brainstorm,Math,9-12
+True,True,False,False,True,s:brainstorm,Science,6-8
+False,False,False,False,False,s:brainstorm,Science,9-12
+False,False,False,False,True,s:brainstorm,Social studies,6-8
+False,False,False,False,True,s:brainstorm,Social studies,9-12
+True,True,False,False,True,s:brainstorm,World languages,6-8
+False,False,False,False,False,s:brainstorm,World languages,9-12
+True,True,False,False,True,s:brainstorm,Arts,6-8
+False,False,False,False,False,s:brainstorm,Arts,9-12
+False,False,False,False,True,s:brainstorm,CTE,6-8
+True,True,False,False,True,s:brainstorm,CTE,9-12
+False,False,False,False,False,s:brainstorm,Special ed,6-8
+False,False,False,False,False,s:brainstorm,Special ed,9-12
+False,False,False,False,True,s:brainstorm,Other,6-8
+False,False,False,False,False,s:brainstorm,Other,9-12
+True,True,False,False,True,s:feedback,ELA,6-8
+False,False,False,False,False,s:feedback,ELA,9-12
+False,False,False,False,False,s:feedback,Math,6-8
+False,False,False,False,True,s:feedback,Math,9-12
+False,False,False,False,True,s:feedback,Science,6-8
+False,False,False,False,False,s:feedback,Science,9-12
+False,False,False,False,False,s:feedback,Social studies,6-8
+False,False,False,False,False,s:feedback,Social studies,9-12
+True,True,False,False,True,s:feedback,World languages,6-8
+False,False,False,False,False,s:feedback,World languages,9-12
+True,True,False,False,True,s:feedback,Arts,6-8
+False,False,False,False,True,s:feedback,Arts,9-12
+False,False,False,False,True,s:feedback,CTE,6-8
+True,True,False,False,True,s:feedback,CTE,9-12
+False,False,False,False,False,s:feedback,Special ed,6-8
+False,False,False,False,False,s:feedback,Special ed,9-12
+False,False,False,False,True,s:feedback,Other,6-8
+False,False,False,False,False,s:feedback,Other,9-12
+True,True,False,False,True,s:draft,ELA,6-8
+False,False,False,False,False,s:draft,ELA,9-12
+False,False,False,False,False,s:draft,Math,6-8
+False,False,False,False,False,s:draft,Math,9-12
+True,False,False,False,True,s:draft,Science,6-8
+False,False,False,False,False,s:draft,Science,9-12
+False,False,False,False,False,s:draft,Social studies,6-8
+False,False,False,False,True,s:draft,Social studies,9-12
+True,True,False,False,True,s:draft,World languages,6-8
+False,False,False,False,False,s:draft,World languages,9-12
+True,True,False,False,True,s:draft,Arts,6-8
+False,False,False,False,False,s:draft,Arts,9-12
+False,False,False,False,True,s:draft,CTE,6-8
+True,True,False,False,True,s:draft,CTE,9-12
+False,False,False,False,False,s:draft,Special ed,6-8
+False,False,False,False,False,s:draft,Special ed,9-12
+True,True,False,False,True,s:draft,Other,6-8
+False,False,False,False,False,s:draft,Other,9-12
+True,True,False,False,True,s:copied,ELA,6-8
+False,False,False,False,False,s:copied,ELA,9-12
+True,False,False,False,True,s:copied,Math,6-8
+False,False,False,False,False,s:copied,Math,9-12
+True,False,False,False,True,s:copied,Science,6-8
+False,False,False,False,False,s:copied,Science,9-12
+False,False,False,False,True,s:copied,Social studies,6-8
+True,True,False,False,True,s:copied,Social studies,9-12
+False,False,False,False,True,s:copied,World languages,6-8
+False,False,False,False,True,s:copied,World languages,9-12
+True,True,False,False,True,s:copied,Arts,6-8
+False,False,False,False,False,s:copied,Arts,9-12
+False,True,False,False,True,s:copied,CTE,6-8
+True,True,False,False,True,s:copied,CTE,9-12
+False,False,False,False,False,s:copied,Special ed,6-8
+False,False,False,False,False,s:copied,Special ed,9-12
+False,False,False,False,True,s:copied,Other,6-8
+False,True,False,False,True,s:copied,Other,9-12
+True,True,False,False,True,s:translate,ELA,6-8
+False,False,False,False,True,s:translate,ELA,9-12
+False,False,False,False,True,s:translate,Math,6-8
+False,False,False,False,False,s:translate,Math,9-12
+True,True,False,False,True,s:translate,Science,6-8
+False,False,False,False,False,s:translate,Science,9-12
+False,False,False,False,True,s:translate,Social studies,6-8
+False,False,False,False,True,s:translate,Social studies,9-12
+True,True,False,False,True,s:translate,World languages,6-8
+True,True,False,False,True,s:translate,World languages,9-12
+True,True,False,False,True,s:translate,Arts,6-8
+False,False,False,False,False,s:translate,Arts,9-12
+True,True,False,False,True,s:translate,CTE,6-8
+True,True,False,False,True,s:translate,CTE,9-12
+False,False,False,False,False,s:translate,Special ed,6-8
+False,False,False,False,False,s:translate,Special ed,9-12
+False,True,False,False,True,s:translate,Other,6-8
+True,True,False,False,True,s:translate,Other,9-12
