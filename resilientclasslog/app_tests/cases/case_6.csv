@@ -1,0 +1,210 @@
+date,class,grades,subject,ai_use,teacher_purposes,student_purposes,teacher_minutes_saved,student_understanding,flag,note
+2025-09-01,"C0, ""6""",6-8,Social studies,both,learning|feedback,copied|explain,30,hindered,good,note
+2025-09-02,"C0, ""6""",6-8,Social studies,students,,proofread|copied,,hindered,concern,"ok, fine"
+2025-09-03,"C0, ""6""",6-8,Social studies,none,,,,,none,note
+2025-09-04,"C0, ""6""",6-8,Social studies,teacher,feedback,,15,,concern,
+2025-09-05,"C0, ""6""",6-8,Social studies,students,,other|copied,,hindered,none,note
+2025-09-06,"C0, ""6""",6-8,Social studies,teacher,materials,,60,,none,
+2025-09-07,"C0, ""6""",6-8,Social studies,teacher,admin,,10,,none,note
+2025-09-08,"C0, ""6""",6-8,Social studies,teacher,plan,,45,,good,"ok, fine"
+2025-09-09,"C0, ""6""",6-8,Social studies,teacher,learning,,30,,concern,
+2025-09-10,"C0, ""6""",6-8,Social studies,teacher,learning,,30,,none,note
+2025-09-11,"C0, ""6""",6-8,Social studies,teacher,materials|feedback|comms,,30,,concern,note
+2025-09-12,"C0, ""6""",6-8,Social studies,teacher,other,,45,,good,
+2025-09-13,"C0, ""6""",6-8,Social studies,students,,steps|draft,,,concern,note
+2025-09-14,"C0, ""6""",6-8,Social studies,students,,translate|other,,helped,concern,"ok, fine"
+2025-09-15,"C0, ""6""",6-8,Social studies,both,comms|differentiate,feedback|steps,,helped,concern,"ok, fine"
+2025-09-16,"C0, ""6""",6-8,Social studies,none,,,,,good,note
+2025-09-18,"C0, ""6""",6-8,Social studies,none,,,,,none,note
+2025-09-19,"C0, ""6""",6-8,Social studies,none,,,,,good,"ok, fine"
+2025-09-20,"C0, ""6""",6-8,Social studies,students,,copied|explain,,same,good,note
+2025-09-22,"C0, ""6""",6-8,Social studies,both,materials|learning|other,explain,15,same,none,
+2025-09-23,"C0, ""6""",6-8,Social studies,none,,,,,none,
+2025-09-24,"C0, ""6""",6-8,Social studies,students,,copied,,hindered,none,note
+2025-09-25,"C0, ""6""",6-8,Social studies,none,,,,,good,note
+2025-09-26,"C0, ""6""",6-8,Social studies,students,,explain,,,concern,"ok, fine"
+2025-09-27,"C0, ""6""",6-8,Social studies,students,,translate|copied,,unsure,good,"ok, fine"
+2025-09-28,"C0, ""6""",6-8,Social studies,both,other,translate|draft,15,same,good,
+2025-09-29,"C0, ""6""",6-8,Social studies,teacher,other,,60,,none,"ok, fine"
+2025-09-30,"C0, ""6""",6-8,Social studies,none,,,,,none,note
+2025-10-01,"C0, ""6""",6-8,Social studies,both,materials,translate|copied,10,same,good,note
+2025-10-02,"C0, ""6""",6-8,Social studies,teacher,differentiate,,10,,concern,
+2025-10-03,"C0, ""6""",6-8,Social studies,students,,explain|draft,,same,good,
+2025-10-04,"C0, ""6""",6-8,Social studies,none,,,,,concern,
+2025-10-05,"C0, ""6""",6-8,Social studies,both,plan|admin|learning,explain,,same,good,"ok, fine"
+2025-10-06,"C0, ""6""",6-8,Social studies,both,differentiate,copied,5,hindered,none,
+2025-10-07,"C0, ""6""",6-8,Social studies,students,,brainstorm|copied,,helped,none,"ok, fine"
+2025-10-08,"C0, ""6""",6-8,Social studies,students,,copied|translate,,helped,none,
+2025-10-09,"C0, ""6""",6-8,Social studies,students,,explain,,helped,none,note
+2025-10-10,"C0, ""6""",6-8,Social studies,students,,study|steps,,same,none,note
+2025-10-11,"C0, ""6""",6-8,Social studies,both,grading,proofread|copied,15,hindered,none,"ok, fine"
+2025-10-12,"C0, ""6""",6-8,Social studies,none,,,,,none,"ok, fine"
+2025-10-13,"C0, ""6""",6-8,Social studies,both,plan|comms|materials,translate,15,helped,good,
+2025-10-14,"C0, ""6""",6-8,Social studies,students,,explain,,helped,none,
+2025-10-15,"C0, ""6""",6-8,Social studies,teacher,other|learning|differentiate,,15,,none,
+2025-10-16,"C0, ""6""",6-8,Social studies,none,,,,,none,note
+2025-10-18,"C0, ""6""",6-8,Social studies,none,,,,,none,
+2025-10-19,"C0, ""6""",6-8,Social studies,teacher,other|learning|materials,,30,,none,"ok, fine"
+2025-10-20,"C0, ""6""",6-8,Social studies,both,admin|grading,brainstorm|explain,15,helped,good,
+2025-10-22,"C0, ""6""",6-8,Social studies,both,feedback,other,10,,none,note
+2025-10-23,"C0, ""6""",6-8,Social studies,both,comms|admin,copied|steps,60,same,none,note
+2025-10-24,"C0, ""6""",6-8,Social studies,students,,other,,same,none,
+2025-10-25,"C0, ""6""",6-8,Social studies,students,,explain,,helped,none,note
+2025-10-26,"C0, ""6""",6-8,Social studies,teacher,feedback,,30,,concern,note
+2025-10-28,"C0, ""6""",6-8,Social studies,students,,brainstorm,,hindered,good,note
+2025-10-29,"C0, ""6""",6-8,Social studies,none,,,,,none,
+2025-10-30,"C0, ""6""",6-8,Social studies,none,,,,,concern,"ok, fine"
+2025-09-02,C1,9-12,ELA,students,,proofread|copied,,hindered,good,
+2025-09-03,C1,9-12,ELA,none,,,,,concern,note
+2025-09-04,C1,9-12,ELA,none,,,,,none,
+2025-09-05,C1,9-12,ELA,teacher,other,,5,,concern,
+2025-09-06,C1,9-12,ELA,teacher,learning,,45,,good,"ok, fine"
+2025-09-07,C1,9-12,ELA,both,other|plan|grading,copied|translate,60,hindered,good,
+2025-09-08,C1,9-12,ELA,teacher,grading,,15,,none,"ok, fine"
+2025-09-09,C1,9-12,ELA,students,,explain,,same,none,"ok, fine"
+2025-09-10,C1,9-12,ELA,teacher,feedback|learning|other,,45,,good,
+2025-09-11,C1,9-12,ELA,none,,,,,concern,
+2025-09-12,C1,9-12,ELA,students,,copied|steps,,same,none,"ok, fine"
+2025-09-13,C1,9-12,ELA,students,,steps|other,,same,good,"ok, fine"
+2025-09-14,C1,9-12,ELA,students,,draft,,unsure,none,"ok, fine"
+2025-09-16,C1,9-12,ELA,both,materials,draft|copied,5,same,good,"ok, fine"
+2025-09-18,C1,9-12,ELA,teacher,admin|materials|comms,,30,,concern,note
+2025-09-19,C1,9-12,ELA,teacher,plan,,45,,concern,
+2025-09-20,C1,9-12,ELA,teacher,materials,,10,,none,
+2025-09-21,C1,9-12,ELA,students,,steps,,hindered,none,
+2025-09-24,C1,9-12,ELA,teacher,learning|other|feedback,,45,,concern,
+2025-09-25,C1,9-12,ELA,students,,explain,,helped,good,"ok, fine"
+2025-09-26,C1,9-12,ELA,students,,explain,,hindered,concern,
+2025-09-27,C1,9-12,ELA,students,,copied,,unsure,good,"ok, fine"
+2025-09-28,C1,9-12,ELA,both,admin|grading|differentiate,copied|draft,45,hindered,none,"ok, fine"
+2025-09-29,C1,9-12,ELA,students,,copied,,hindered,none,"ok, fine"
+2025-09-30,C1,9-12,ELA,students,,proofread|copied,,hindered,concern,
+2025-10-01,C1,9-12,ELA,none,,,,,none,"ok, fine"
+2025-10-02,C1,9-12,ELA,none,,,,,none,note
+2025-10-03,C1,9-12,ELA,students,,brainstorm|explain,,,concern,note
+2025-10-05,C1,9-12,ELA,none,,,,,good,note
+2025-10-06,C1,9-12,ELA,students,,other|steps,,unsure,concern,"ok, fine"
+2025-10-07,C1,9-12,ELA,none,,,,,good,"ok, fine"
+2025-10-08,C1,9-12,ELA,students,,copied,,hindered,none,
+2025-10-09,C1,9-12,ELA,both,materials|admin|feedback,explain,30,helped,none,
+2025-10-10,C1,9-12,ELA,both,admin|feedback,brainstorm,15,same,good,
+2025-10-11,C1,9-12,ELA,both,other,copied|draft,30,hindered,none,note
+2025-10-14,C1,9-12,ELA,students,,other,,,none,note
+2025-10-15,C1,9-12,ELA,students,,explain|copied,,same,none,
+2025-10-16,C1,9-12,ELA,students,,explain|copied,,helped,none,"ok, fine"
+2025-10-17,C1,9-12,ELA,teacher,admin,,45,,concern,
+2025-10-18,C1,9-12,ELA,both,differentiate,study|draft,10,helped,concern,note
+2025-10-20,C1,9-12,ELA,teacher,admin,,5,,good,"ok, fine"
+2025-10-21,C1,9-12,ELA,teacher,other|admin,,10,,good,note
+2025-10-22,C1,9-12,ELA,students,,copied,,same,none,note
+2025-10-23,C1,9-12,ELA,students,,study,,helped,none,"ok, fine"
+2025-10-24,C1,9-12,ELA,teacher,grading,,5,,good,
+2025-10-25,C1,9-12,ELA,teacher,materials|plan,,45,,none,
+2025-10-27,C1,9-12,ELA,none,,,,,good,"ok, fine"
+2025-10-28,C1,9-12,ELA,both,admin|plan|learning,explain|other,45,helped,good,
+2025-10-29,C1,9-12,ELA,teacher,differentiate,,45,,concern,
+2025-09-01,C2,6-8,Math,none,,,,,good,"ok, fine"
+2025-09-02,C2,6-8,Math,students,,draft,,,concern,"ok, fine"
+2025-09-03,C2,6-8,Math,students,,explain|copied,,unsure,none,"ok, fine"
+2025-09-04,C2,6-8,Math,teacher,comms|differentiate|plan,,5,,none,
+2025-09-05,C2,6-8,Math,both,other,copied,60,helped,none,"ok, fine"
+2025-09-06,C2,6-8,Math,students,,copied|explain,,hindered,none,
+2025-09-07,C2,6-8,Math,students,,explain,,same,concern,note
+2025-09-08,C2,6-8,Math,both,materials,feedback|copied,,hindered,none,
+2025-09-09,C2,6-8,Math,students,,copied|steps,,same,good,note
+2025-09-10,C2,6-8,Math,teacher,admin|comms|feedback,,,,none,
+2025-09-11,C2,6-8,Math,both,materials|feedback,copied,60,hindered,none,
+2025-09-12,C2,6-8,Math,both,plan|admin,copied,10,hindered,none,
+2025-09-13,C2,6-8,Math,students,,copied|proofread,,hindered,concern,
+2025-09-14,C2,6-8,Math,students,,explain|copied,,unsure,concern,"ok, fine"
+2025-09-16,C2,6-8,Math,both,plan|grading|differentiate,copied|explain,10,hindered,good,"ok, fine"
+2025-09-18,C2,6-8,Math,teacher,admin|comms,,5,,none,"ok, fine"
+2025-09-19,C2,6-8,Math,students,,copied|proofread,,hindered,none,
+2025-09-20,C2,6-8,Math,teacher,differentiate,,60,,none,
+2025-09-21,C2,6-8,Math,students,,explain,,helped,good,
+2025-09-22,C2,6-8,Math,teacher,differentiate|plan,,5,,none,"ok, fine"
+2025-09-24,C2,6-8,Math,students,,proofread|explain,,same,none,
+2025-09-25,C2,6-8,Math,none,,,,,good,
+2025-09-26,C2,6-8,Math,students,,explain|copied,,same,none,"ok, fine"
+2025-09-27,C2,6-8,Math,both,feedback,explain|draft,10,same,none,"ok, fine"
+2025-09-28,C2,6-8,Math,students,,copied,,,good,
+2025-09-29,C2,6-8,Math,both,learning|feedback|plan,translate,30,,none,
+2025-09-30,C2,6-8,Math,none,,,,,none,
+2025-10-01,C2,6-8,Math,teacher,learning,,5,,none,note
+2025-10-02,C2,6-8,Math,both,materials|other,explain,5,hindered,concern,"ok, fine"
+2025-10-03,C2,6-8,Math,both,comms,copied|proofread,10,hindered,none,note
+2025-10-05,C2,6-8,Math,none,,,,,concern,note
+2025-10-06,C2,6-8,Math,teacher,grading,,60,,none,
+2025-10-07,C2,6-8,Math,teacher,differentiate,,,,good,note
+2025-10-08,C2,6-8,Math,students,,copied|brainstorm,,,good,note
+2025-10-09,C2,6-8,Math,students,,explain|proofread,,hindered,good,"ok, fine"
+2025-10-11,C2,6-8,Math,both,differentiate|grading,draft|study,10,helped,good,note
+2025-10-12,C2,6-8,Math,both,feedback|other,draft|explain,5,same,concern,note
+2025-10-13,C2,6-8,Math,teacher,other,,10,,concern,note
+2025-10-14,C2,6-8,Math,both,grading|feedback,explain,60,unsure,none,
+2025-10-15,C2,6-8,Math,teacher,differentiate,,15,,none,note
+2025-10-16,C2,6-8,Math,both,feedback|learning,explain|copied,5,unsure,none,"ok, fine"
+2025-10-17,C2,6-8,Math,teacher,other|feedback,,10,,none,note
+2025-10-18,C2,6-8,Math,students,,other|copied,,,none,note
+2025-10-19,C2,6-8,Math,students,,explain|study,,unsure,concern,
+2025-10-20,C2,6-8,Math,teacher,learning,,45,,none,"ok, fine"
+2025-10-21,C2,6-8,Math,teacher,comms|differentiate,,15,,concern,note
+2025-10-23,C2,6-8,Math,students,,feedback|brainstorm,,unsure,concern,
+2025-10-24,C2,6-8,Math,both,plan|feedback,copied,30,,concern,"ok, fine"
+2025-10-25,C2,6-8,Math,both,plan|grading,explain,5,helped,none,"ok, fine"
+2025-10-26,C2,6-8,Math,teacher,grading,,60,,none,"ok, fine"
+2025-10-27,C2,6-8,Math,none,,,,,none,note
+2025-10-29,C2,6-8,Math,students,,explain,,helped,none,"ok, fine"
+2025-10-30,C2,6-8,Math,students,,copied|explain,,hindered,none,note
+2025-09-01,C3,9-12,Other,none,,,,,good,
+2025-09-02,C3,9-12,Other,students,,copied,,,good,"ok, fine"
+2025-09-03,C3,9-12,Other,none,,,,,concern,
+2025-09-04,C3,9-12,Other,both,plan|admin|comms,copied|explain,5,,concern,note
+2025-09-05,C3,9-12,Other,teacher,materials,,30,,concern,note
+2025-09-06,C3,9-12,Other,teacher,other|learning|grading,,,,none,"ok, fine"
+2025-09-08,C3,9-12,Other,students,,feedback|translate,,helped,none,
+2025-09-09,C3,9-12,Other,teacher,plan|grading|differentiate,,15,,none,note
+2025-09-10,C3,9-12,Other,students,,brainstorm|other,,unsure,none,note
+2025-09-11,C3,9-12,Other,both,differentiate,explain|other,60,same,none,
+2025-09-12,C3,9-12,Other,students,,copied|steps,,helped,good,
+2025-09-13,C3,9-12,Other,students,,copied|explain,,same,concern,
+2025-09-14,C3,9-12,Other,both,feedback,copied,30,hindered,good,note
+2025-09-15,C3,9-12,Other,both,differentiate,copied,30,hindered,concern,
+2025-09-16,C3,9-12,Other,students,,draft,,helped,concern,"ok, fine"
+2025-09-17,C3,9-12,Other,teacher,differentiate|learning,,15,,none,"ok, fine"
+2025-09-18,C3,9-12,Other,teacher,materials|admin,,15,,concern,note
+2025-09-19,C3,9-12,Other,teacher,feedback,,30,,none,
+2025-09-20,C3,9-12,Other,students,,copied,,,none,note
+2025-09-22,C3,9-12,Other,students,,copied,,same,none,"ok, fine"
+2025-09-23,C3,9-12,Other,none,,,,,none,"ok, fine"
+2025-09-24,C3,9-12,Other,none,,,,,none,"ok, fine"
+2025-09-25,C3,9-12,Other,both,grading,copied,60,hindered,concern,note
+2025-09-26,C3,9-12,Other,teacher,materials,,60,,none,"ok, fine"
+2025-09-27,C3,9-12,Other,teacher,comms|plan,,10,,none,"ok, fine"
+2025-09-28,C3,9-12,Other,teacher,admin,,15,,none,"ok, fine"
+2025-10-01,C3,9-12,Other,teacher,grading|learning|admin,,5,,none,note
+2025-10-03,C3,9-12,Other,students,,translate|copied,,hindered,none,"ok, fine"
+2025-10-04,C3,9-12,Other,both,admin,copied|other,,hindered,good,note
+2025-10-05,C3,9-12,Other,none,,,,,none,"ok, fine"
+2025-10-06,C3,9-12,Other,none,,,,,good,"ok, fine"
+2025-10-07,C3,9-12,Other,none,,,,,none,"ok, fine"
+2025-10-08,C3,9-12,Other,both,plan,brainstorm,15,helped,none,"ok, fine"
+2025-10-10,C3,9-12,Other,teacher,plan|materials,,15,,none,
+2025-10-11,C3,9-12,Other,students,,copied,,hindered,concern,note
+2025-10-12,C3,9-12,Other,teacher,admin,,10,,none,note
+2025-10-13,C3,9-12,Other,students,,draft|other,,helped,none,
+2025-10-14,C3,9-12,Other,both,comms,copied|steps,10,unsure,good,"ok, fine"
+2025-10-16,C3,9-12,Other,both,feedback|learning,copied|proofread,,same,none,"ok, fine"
+2025-10-17,C3,9-12,Other,students,,draft|copied,,hindered,concern,note
+2025-10-18,C3,9-12,Other,students,,translate,,hindered,none,
+2025-10-19,C3,9-12,Other,both,plan|grading|admin,study|other,45,helped,none,note
+2025-10-21,C3,9-12,Other,students,,feedback,,same,concern,note
+2025-10-22,C3,9-12,Other,both,comms|feedback,copied|feedback,10,hindered,good,"ok, fine"
+2025-10-23,C3,9-12,Other,none,,,,,good,
+2025-10-24,C3,9-12,Other,both,feedback,draft,5,helped,good,"ok, fine"
+2025-10-25,C3,9-12,Other,students,,explain,,helped,none,
+2025-10-26,C3,9-12,Other,students,,copied|study,,hindered,none,"ok, fine"
+2025-10-27,C3,9-12,Other,none,,,,,good,
+2025-10-28,C3,9-12,Other,students,,copied|explain,,unsure,none,
+2025-10-29,C3,9-12,Other,both,materials,translate|study,15,same,none,
+2025-10-30,C3,9-12,Other,teacher,differentiate|plan,,15,,concern,"ok, fine"

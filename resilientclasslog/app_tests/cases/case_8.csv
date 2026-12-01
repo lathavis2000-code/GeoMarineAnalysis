@@ -1,0 +1,9 @@
+date,class,grades,subject,ai_use,teacher_purposes,student_purposes,teacher_minutes_saved,student_understanding,flag,note
+2025-09-01,"C0, ""8""",6-8,Science,none,,,,,none,
+2025-09-03,"C0, ""8""",6-8,Science,students,,explain|copied,,same,concern,"ok, fine"
+2025-09-04,"C0, ""8""",6-8,Science,both,materials|learning|other,translate|draft,60,same,concern,note
+2025-09-06,"C0, ""8""",6-8,Science,both,admin,explain,30,helped,none,"ok, fine"
+2025-09-07,"C0, ""8""",6-8,Science,students,,other,,unsure,none,note
+2025-09-08,"C0, ""8""",6-8,Science,students,,study,,,concern,note
+2025-09-09,"C0, ""8""",6-8,Science,students,,feedback|draft,,helped,none,note
+2025-09-10,"C0, ""8""",6-8,Science,students,,copied|translate,,same,good,

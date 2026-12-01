@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: one narrow column, phone first. A single "Log" screen where the fastest path is one tap
-   per class; details only appear when AI was actually used. Tabs: Log, History, Insights, Setup. */
+   per class; details only appear when AI was actually used. Tabs: Log, History, Insights, Resilience, Setup. */
 :root {
   --bg: #F3F6F7;
   --surface: #FFFFFF;
@@ -159,8 +159,8 @@ nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
   padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
 }
-nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.tab { min-height: 52px; border: 0; background: transparent; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.tab { min-height: 52px; border: 0; background: transparent; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.68rem; color: var(--muted); font-weight: 500; min-width: 0; padding: 4px 0; }
 .tab svg { width: 22px; height: 22px; }
 .tab[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
 
@@ -334,6 +334,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.5 4.5L19 7"/></svg>',
     hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
     ins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',
+    res: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
     set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     left: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
     right: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
@@ -762,11 +763,199 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     setTimeout(function () { var b = document.getElementById("exportBox"); if (b) { b.focus(); b.select(); } }, 0);
   }
 
+  /* ---------- Resilience tab: on-device port of src/rcl/portfolio_real.py (bleached rule + practice portfolio) ----------
+     Only the two parts that passed pre-registered testing. No class labels, no resilience score. Thresholds are copied
+     unchanged from PrioParamsReal; RES_MIN_CELLS is an extra, more conservative app-only guard. Pure functions, no DOM. */
+  var RES_T = ["plan", "materials", "differentiate", "feedback", "grading", "comms", "admin", "learning"];
+  var RES_S = ["explain", "steps", "study", "proofread", "brainstorm", "feedback", "draft", "copied", "translate"];
+  var RES_P = { frac: 0.30, k: 5.0, minN: 5, wTime: 0.5, wUnd: 0.5, minShare: 0.5, bleachR: 0.30, bleachC: -0.25 };
+  var RES_MIN_CELLS = 6;   // app-only: show a shortlist only when at least this many practice cells are testable (so 30% is >= 2)
+  var RES_SCORE = { helped: 1, same: 0, hindered: -1 };
+  function resMean(a) { if (!a.length) return NaN; var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+  // entries (app format) -> rows shaped like rcl.ingest output. firstPerDay=true keeps only the first session per class+date (what the core CSV / Python loader keeps).
+  function resRows(entries, firstPerDay) {
+    var list = entries.slice();
+    if (firstPerDay) {
+      list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.cname < b.cname ? -1 : a.cname > b.cname ? 1 : a.sid - b.sid; });
+      var seen = {};
+      list = list.filter(function (e) { var k = e.cname + "\u0001" + e.date; if (seen[k]) return false; seen[k] = true; return true; });
+    }
+    var out = [];
+    list.forEach(function (e) {
+      if (BANDS.indexOf(e.band) < 0 || SUBJECTS.indexOf(e.subject) < 0 || USES.indexOf(e.use) < 0) return;
+      var tOn = e.use === "teacher" || e.use === "both", sOn = e.use === "students" || e.use === "both";
+      var tc = tOn ? e.t.filter(function (c) { return RES_T.indexOf(c) > -1 || c === "other"; }) : [];
+      var sc = sOn ? e.s.filter(function (c) { return RES_S.indexOf(c) > -1 || c === "other"; }) : [];
+      var mins = tOn && typeof e.mins === "number" && [5, 10, 15, 30, 45, 60].indexOf(e.mins) > -1 ? e.mins : null;
+      var und = sOn && RES_SCORE.hasOwnProperty(e.comp) ? RES_SCORE[e.comp] : null;
+      out.push({ use: e.use, band: e.band, subject: e.subject, t: tc, s: sc, mins: mins, und: und });
+    });
+    return out;
+  }
+  // cells in the same order as the Python MultiIndex (purposes t then s, subject, band)
+  function resTable(rows) {
+    var cells = [], by = {};
+    RES_T.map(function (c) { return "t:" + c; }).concat(RES_S.map(function (c) { return "s:" + c; })).forEach(function (p) {
+      SUBJECTS.forEach(function (sj) { BANDS.forEach(function (gb) {
+        var c = { idx: cells.length, key: p + "|" + sj + "|" + gb, purpose: p, side: p.charAt(0), subject: sj, band: gb, nAi: 0, mins: [], unds: [] };
+        by[c.key] = c; cells.push(c);
+      }); });
+    });
+    var tMins = [], sUnds = [], stuN = {}, teaN = {}, grp = {};
+    rows.forEach(function (r) {
+      var gk = r.subject + "|" + r.band;
+      if (r.use === "students" || r.use === "both") stuN[gk] = (stuN[gk] || 0) + 1;
+      if (r.use === "teacher" || r.use === "both") teaN[gk] = (teaN[gk] || 0) + 1;
+      r.t.forEach(function (c) { if (c === "other") return; var x = by["t:" + c + "|" + gk]; x.nAi++; if (r.mins != null) { x.mins.push(r.mins); tMins.push(r.mins); } });
+      r.s.forEach(function (c) { if (c === "other") return; var x = by["s:" + c + "|" + gk]; x.nAi++; if (r.und != null) { x.unds.push(r.und); sUnds.push(r.und); } });
+      if (r.s.length) (grp[gk] = grp[gk] || []).push(r);
+    });
+    var muT = tMins.length ? resMean(tMins) : 0, muU = sUnds.length ? resMean(sUnds) : 0, P = RES_P;
+    cells.forEach(function (c) {
+      var gk = c.subject + "|" + c.band, den = (c.side === "s" ? stuN : teaN)[gk] || 0;
+      c.rHat = den > 0 ? c.nAi / Math.max(1, den) : 0;
+      c.nTime = c.mins.length; c.nUc = c.unds.length;
+      c.timeMean = resMean(c.mins); c.ucMean = resMean(c.unds);
+      c.timeShrunk = c.side === "t" ? (c.nTime * (isNaN(c.timeMean) ? 0 : c.timeMean) + P.k * muT) / (c.nTime + P.k) : NaN;
+      c.ucShrunk = c.side === "s" ? (c.nUc * (isNaN(c.ucMean) ? 0 : c.ucMean) + P.k * muU) / (c.nUc + P.k) : NaN;
+      c.testable = c.nAi >= P.minN; c.contrast = NaN;
+    });
+    [["t", "timeShrunk", "zTime"], ["s", "ucShrunk", "zUc"]].forEach(function (d) {
+      var ref = cells.filter(function (c) { return c.side === d[0] && c.testable; }).map(function (c) { return c[d[1]]; });
+      var m = ref.length ? resMean(ref) : NaN, sd = 1;
+      if (ref.length > 2) { var ss = 0; ref.forEach(function (v) { ss += (v - m) * (v - m); }); sd = Math.sqrt(ss / ref.length); }
+      sd = sd || 1;
+      cells.forEach(function (c) { var z = (c[d[1]] - m) / sd; c[d[2]] = c.side === d[0] && !isNaN(z) ? z : 0; });
+    });
+    // with/without-understanding contrast, per (subject, band) among student-AI sessions that list at least one purpose
+    Object.keys(grp).forEach(function (gk) {
+      var g = grp[gk];
+      RES_S.forEach(function (code) {
+        var a = [], b = [];
+        g.forEach(function (r) { if (r.und == null) return; (r.s.indexOf(code) > -1 ? a : b).push(r.und); });
+        if (a.length < 3 || b.length < 3) return;
+        var nmin = Math.min(a.length, b.length), x = by["s:" + code + "|" + gk];
+        x.contrast = (resMean(a) - resMean(b)) * nmin / (nmin + P.k); x.withMean = resMean(a); x.withoutMean = resMean(b); x.nWith = a.length; x.nWithout = b.length;
+      });
+    });
+    cells.forEach(function (c) {
+      c.roi = P.wTime * c.zTime + P.wUnd * c.zUc;
+      c.bleached = c.side === "s" && c.testable && c.rHat >= P.bleachR && c.contrast <= P.bleachC;   // NaN contrast -> false
+      c.eligible = c.testable && !c.bleached;
+    });
+    return cells;
+  }
+  function resSlots(n, frac) { return Math.ceil(frac * n - 1e-9); }
+  // exact port of prioritize.select_portfolio (roi, representation=True) on the cells passed in
+  function resSelect(cells, frac, minShare) {
+    var K = resSlots(cells.length, frac), idx = cells.map(function (c, i) { return i; });
+    var elig = idx.filter(function (i) { return cells[i].eligible; });
+    elig = elig.map(function (i) { return [i, cells[i].roi]; }).sort(function (a, b) { return b[1] - a[1] || a[0] - b[0]; }).map(function (x) { return x[0]; });
+    var chosen = {}, order = [];
+    function pick(i, why) { if (order.length < K && !chosen.hasOwnProperty(i)) { chosen[i] = why; order.push(i); } }
+    var strata = {}, skeys = [];
+    elig.forEach(function (i) { var k = cells[i].subject + "|" + cells[i].band; if (!strata[k]) { strata[k] = i; skeys.push(k); } });
+    skeys.sort(function (a, b) { var x = a.split("|"), y = b.split("|"); return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0; });
+    skeys.forEach(function (k) { pick(strata[k], "stratum"); });
+    ["subject", "band"].forEach(function (dim) {
+      var sizes = {}; cells.forEach(function (c) { sizes[c[dim]] = (sizes[c[dim]] || 0) + 1; });
+      Object.keys(sizes).sort().forEach(function (val) {
+        var need = Math.ceil(minShare * frac * sizes[val]), have = order.filter(function (i) { return cells[i][dim] === val; }).length;
+        for (var j = 0; j < elig.length; j++) {
+          var i = elig[j]; if (cells[i][dim] !== val) continue;
+          if (have >= need) break;
+          if (!chosen.hasOwnProperty(i)) { pick(i, dim + "_deficit"); have++; }
+        }
+      });
+    });
+    elig.forEach(function (i) { pick(i, "global"); });
+    return { K: K, selected: order.map(function (i) { return cells[i]; }), reasons: order.map(function (i) { return chosen[i]; }) };
+  }
+  // full app computation. universe "tested" (app default): K and representation are over the teacher's own testable cells;
+  // universe "all": identical to Python on all 306 cells (used for parity checks).
+  function resCompute(entries, opts) {
+    opts = opts || {};
+    var rows = resRows(entries, !!opts.firstPerDay), cells = resTable(rows);
+    var testable = cells.filter(function (c) { return c.testable; });
+    var pool = opts.universe === "all" ? cells : testable;
+    var sel = resSelect(pool, RES_P.frac, RES_P.minShare);
+    return { rows: rows, cells: cells, testable: testable, flagged: cells.filter(function (c) { return c.bleached; }), K: sel.K, selected: sel.selected, reasons: sel.reasons, ready: testable.length >= RES_MIN_CELLS };
+  }
+  window.RCLRes = { rows: resRows, table: resTable, select: resSelect, compute: resCompute, params: RES_P, minCells: RES_MIN_CELLS };
+
+  /* ---------- Resilience view ---------- */
+  function resLabel(p) { var side = p.charAt(0), c = p.slice(2); return labelOf(side === "t" ? T_PURPOSES : S_PURPOSES, c); }
+  function f2(x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(2); }
+  function viewResil() {
+    var R = resCompute(D.entries, { firstPerDay: false }), P = RES_P;
+    var out = ['<div class="stack">' + BANNER + '<div class="head"><div class="brand">AI Class Log</div><h1>Resilience</h1><p class="muted small">Two experimental views built from your own entries. Both only suggest where to look.</p></div>'];
+    out.push('<div class="hint stack-sm" role="note"><b>Please read first</b><span>Based only on your own logs on this device. Not validated on real classrooms. Impressions, not measures of learning. Small samples are noisy.</span>' +
+      '<span class="small">This is not an evaluation of you or your students and is never a reason to ban anything. Class labels and scores are not offered here because they did not pass our synthetic-data tests.</span></div>');
+    var sRows = R.rows.filter(function (r) { return r.use === "students" || r.use === "both"; }), scored = sRows.filter(function (r) { return r.und != null; }).length;
+    var tRows = R.rows.filter(function (r) { return r.use === "teacher" || r.use === "both"; }), timed = tRows.filter(function (r) { return r.mins != null; }).length;
+    out.push('<div class="card stack-sm"><div class="stats"><div class="stat"><b>' + R.rows.length + '</b><span>Entries used</span></div><div class="stat"><b>' + sRows.length + '</b><span>With student AI use (' + scored + ' with an impression)</span></div><div class="stat"><b>' + tRows.length + '</b><span>With teacher AI use (' + timed + ' with minutes)</span></div></div></div>');
+    if (!R.rows.length) {
+      out.push('<div class="card empty stack-sm"><h2>Not enough data yet</h2><p class="muted">Log a few weeks of sessions, with student purposes, an understanding impression and minutes saved, and this page starts to fill in. It needs at least ' + P.minN + ' entries for the same use, subject and grade band before it says anything.</p><button class="btn ghost" data-a="tab" data-v="log">Go to Log</button></div></div>');
+      return out.join("");
+    }
+
+    /* (a) watch list */
+    var sCells = R.cells.filter(function (c) { return c.side === "s" && c.nAi > 0; }), groups = {};
+    sCells.forEach(function (c) { var k = c.subject + "|" + c.band; (groups[k] = groups[k] || []).push(c); });
+    var gk = Object.keys(groups).sort(), checked = 0;
+    var gInfo = gk.map(function (k) {
+      var cs = groups[k], fl = cs.filter(function (c) { return c.bleached; }), ok = cs.some(function (c) { return c.testable && !isNaN(c.contrast); });
+      if (ok) checked++;
+      var near = cs.slice().sort(function (a, b) { return b.nAi - a.nAi; })[0];
+      return { k: k, cells: cs, fl: fl, ok: ok, near: near, n: sRows.filter(function (r) { return r.subject + "|" + r.band === k; }).length };
+    });
+    out.push('<div class="stack-sm"><h2>Watch list</h2><p class="small muted">Where extra support may help: student AI use is common but your impressions of understanding are weaker than in your other student-AI sessions in the same subject and grade band.</p></div>');
+    if (!gInfo.length) {
+      out.push('<div class="card stack-sm"><p><b>Not enough data yet</b></p><p class="small muted">No sessions with student AI use and purposes ticked. Nothing can be checked.</p></div>');
+    } else {
+      if (R.flagged.length) {
+        gInfo.filter(function (g) { return g.fl.length; }).forEach(function (g) {
+          var p0 = g.k.split("|");
+          out.push('<div class="card stack-sm"><h3>' + esc(p0[0]) + ', grades ' + esc(p0[1]) + '</h3><p class="small muted">Extra support may help with:</p>' + g.fl.map(function (c) {
+            return '<div class="stack-sm" style="border-top:1px solid var(--line);padding-top:8px"><div class="tags"><span class="tag warn">' + esc(resLabel(c.purpose)) + '</span></div>' +
+              '<p class="small">Ticked in ' + c.nAi + ' of ' + g.n + ' student-AI sessions (' + Math.round(100 * c.rHat) + '%). Average impression (+1 helped, 0 no difference, −1 got in the way): <b>' + c.withMean.toFixed(2) + '</b> when this was ticked (' + c.nWith + ' rated) against <b>' + c.withoutMean.toFixed(2) + '</b> otherwise (' + c.nWithout + ' rated). Adjusted gap ' + f2(c.contrast) + '.</p></div>';
+          }).join("") + '<p class="small muted">Possible next steps: talk with students about how they use AI for this, model a worked example, or add a short check where students explain the idea in their own words.</p></div>');
+        });
+      } else if (checked) {
+        out.push('<div class="card stack-sm"><p><b>Nothing stands out so far</b></p><p class="small muted">' + pl(checked, "subject and grade group") + ' had enough data to check. This is not proof that all is well, only that no pattern crossed the bar yet.</p></div>');
+      } else {
+        out.push('<div class="card stack-sm"><p><b>Not enough data yet</b></p><p class="small muted">A subject and grade group can be checked once one student use is ticked in at least ' + P.minN + ' sessions and at least 3 sessions with and 3 without it carry an understanding impression. Keep logging; the progress list below shows how close each group is.</p></div>');
+      }
+      out.push('<details class="card" data-did="res-cov"' + (S.open["res-cov"] ? " open" : "") + '><summary style="min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer">How much data each group has</summary><div class="stack-sm">' + gInfo.map(function (g) {
+        var p0 = g.k.split("|"), st = g.fl.length ? "Flagged" : g.ok ? "Checked" : "Thin";
+        var pct = g.near ? Math.min(100, Math.round(100 * g.near.nAi / P.minN)) : 0;
+        return '<div class="bar"><div class="t">' + esc(p0[0]) + ', ' + esc(p0[1]) + ' <span class="muted small">(' + pl(g.n, "student-AI session") + ')</span></div><div class="n small">' + st + '</div><div class="track"><i style="width:' + pct + '%"></i></div>' +
+          (g.ok ? "" : '<div class="small muted" style="grid-column:1/-1">Not enough data yet. Most-ticked use: ' + esc(resLabel(g.near.purpose)) + ' in ' + g.near.nAi + ' of ' + P.minN + ' sessions needed.</div>') + '</div>';
+      }).join("") + '</div></details>');
+    }
+
+    /* (b) portfolio */
+    out.push('<div class="stack-sm"><h2>Practices worth a closer look</h2><p class="small muted">A rough shortlist (about the top 30%) of uses by subject and grade band that look promising in your own entries. Teacher uses are ranked on minutes saved, student uses on understanding impressions; the two are not directly comparable. Uses on the watch list are left out.</p></div>');
+    if (!R.ready) {
+      var nearC = R.cells.filter(function (c) { return c.nAi > 0 && !c.testable; }).sort(function (a, b) { return b.nAi - a.nAi; }).slice(0, 3);
+      out.push('<div class="card stack-sm"><p><b>Not enough data yet</b></p><p class="small muted">A use needs at least ' + P.minN + ' entries in the same subject and grade band before it can be ranked, and a shortlist needs at least ' + RES_MIN_CELLS + ' such uses. You have ' + R.testable.length + ' so far.</p>' +
+        (nearC.length ? '<p class="small muted">Closest: ' + nearC.map(function (c) { return esc(resLabel(c.purpose)) + ' in ' + esc(c.subject) + ', ' + esc(c.band) + ' (' + c.nAi + ' of ' + P.minN + ')'; }).join("; ") + '.</p>' : "") + '</div>');
+    } else {
+      out.push('<div class="card stack-sm"><p class="small muted">Showing ' + R.selected.length + ' of ' + R.testable.length + ' uses with enough data.</p>' + R.selected.slice().sort(function (a, b) { return b.roi - a.roi || a.idx - b.idx; }).map(function (c, i) {
+        var m = c.side === "t" ? (c.nTime ? "Teacher use. Minutes saved averaged " + Math.round(c.timeMean) + " (" + c.nTime + " reported)." : "Teacher use. No minutes reported yet.")
+          : (c.nUc ? "Student use. " + Math.round(100 * c.unds.filter(function (u) { return u > 0; }).length / c.nUc) + "% of " + c.nUc + " impressions were “helped”." : "Student use. No impressions rated yet.");
+        return '<div class="stack-sm" style="' + (i ? "border-top:1px solid var(--line);padding-top:8px" : "") + '"><div class="row between"><b>' + esc(resLabel(c.purpose)) + '</b><span class="tag">' + esc(c.subject) + ', ' + esc(c.band) + '</span></div><p class="small muted">' + esc(m) + ' In ' + pl(c.nAi, "entry").replace(/entrys$/, "entries") + '.</p></div>';
+      }).join("") + '</div>');
+    }
+    out.push('<p class="small muted">Computed on this device from ' + pl(R.rows.length, "entry").replace(/entrys$/, "entries") + '. Nothing is sent anywhere.</p></div>');
+    return out.join("");
+  }
+
   /* ---------- render + events ---------- */
   function render() {
     var app = document.getElementById("app");
-    app.innerHTML = S.tab === "log" ? viewLog() : S.tab === "history" ? viewHistory() : S.tab === "insights" ? viewInsights() : viewSetup();
-    document.getElementById("tabs").innerHTML = [["log", "Log", ICON.log], ["history", "History", ICON.hist], ["insights", "Insights", ICON.ins], ["setup", "Setup", ICON.set]].map(function (t) {
+    app.innerHTML = S.tab === "log" ? viewLog() : S.tab === "history" ? viewHistory() : S.tab === "insights" ? viewInsights() : S.tab === "resil" ? viewResil() : viewSetup();
+    document.getElementById("tabs").innerHTML = [["log", "Log", ICON.log], ["history", "History", ICON.hist], ["insights", "Insights", ICON.ins], ["resil", "Resilience", ICON.res], ["setup", "Setup", ICON.set]].map(function (t) {
       return '<button class="tab" data-a="tab" data-v="' + t[0] + '"' + (S.tab === t[0] ? ' aria-current="page"' : "") + '>' + t[2] + '<span>' + t[1] + '</span></button>';
     }).join("");
   }
