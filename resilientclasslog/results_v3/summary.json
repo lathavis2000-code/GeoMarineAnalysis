@@ -1,0 +1,2104 @@
+{
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "primary_cell": "ext_r50_w10",
+  "cells": {
+    "ext_r20_w00": {
+      "rate": 0.2,
+      "wrong": 0.0,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.39281346148083596,
+          "ci95": [
+            0.34084232825538724,
+            0.4447845947062847
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.11046539667229323,
+          "ci95": [
+            0.07758687965242157,
+            0.14334391369216487
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.49064938464991137,
+          "ci95": [
+            0.3783372365001429,
+            0.6029615327996798
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.4630494508238633,
+          "ci95": [
+            0.36377252104974933,
+            0.5623263805979772
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.22474154896873366,
+          "ci95": [
+            0.13450568488596942,
+            0.3149774130514979
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.0,
+          "recovery": 0.0
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "ADOPT-CONDITIONAL",
+        "recovery": "KEEP-EXPERIMENTAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.7108461287767208,
+          true
+        ],
+        "C1 mean F1 avoidance": [
+          0.7438898027683782,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.8010242177949582,
+          true
+        ],
+        "C1 mean F1 recovery": [
+          0.5876243657668263,
+          false
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5325777670605256,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5909090909090909,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9814946547705169,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r20_w10": {
+      "rate": 0.2,
+      "wrong": 0.1,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.34464913770772415,
+          "ci95": [
+            0.286094053335073,
+            0.4032042220803753
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.1096318623904831,
+          "ci95": [
+            0.08612045931511605,
+            0.13314326546585015
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.45535665292243543,
+          "ci95": [
+            0.34703496771591785,
+            0.5636783381289531
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.35274440417027786,
+          "ci95": [
+            0.18507440295262395,
+            0.5204144053879318
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.22584635603045894,
+          "ci95": [
+            0.13588350325276494,
+            0.31580920880815294
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.006944444444444444,
+          "recovery": 0.006944444444444444
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "ADOPT-CONDITIONAL",
+        "recovery": "KEEP-EXPERIMENTAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.662681805003609,
+          false
+        ],
+        "C1 mean F1 avoidance": [
+          0.7085970710409024,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.6907191711413728,
+          true
+        ],
+        "C1 mean F1 recovery": [
+          0.5887291728285516,
+          false
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5226870830319107,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5909090909090909,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9819528172976449,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r20_w20": {
+      "rate": 0.2,
+      "wrong": 0.2,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.25743384214126114,
+          "ci95": [
+            0.16981066677065,
+            0.3450570175118723
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.10759504862953136,
+          "ci95": [
+            0.08478595138621164,
+            0.13040414587285107
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.4027780496293242,
+          "ci95": [
+            0.33389568231757005,
+            0.4716604169410783
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.1919969440540928,
+          "ci95": [
+            -0.021831022823828372,
+            0.40582491093201395
+          ],
+          "n_pos": 4,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.17752653274036662,
+          "ci95": [
+            0.0632531420874659,
+            0.2917999233932673
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.006944444444444444,
+          "recovery": 0.006944444444444444
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "DROP",
+        "recovery": "KEEP-EXPERIMENTAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.5754665094371461,
+          false
+        ],
+        "C1 mean F1 avoidance": [
+          0.656018467747791,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.5299717110251878,
+          false
+        ],
+        "C1 mean F1 recovery": [
+          0.5404093495384593,
+          false
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5131942769873804,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5818181818181818,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9833875894220722,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r50_w00": {
+      "rate": 0.5,
+      "wrong": 0.0,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.4457996168684524,
+          "ci95": [
+            0.37512725990923407,
+            0.5164719738276707
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.10533638775018091,
+          "ci95": [
+            0.07228200706625734,
+            0.13839076843410447
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.6063440294536655,
+          "ci95": [
+            0.4524827215963538,
+            0.7602053373109772
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.4902323037359757,
+          "ci95": [
+            0.313979421769926,
+            0.6664851857020254
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.240822517415716,
+          "ci95": [
+            0.13930447829062895,
+            0.3423405565408031
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.0,
+          "recovery": 0.0
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "ADOPT-CONDITIONAL",
+        "recovery": "ADOPT-CONDITIONAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.7638322841643373,
+          true
+        ],
+        "C1 mean F1 avoidance": [
+          0.8595844475721324,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.8282070707070707,
+          true
+        ],
+        "C1 mean F1 recovery": [
+          0.6037053342138088,
+          true
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5321236235029339,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5954545454545455,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9829877019532192,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r50_w10": {
+      "rate": 0.5,
+      "wrong": 0.1,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.4002879451776642,
+          "ci95": [
+            0.311095793020016,
+            0.4894800973353124
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.09962703962703964,
+          "ci95": [
+            0.0762993373868469,
+            0.12295474186723239
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.5815553795029431,
+          "ci95": [
+            0.4294007854992556,
+            0.7337099735066306
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.39337216009120135,
+          "ci95": [
+            0.1511847775514353,
+            0.6355595426309674
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.22593629593884829,
+          "ci95": [
+            0.13517271427239513,
+            0.31669987760530144
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.006944444444444444,
+          "recovery": 0.006944444444444444
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "ADOPT-CONDITIONAL",
+        "recovery": "KEEP-EXPERIMENTAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.7183206124735491,
+          true
+        ],
+        "C1 mean F1 avoidance": [
+          0.8347957976214099,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.7313469270622963,
+          true
+        ],
+        "C1 mean F1 recovery": [
+          0.5888191127369411,
+          false
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5119604533397637,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5772727272727274,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9822522305280926,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r50_w20": {
+      "rate": 0.5,
+      "wrong": 0.2,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.2998437828923473,
+          "ci95": [
+            0.2091806836952375,
+            0.3905068820894571
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.10748573265814647,
+          "ci95": [
+            0.08018133649690835,
+            0.1347901288193846
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.5642440942969211,
+          "ci95": [
+            0.37944688541319815,
+            0.7490413031806441
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.19734323637925338,
+          "ci95": [
+            -0.029166479160279785,
+            0.4238529519187866
+          ],
+          "n_pos": 4,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.13794401800086747,
+          "ci95": [
+            0.012311123295937837,
+            0.2635769127057971
+          ],
+          "n_pos": 4,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.0,
+          "recovery": 0.0
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "DROP",
+        "recovery": "KEEP-EXPERIMENTAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.6178764501882322,
+          false
+        ],
+        "C1 mean F1 avoidance": [
+          0.817484512415388,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.5353180033503484,
+          false
+        ],
+        "C1 mean F1 recovery": [
+          0.5008268347989602,
+          false
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5098263805160357,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5863636363636363,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9835262438710716,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r80_w00": {
+      "rate": 0.8,
+      "wrong": 0.0,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.4698882082205852,
+          "ci95": [
+            0.41208643753528995,
+            0.5276899789058804
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.10995257615947271,
+          "ci95": [
+            0.07318773456287728,
+            0.14671741775606814
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.6228663239264606,
+          "ci95": [
+            0.4594224070866887,
+            0.7863102407662325
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.4984169066574208,
+          "ci95": [
+            0.3252389887243854,
+            0.6715948245904562
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.28838139407787444,
+          "ci95": [
+            0.18058474722490342,
+            0.39617804093084547
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.0,
+          "recovery": 0.020833333333333332
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "ADOPT-CONDITIONAL",
+        "recovery": "ADOPT-CONDITIONAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.78792087551647,
+          true
+        ],
+        "C1 mean F1 avoidance": [
+          0.8761067420449274,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.8363916736285159,
+          true
+        ],
+        "C1 mean F1 recovery": [
+          0.6512642108759672,
+          true
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5486697210835142,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5818181818181818,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9829716260750744,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r80_w10": {
+      "rate": 0.8,
+      "wrong": 0.1,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.41908140487108547,
+          "ci95": [
+            0.3532015311352706,
+            0.48496127860690036
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.10457760630174424,
+          "ci95": [
+            0.08332533951027302,
+            0.12582987309321547
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.6063440294536655,
+          "ci95": [
+            0.4524827215963538,
+            0.7602053373109772
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.37806984198920485,
+          "ci95": [
+            0.1734906059261359,
+            0.5826490780522737
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.27283034317038635,
+          "ci95": [
+            0.18501762952878184,
+            0.3606430568119908
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.006944444444444444,
+          "recovery": 0.020833333333333332
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "ADOPT-CONDITIONAL",
+        "recovery": "ADOPT-CONDITIONAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.7371140721669704,
+          true
+        ],
+        "C1 mean F1 avoidance": [
+          0.8595844475721324,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.7160446089602999,
+          true
+        ],
+        "C1 mean F1 recovery": [
+          0.635713159968479,
+          true
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5292460413150069,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5818181818181818,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.98246724539828,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r80_w20": {
+      "rate": 0.8,
+      "wrong": 0.2,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.30278321201119074,
+          "ci95": [
+            0.25456318305503334,
+            0.35100324096734814
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "spearman_theta": {
+          "mean_diff": 0.11028052407362754,
+          "ci95": [
+            0.08623879254656598,
+            0.1343222556006891
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.5987261156214659,
+          "ci95": [
+            0.4547123987272126,
+            0.7427398325157193
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.14280595922848244,
+          "ci95": [
+            0.007081745397802208,
+            0.27853017305916267
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": 0.16681756118362384,
+          "ci95": [
+            0.05592272744067195,
+            0.27771239492657573
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.020833333333333332,
+          "recovery": 0.006944444444444444
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "ADOPT-CONDITIONAL",
+        "resistance": "KEEP-EXPERIMENTAL",
+        "recovery": "KEEP-EXPERIMENTAL",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (2 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.6208158793070757,
+          false
+        ],
+        "C1 mean F1 avoidance": [
+          0.8519665337399326,
+          true
+        ],
+        "C1 mean F1 resistance": [
+          0.4807807261995774,
+          false
+        ],
+        "C1 mean F1 recovery": [
+          0.5297003779817165,
+          false
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5218712322160599,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5772727272727274,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9828932561691182,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    },
+    "ext_r00_w00": {
+      "rate": 0.0,
+      "wrong": 0.0,
+      "paired": {
+        "macro_f1": {
+          "mean_diff": 0.08946491890573939,
+          "ci95": [
+            0.024911179203997602,
+            0.15401865860748118
+          ],
+          "n_pos": 5,
+          "passed": false
+        },
+        "spearman_theta": {
+          "mean_diff": 0.10806848324089709,
+          "ci95": [
+            0.0748877714816529,
+            0.14124919500014127
+          ],
+          "n_pos": 5,
+          "passed": true
+        },
+        "jaccard_oracle": {
+          "mean_diff": 0.011601437940331716,
+          "ci95": [
+            -0.03858010982626857,
+            0.061782985706932
+          ],
+          "n_pos": 3,
+          "passed": false
+        },
+        "f1_avoidance": {
+          "mean_diff": 0.03812548194308533,
+          "ci95": [
+            -0.07660239786251602,
+            0.1528533617486867
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "f1_resistance": {
+          "mean_diff": 0.4451033601179214,
+          "ci95": [
+            0.3310512131901844,
+            0.5591555070456584
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "f1_recovery": {
+          "mean_diff": -0.2148340853437886,
+          "ci95": [
+            -0.29175029037072986,
+            -0.13791788031684732
+          ],
+          "n_pos": 0,
+          "passed": null
+        },
+        "spearman_U_adj": {
+          "mean_diff": 0.07886800036566263,
+          "ci95": [
+            0.041876757406958835,
+            0.11585924332436642
+          ],
+          "n_pos": 5,
+          "passed": null
+        },
+        "gain_captured": {
+          "mean_diff": -0.01654703530745939,
+          "ci95": [
+            -0.09403273239206877,
+            0.06093866177714999
+          ],
+          "n_pos": 2,
+          "passed": null
+        },
+        "bleached_precision": {
+          "mean_diff": 0.07715617715617715,
+          "ci95": [
+            -0.09245252380708141,
+            0.2467648781194357
+          ],
+          "n_pos": 3,
+          "passed": null
+        },
+        "bleached_recall": {
+          "mean_diff": 0.07833333333333337,
+          "ci95": [
+            -0.028097062365915387,
+            0.18476372903258212
+          ],
+          "n_pos": 3,
+          "passed": null
+        }
+      },
+      "null": {
+        "rates": {
+          "avoidance": 0.0,
+          "resistance": 0.0,
+          "recovery": 0.0
+        },
+        "bleached_frac": 0.0032679738562091504,
+        "split_half": 0.22666666666666666
+      },
+      "null_limits_ok": {
+        "avoidance": true,
+        "resistance": true,
+        "recovery": true,
+        "portfolio": true
+      },
+      "component_status": {
+        "avoidance": "DROP",
+        "resistance": "ADOPT-CONDITIONAL",
+        "recovery": "DROP",
+        "resilience_score": "KEEP-EXPERIMENTAL",
+        "portfolio_roi": "DROP"
+      },
+      "verdict": "V-C partial (1 of 3 paired criteria pass)",
+      "criteria_ext": {
+        "C1 mean ARR macro F1": [
+          0.40749758620162424,
+          false
+        ],
+        "C1 mean F1 avoidance": [
+          0.2913659000615522,
+          false
+        ],
+        "C1 mean F1 resistance": [
+          0.7830781270890164,
+          true
+        ],
+        "C1 mean F1 recovery": [
+          0.1480487314543042,
+          false
+        ],
+        "C2 min Spearman(score, theta)": [
+          0.5375693272244997,
+          false
+        ],
+        "C2 mean top30 precision": [
+          0.5954545454545455,
+          true
+        ],
+        "C3 median Dirichlet Spearman": [
+          0.9815227875572703,
+          true
+        ],
+        "C3 median Dirichlet top30 Jaccard": [
+          0.8723404255319149,
+          true
+        ],
+        "C4 representation satisfied all seeds": [
+          true,
+          true
+        ],
+        "C4 min gain captured": [
+          0.4711202623259967,
+          false
+        ],
+        "C4 seeds beating naive time-only": [
+          5,
+          true
+        ],
+        "C4 seeds above random p95": [
+          5,
+          true
+        ],
+        "C4 mean Jaccard with oracle": [
+          0.3795159601790569,
+          false
+        ],
+        "C4 mean frac truly bleached in portfolio": [
+          0.002173913043478261,
+          true
+        ],
+        "C5 mean bleached precision": [
+          0.8818181818181818,
+          true
+        ],
+        "C5 mean bleached recall": [
+          0.7641666666666668,
+          true
+        ],
+        "C6 structured split-half Jaccard": [
+          0.39792759811825384,
+          false
+        ],
+        "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+          5,
+          true
+        ],
+        "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+          0.6957464633207494,
+          true
+        ],
+        "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+          0.6156257535567881,
+          true
+        ]
+      }
+    }
+  },
+  "csv_only_criteria": {
+    "C1 mean ARR macro F1": [
+      0.31803266729588486,
+      false
+    ],
+    "C1 mean F1 avoidance": [
+      0.25324041811846687,
+      false
+    ],
+    "C1 mean F1 resistance": [
+      0.33797476697109496,
+      false
+    ],
+    "C1 mean F1 recovery": [
+      0.36288281679809276,
+      false
+    ],
+    "C2 min Spearman(score, theta)": [
+      0.4271601961257134,
+      false
+    ],
+    "C2 mean top30 precision": [
+      0.48636363636363633,
+      false
+    ],
+    "C3 median Dirichlet Spearman": [
+      0.9740937223695845,
+      true
+    ],
+    "C3 median Dirichlet top30 Jaccard": [
+      0.8333333333333334,
+      true
+    ],
+    "C4 representation satisfied all seeds": [
+      true,
+      true
+    ],
+    "C4 min gain captured": [
+      0.4995921355299971,
+      false
+    ],
+    "C4 seeds beating naive time-only": [
+      5,
+      true
+    ],
+    "C4 seeds above random p95": [
+      5,
+      true
+    ],
+    "C4 mean Jaccard with oracle": [
+      0.3679145222387252,
+      false
+    ],
+    "C4 mean frac truly bleached in portfolio": [
+      0.006521739130434782,
+      true
+    ],
+    "C5 mean bleached precision": [
+      0.8046620046620048,
+      true
+    ],
+    "C5 mean bleached recall": [
+      0.6858333333333333,
+      true
+    ],
+    "C6 structured split-half Jaccard": [
+      0.5039836300545384,
+      true
+    ],
+    "S1 seeds with pipeline >= time_only_constrained (SECONDARY)": [
+      4,
+      true
+    ],
+    "S2 mean Spearman(U_adj, theta) (SECONDARY)": [
+      0.6168784629550867,
+      true
+    ],
+    "S2 min Spearman(U_adj, theta) (SECONDARY)": [
+      0.5518733942947427,
+      true
+    ]
+  },
+  "robustness": "robust",
+  "min_rate_P1_by_wrong": {
+    "w=0.00": 0.2,
+    "w=0.10": 0.2,
+    "w=0.20": 0.2
+  }
+}

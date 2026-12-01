@@ -1,0 +1,2 @@
+purpose,subject,grade_band,n_ai,time_mean,n_time,uc_mean,n_uc,side,r_hat,time_shrunk,uc_shrunk,testable,z_time,z_uc,roi,ai_use_share,uc_contrast,bleached,eligible,pareto,selected,reason
+s:study,World languages,9-12,114,14.12621359223301,103,-0.43478260869565216,92,s,0.3475609756097561,14.180911215631623,-0.4091836227053381,True,-1.3612028992151195,-1.5535362567631168,-1.4573695779891183,0.3475609756097561,-0.28842549203373946,True,False,False,False,

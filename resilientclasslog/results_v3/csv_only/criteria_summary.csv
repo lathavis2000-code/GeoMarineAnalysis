@@ -1,0 +1,27 @@
+criterion,name,value,threshold,passed
+C1,mean ARR macro F1,0.31803266729588486,>=0.70,False
+C1,mean F1 avoidance,0.25324041811846687,>=0.60,False
+C1,mean F1 resistance,0.33797476697109496,>=0.60,False
+C1,mean F1 recovery,0.36288281679809276,>=0.60,False
+C2,"min Spearman(score, theta)",0.4271601961257134,>=0.60,False
+C2,mean top30 precision,0.48636363636363633,>=0.50,False
+C3,median Dirichlet Spearman,0.9740937223695845,>=0.90,True
+C3,median Dirichlet top30 Jaccard,0.8333333333333334,>=0.70,True
+C4,representation satisfied all seeds,True,True,True
+C4,min gain captured,0.4995921355299971,>=0.60,False
+C4,seeds beating naive time-only,5,>=4,True
+C4,seeds above random p95,5,=5,True
+C4,mean Jaccard with oracle,0.3679145222387252,>=0.50,False
+C4,mean frac truly bleached in portfolio,0.006521739130434782,<=0.05,True
+C5,mean bleached precision,0.8046620046620048,>=0.60,True
+C5,mean bleached recall,0.6858333333333333,>=0.60,True
+C6,structured split-half Jaccard,0.5039836300545384,>=0.40,True
+C6,[null_seed_4199] null ARR flag rate avoidance,0.013888888888888888,<=0.10,True
+C6,[null_seed_4199] null ARR flag rate resistance,0.034722222222222224,<=0.10,True
+C6,[null_seed_4199] null ARR flag rate recovery,0.0,<=0.10,True
+C6,[null_seed_4199] null flagged bleached frac,0.0032679738562091504,<=0.05,True
+C6,[null_seed_4199] null split-half Jaccard,0.29577464788732394,<=0.30,True
+S1,seeds with pipeline >= time_only_constrained (SECONDARY),4,>=4,True
+S2,"mean Spearman(U_adj, theta) (SECONDARY)",0.6168784629550867,>=0.60,True
+S2,"min Spearman(U_adj, theta) (SECONDARY)",0.5518733942947427,>=0.50,True
+S4,[null_seed_4199] max null ARR flag rate (SECONDARY),0.034722222222222224,<=0.05,True

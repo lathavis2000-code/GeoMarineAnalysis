@@ -1,0 +1,12 @@
+criterion,name,value,threshold,passed
+C1,ARR macro F1,0.6933347037360603,>=0.70,False
+C2,"Spearman(score, theta)",0.6225182863113898,>=0.60,True
+C3,weight-sensitivity Spearman median,0.9847640864882246,>=0.90,True
+C3,weight-sensitivity top30 Jaccard median,0.8333333333333334,>=0.70,True
+C4,representation satisfied,True,True,True
+C4,gain captured,0.5461802897295108,>=0.60,False
+C4,gain > naive time-only,0.14569969481364198,>0,True
+C4,gain > random p95,0.3530462290886077,>0,True
+C4,frac truly bleached in portfolio,0.0,<=0.05,True
+C5,bleached precision,1.0,>=0.60,True
+C5,bleached recall,0.6875,>=0.60,True
