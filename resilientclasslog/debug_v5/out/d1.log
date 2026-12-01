@@ -1,0 +1,14 @@
+/home/user/GeoMarineAnalysis/resilientclasslog/src/rcl/forecast_v5.py:318: RuntimeWarning: overflow encountered in exp
+  lo, hi, k, mm = sigmoid(a)[ci], sigmoid(b)[ci], np.exp(r)[ci], m[ci]
+/home/user/GeoMarineAnalysis/resilientclasslog/src/rcl/forecast_v5.py:331: RuntimeWarning: invalid value encountered in multiply
+  g[5 + 2 * C:5 + 3 * C] = np.bincount(ci, com * k, C)
+/home/user/GeoMarineAnalysis/resilientclasslog/src/rcl/forecast_v5.py:332: RuntimeWarning: invalid value encountered in multiply
+  g[5 + 3 * C:5 + 4 * C] = -np.bincount(ci, com * (t - mm) * k, C)
+default done 257
+/home/user/GeoMarineAnalysis/resilientclasslog/src/rcl/forecast_v5.py:318: RuntimeWarning: overflow encountered in exp
+  lo, hi, k, mm = sigmoid(a)[ci], sigmoid(b)[ci], np.exp(r)[ci], m[ci]
+/home/user/GeoMarineAnalysis/resilientclasslog/src/rcl/forecast_v5.py:331: RuntimeWarning: invalid value encountered in multiply
+  g[5 + 2 * C:5 + 3 * C] = np.bincount(ci, com * k, C)
+/home/user/GeoMarineAnalysis/resilientclasslog/src/rcl/forecast_v5.py:332: RuntimeWarning: invalid value encountered in multiply
+  g[5 + 3 * C:5 + 4 * C] = -np.bincount(ci, com * (t - mm) * k, C)
+amended done 245
