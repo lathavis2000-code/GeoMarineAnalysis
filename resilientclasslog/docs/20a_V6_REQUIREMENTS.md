@@ -1,0 +1,22 @@
+# v6 requirements (from the user, verbatim intent) and shared brief for all v6 agents
+
+Screenshots the user sent of the v5 app (open them with the Read tool): /tmp/claude-0/-home-user-GeoMarineAnalysis/5be1362a-3052-58c8-ab69-ae3adc068b39/images/1.png (Forecast screen, SYNTHETIC demo, 12 wk) and images/2.png (Resilience "Now" screen). Observed problems: in 1.png the legends do not match the marks (the forecast card shows a slashed ghost circle; the history charts use grey dots+line with no legend; the "Mix of impressions" bar has no label for what the hatching means); in 2.png the donut ("AI in lessons") has overlapping hatch patterns and same-colour purple slices, "By subject" bars are all the same purple with patterns, "How it seemed" shows four bars (all / little / half / most) with unclear labels, and "Where" shows grey boxes with ratios like 6/8 whose meaning is unclear.
+
+## The user's requirements (draft plan from the user)
+1. Simple UX with visuals and less text: 35 to 50 words per page.
+2. Buttons, choice menus and labels with minimal text but clear vocabulary.
+3. Page design modelled on AI Class Log v5 (starter/ai_class_log_v5_proposed.html): same shell, tabs, tokens, log flow.
+4. The forecast visuals are not clear: the legends do not match the graphs. Fix them; use different colours for clarity.
+5. Resilience visuals are cluttered with the same colour: use different colours for different subjects; a different colour for "AI in lessons"; the pie chart looks overlapping, so use other clear charts so overlapping is prevented. "How it seemed": it is not clear what the four bars are, and the labelling is unclear. Fix.
+6. The model chosen should clearly forecast the future effect of AI in the classroom. Fix the graphs so legends and graphs match. Requirements: fix the MINIMUM AMOUNT OF DATA needed for forecasting; if data is not available, let the user generate synthetic data, as in the previous version.
+7. Agents for each task: plan, design, code, test, debug, fix, revise, rerun, summarize.
+
+## Lead decisions on the user's behalf (reversible; record them in the fix log)
+- Honesty rule stays: v5's registered test FAILED for all four forecast targets (docs/16). A forecast may be shown on REAL data only if the v6 model gets a registered verdict of ADOPT or KEEP-EXPERIMENTAL on fresh seeds (pre-registered BEFORE any code or evaluation). The synthetic demo may show the forecast visual with a SYNTHETIC ribbon in every case, and if the registered verdict is DROP-FORECAST the demo must also carry the tag 'illustration, model not validated'. No causal wording anywhere; 'impressions, not test scores' stays visible.
+- The v6 model is chosen from the candidates in docs/ (approaches 1-3 outlined by the lead): (1) a calibrated trailing-average / recent-share baseline as a product with an honest predictive band, (2) forecasting at a pooled level (all of the teacher's classes, or school/district pooling) instead of per class, (3) the effect model repaired for false alarms (shrinkage plus a permutation-calibrated claim rule). The planner picks and pre-registers; the pre-registration must define the MINIMUM DATA rule (weeks, sessions, ratings) from evidence on development seeds, not from the evaluation seeds.
+- Seeds: v5 used 6001-6003/6099 (dev) and 6101-6105/6199 (registered); v6 must use NEW seeds: dev 7001-7003 and null 7099; registered 7101-7105 and null 7199 (never analysed before the registered run).
+- Visual rules: colour is never the only cue (also shape, pattern or a direct text label); light and dark themes; colour-blind-safe palettes; a direct-labelled legend that matches exactly the marks drawn; no overlapping marks or hatches that cancel each other; at most 35-50 visible words per screen (count visible text excluding chart axis tick labels and aria text); 390 px and desktop; no libraries, inline SVG; network-free.
+- Everything is research-prototype, SYNTHETIC-data tested, not validated on real classrooms.
+
+## Handoff files (v6)
+20_V6_PLAN.md and 20b_V6_PREREGISTRATION.md (planner), 21_V6_DESIGN.md (designer), 22_V6_BUILD_NOTES.md (coder), 23_V6_TEST_REPORT.md (tester), 24_V6_DEBUG_REPORT.md (debugger), 25_V6_FIX_LOG.md (fixer), 26_V6_RESULTS.md (reviser/rerunner), 27_V6_SUMMARY.md (summary). Agents work in resilientclasslog/; no commit/push (the lead commits); no runaway processes; report failures faithfully; never loosen a threshold after seeing results.
