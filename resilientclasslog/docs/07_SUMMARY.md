@@ -1,45 +1,42 @@
-# AI ResilientClassLog: a plain-language summary
+# AI ResilientClassLog: a plain-language summary (updated after v4)
 
 **SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.**
 
 ## What it is
-Conservation scientists find "resilient" coral reefs, the ones that avoid damage, resist it, or bounce back, and then protect the best 30% by 2030 (the "30x30" goal). This prototype borrows that approach for classrooms facing AI. It looks for classrooms that show:
-- **Avoidance:** long stretches of deliberately AI-free work.
-- **Resistance:** the teacher uses AI for prep, and students' learning stays steady.
-- **Recovery:** a class flags a concern and then flags things going well again.
+Conservation scientists look for "resilient" coral reefs, the ones that avoid damage, resist it, or bounce back, and then protect the best 30% by 2030 ("30x30"). This prototype borrows that idea as a design metaphor for classrooms facing AI. It is not the coral study's method: the coral paper (a preprint we read in full) trains machine-learning models on about 45,000 field surveys and solves a spatial optimisation. We have no real-data model; our rules are our own.
 
-It also gives each class a resilience score and picks a "top 30%" portfolio of practices (a purpose, such as lesson planning, in a subject and grade band). It flags a "bleached" zone: heavy student AI use where teachers report worse understanding. The suggested response there is targeted professional development, not bans.
+The prototype looks for classrooms that show:
+- **Avoidance:** deliberate stretches of AI-free work.
+- **Resistance:** the teacher uses AI for prep and students' understanding stays steady.
+- **Recovery:** a class flags a concern, then later things going well again.
 
-## What goes in
-The real AI Class Log CSV export: 11 columns (date, class, grades 6-8 or 9-12, subject, who used AI, purposes, minutes saved, understanding, a good/concern flag, a short note). It is teacher-side and has no student identifiers. The tool checks the file and rejects bad rows. Everything else is worked out from those columns.
+It also tries to flag a "bleached" zone (heavy student AI use with weaker understanding, answered with support, never bans) and to shortlist a top-30% set of practices (a purpose, such as lesson planning, in a subject and grade band).
+
+## What goes in, and the app
+Input is the AI Class Log CSV export: 11 columns (date, class, grades 6-8 or 9-12, subject, who used AI, purposes, minutes saved, understanding impression, good/concern flag, note). Teacher-side, no student identifiers.
+
+We built a **proposed v2 of the app** (not tested with teachers) with optional class context tags, resilience chips, minutes and understanding for every AI session, task type, and several sessions per class per day. The loader reads its extended export. The v2 app also has a **Resilience tab** that runs on the device and shows only the two parts that passed testing (a watch list and a practice shortlist), plus a clearly labelled **testing sandbox** that makes 100 fake classrooms in memory and prints what the tab finds against what was planted.
 
 ## What the fake-data tests showed
-All data was made by a model we wrote, with a pattern planted in it. The tests only show whether the tool can find what we hid. Criteria were set in advance and never loosened. Five fake datasets plus one with no pattern:
+All data came from a generator we wrote, with patterns planted in it, so every test is partly circular. Criteria were fixed in advance and never loosened. Four rounds:
 
-- **Did well:** the "bleached" zone (84% of flags correct, 68% of planted cases found, no false alarms on the no-pattern data). The practice portfolio beat random picks in all 5 datasets. Rankings did not swing with different weightings.
-- **Failed, plainly:**
-  - **Sorting classes into Avoidance/Resistance/Recovery.** Score 0.33 against a 0.70 target. When it flags a class it is usually right, but it misses most of them.
-  - **The resilience score.** It follows the planted "true resilience" only loosely (correlation as low as 0.36 against a 0.60 target).
-  - **Portfolio overlap with the ideal picks:** 0.44 against 0.50.
-  - **No-pattern check:** 0.305 against a limit of 0.30, a very narrow miss.
-- **Weak:** the portfolio is only barely better than simply ranking by minutes saved. The app records minutes only for teacher use and understanding only for student use, so each practice is scored on one measure.
-- Adding extra class details (class size, policy and so on) helped a little (0.33 to 0.44) but did not fix the sorting.
-
-An earlier version also failed on the sorting and the score. The code and the fake-data generator were tuned together on practice datasets, so finding planted patterns is partly circular.
+- **Round 1-2 (the 11 columns only):** the watch list worked (84% of flags correct, 68% of planted cases found, nothing on the no-pattern data) and the shortlist beat a random pick. Sorting classes into Avoidance/Resistance/Recovery failed (score 0.33 vs 0.70) and the resilience score tracked the planted truth only loosely (0.36 vs 0.60).
+- **Round 3 (adding the new app fields):** class sorting improved a lot (+0.40) and the score a little (+0.10), and this held across tagging rates. The sorting gain depends on teachers using the chips. The score gain comes from the non-chip fields. The shortlist did not improve. The original pass targets still failed narrowly.
+- **Round 4 (new shortlist method):** a per-group optimiser with an evidence gate and uncertainty penalty. It matched the truly best practices much better (overlap 0.47 vs 0.36 for the old method, near the estimated ceiling of 0.47) and selected nothing on the no-pattern data. But on classrooms it had not seen, it was no better than simply ranking by minutes saved (and less stable), and it still misses the original 0.50 target. Verdict: experimental, not ready for the app.
 
 ## What it does not show
-Nothing about real classrooms. It does not show that AI helps or harms learning, that any teacher is good or bad, or that the labels mean anything in practice. Understanding in the log is a teacher's impression, not a measure of learning.
+Nothing about real classrooms: not that AI helps or harms learning, not that any teacher is good or bad, not that the labels mean anything in practice. Understanding is a teacher's impression, not a measure of learning. Gains in the fake-data tests depend on assumptions we made up, including how often teachers would tag things correctly.
 
-## Proposed app changes (not made; the app owner decides)
-- Add one-time, coarse class tags (class size, IEP share, district policy, testing pressure, prep time, device access). Keep them optional and class-level.
-- Add optional tags for AI-free-by-design, redesigned assessment and "tried a new workflow", plus a "resolved the earlier concern?" question.
-- Record both minutes saved and understanding for every AI session, add a task type, and allow more than one session per class per day.
+## Where it stands
+- Worth keeping for further work: the watch list, the paired minutes-and-understanding fields, and (conditionally) the Avoidance and Resistance labels.
+- Experimental: Recovery, the resilience score, the v4 shortlist.
+- Dropped for now: the v3 shortlist.
 
 ## Next steps for a real pilot
-1. Recruit **3-5 teachers** for **2-3 weeks** of normal logging. This is a feasibility check (does the data load, is it usable, how much effort), not a test of effects.
-2. Collect **anonymised CSV exports** and merge them into one file. Remove or code class names and check notes for names. Run the validator first.
-3. Expect thin data: the tool compares classes with peers and needs roughly 100 classrooms to be trustworthy. A pilot of this size can only test the workflow, and the labels should not be taken as findings.
-4. **Ethics and privacy:** get ethics and school or district approval before collecting anything. Use informed, voluntary consent, with the option to withdraw. Keep data on school-approved storage and keep the logs free of student identifiers. Never use results to evaluate teachers or students, or as grounds for bans.
+1. **3-5 teachers, 2-3 weeks** of normal logging: a feasibility check (does it load, is it usable, how much effort), not a test of effects.
+2. Merge **anonymised exports**. Code class names, check notes for names, run the validator first.
+3. Expect thin data. Trustworthy comparison needs roughly 100 classrooms; a small pilot can only test the workflow, and its labels should not be read as findings.
+4. **Ethics and privacy:** approval from the school or district first, informed voluntary consent with the right to withdraw, school-approved storage, no student identifiers, and never use results to evaluate teachers or students or to justify bans.
 5. Edit the hard-coded "SYNTHETIC" labels before showing any real-data output.
 
-Full numbers: `docs/06_REVISE_RERUN_PUBLISH.md`. App proposals: `docs/05b_APP_CHANGES_PROPOSED.md`.
+Full numbers: `docs/06_REVISE_RERUN_PUBLISH.md` (round 2), `docs/10c_V3_RESULTS.md` (round 3), `docs/11c_V4_RESULTS.md` (round 4). App: `docs/08_APP_V2_BUILD_NOTES.md`, `docs/05b_APP_CHANGES_PROPOSED.md`.
