@@ -6,6 +6,9 @@ The pipeline input contract is the exact export of the user's app:
 Also accepted: the v2 EXTENDED export = those 11 columns, then (each optional, in order)
   session_id,task_type,arr_tags,assessment_mode,concern_resolved,tool_problem,schema_version
 (see docs/09_LOADER_EXTENSION.md). The 11-column behaviour is unchanged.
+v5 (docs/13_V5_PLAN.md section 3.1): the full 18-column header followed by 4 more columns
+  ai_intensity,result_vs_usual,result_basis,policy_change   (22 columns; 19-21 are rejected)
+`weekly_table(df)` aggregates a loaded v5 (or older) log into the rows the forecast models read.
 
 Design: malformed ROWS are reported and rejected (severity "error"); fixable
 oddities are reported and cleaned (severity "warning"). A wrong HEADER raises.
@@ -29,7 +32,18 @@ REAL_COLUMNS = ["date", "class", "grades", "subject", "ai_use", "teacher_purpose
 EXT_COLUMNS = ["session_id", "task_type", "arr_tags", "assessment_mode", "concern_resolved",
                "tool_problem", "schema_version"]
 TASK_TYPES = ("lesson_prep", "differentiation", "practice", "brainstorming", "feedback", "assessment",
-              "foundational_work")
+              "foundational_work", "quiz", "project")      # v5 adds quiz, project
+# v5 extension: 4 columns appended AFTER the 18 (docs/13 section 3.1). Kept separate from EXT_COLUMNS so the
+# 18-column constants used by the v3/v4 code (REAL_COLUMNS + EXT_COLUMNS) are unchanged.
+V5_COLUMNS = ["ai_intensity", "result_vs_usual", "result_basis", "policy_change"]
+FULL_COLUMNS_V5 = REAL_COLUMNS + EXT_COLUMNS + V5_COLUMNS
+SCHEMA_VERSIONS = ("v2-proposed-1", "v5-proposed-1")
+INTENSITY = ("little", "half", "most")
+RESULTS = ("worse", "same", "better")
+RESULT_BASES = ("usual", "ai_free")
+RESULT_TASKS = ("assessment", "quiz", "project")
+DOSE_NAMES = INTENSITY
+DOSE_VALUE = {"little": 0.15, "half": 0.5, "most": 0.85}
 ARR_TAGS = ("ai_free_by_design", "redesigned_assessment", "tried_new_workflow")
 ASSESS_MODES = ("traditional", "redesigned")
 YES_NO = ("yes", "no")
@@ -118,6 +132,40 @@ def _check_ext(r, flag, line, issue):
     return out
 
 
+def _check_v5(r, use, task, line, issue):
+    """Validate the 4 v5 columns of one row (problems are warnings: the field is blanked)."""
+    out = dict(ai_intensity="", result_vs_usual="", result_basis="", policy_change="")
+    it = r.get("ai_intensity", "")
+    if it and it not in INTENSITY:
+        issue(line, "ai_intensity", "warning", "bad_ai_intensity", f"{it!r} not in {INTENSITY}; set blank"); it = ""
+    if it and use not in ("students", "both"):
+        issue(line, "ai_intensity", "warning", "intensity_without_student_use",
+              f"ai_intensity present but ai_use={use!r}; dropped"); it = ""
+    out["ai_intensity"] = it
+    res = r.get("result_vs_usual", "")
+    if res and res not in RESULTS:
+        issue(line, "result_vs_usual", "warning", "bad_result_vs_usual", f"{res!r} not in {RESULTS}; set blank"); res = ""
+    if res and task not in RESULT_TASKS:
+        issue(line, "result_vs_usual", "warning", "result_without_assessed_task",
+              f"result_vs_usual present but task_type is not in {RESULT_TASKS}; dropped"); res = ""
+    out["result_vs_usual"] = res
+    bas = r.get("result_basis", "")
+    if bas and bas not in RESULT_BASES:
+        issue(line, "result_basis", "warning", "bad_result_basis", f"{bas!r} not in {RESULT_BASES}; set blank"); bas = ""
+    if bas and not res:
+        issue(line, "result_basis", "warning", "basis_without_result",
+              "result_basis present but no result_vs_usual; dropped"); bas = ""
+    out["result_basis"] = bas
+    pc = r.get("policy_change", "")
+    if pc and pc not in POLICIES:
+        issue(line, "policy_change", "warning", "bad_policy_change", f"{pc!r} not in {POLICIES}; set blank"); pc = ""
+    out["policy_change"] = pc
+    sv = r.get("schema_version", "")
+    if sv and sv not in SCHEMA_VERSIONS:
+        issue(line, "schema_version", "warning", "unknown_schema_version", f"{sv!r} not in {SCHEMA_VERSIONS} (kept)")
+    return out
+
+
 def read_ai_class_log(src, allow_k5: bool = False):
     """Read and validate a real-format AI Class Log.
 
@@ -142,9 +190,14 @@ def read_ai_class_log(src, allow_k5: bool = False):
         raise HeaderError("empty file") from None
     hdr = [h.strip() for h in header]
     n_ext = len(hdr) - len(REAL_COLUMNS)
-    if hdr != REAL_COLUMNS + EXT_COLUMNS[:max(n_ext, 0)]:
+    # accepted: 11 columns, any leading part (12-17, as before) or all of the 7 v2 extension columns (18),
+    # or all 22 (v5). 19, 20 and 21 columns are rejected (a v5 file carries all four new columns).
+    if len(hdr) < len(REAL_COLUMNS) or len(hdr) > len(FULL_COLUMNS_V5) or hdr != FULL_COLUMNS_V5[:len(hdr)] \
+            or len(hdr) in (19, 20, 21):
         raise HeaderError(f"header mismatch: got {header}, expected {REAL_COLUMNS} "
-                          f"(optionally followed by a leading part of {EXT_COLUMNS})")
+                          f"(optionally followed by a leading part of {EXT_COLUMNS}, or all of those and then "
+                          f"all of {V5_COLUMNS})")
+    v5 = len(hdr) == len(FULL_COLUMNS_V5)
     extended = n_ext > 0
     all_cols = hdr
     issues, rows = [], []
@@ -206,6 +259,8 @@ def read_ai_class_log(src, allow_k5: bool = False):
         ext = _check_ext(r, flag, line, issue) if extended else {}
 
         use = r["ai_use"]
+        if v5:
+            ext.update(_check_v5(r, use, ext["task_type"], line, issue))
         t_ok, s_ok = use in ("teacher", "both"), use in ("students", "both")
         tc, sc = _split_codes(r["teacher_purposes"]), _split_codes(r["student_purposes"])
         for codes, allowed, col, ok_side in ((tc, T_CODES, "teacher_purposes", t_ok),
@@ -251,6 +306,8 @@ def read_ai_class_log(src, allow_k5: bool = False):
             "understanding", "und_score", "flag", "note", "line"]
     if extended:
         cols += EXT_COLUMNS                      # absent optional columns are filled with defaults
+    if v5:
+        cols += V5_COLUMNS
     df = pd.DataFrame(rows, columns=cols)
     n_dup = 0
     if len(df):
@@ -275,6 +332,14 @@ def read_ai_class_log(src, allow_k5: bool = False):
         df["week"] = ((df["date"] - t0).dt.days // 7 + 1).astype(int)
         df["classroom_id"] = df["class"]
         df["grade_band"] = df["grades"]
+        if v5:
+            # one policy_change per class and date (warn, keep the first)
+            pcd = df[df.policy_change != ""].duplicated(["class", "date"], keep="first")
+            for ix in pcd[pcd].index:
+                issue(int(df.at[ix, "line"]), "policy_change", "warning", "multiple_policy_change",
+                      "second policy_change for the same class and date dropped")
+                df.at[ix, "policy_change"] = ""
+            df["week_index"] = week_index(df["date"])
     iss = pd.DataFrame(issues, columns=["line", "column", "severity", "code", "message"])
     rej = int((iss.severity == "error").sum()) if len(iss) else 0
     rep = LoadReport(issues=iss, n_rows_read=n_read, n_rows_kept=len(df), n_rows_rejected=n_read - len(df),
@@ -331,3 +396,78 @@ def read_context(src, log: pd.DataFrame | None = None):
 def join_context(log: pd.DataFrame, ctx: pd.DataFrame) -> pd.DataFrame:
     """Join ctx_* columns onto the log by class (left join; unmatched classes get NaN)."""
     return log.merge(ctx.reset_index(), on="class", how="left")
+
+
+# ----------------------------------------------------------------------------------------------------------
+# v5: week index and the aggregated table the forecast models read (docs/13 sections 2 and 3.2)
+# ----------------------------------------------------------------------------------------------------------
+IMP_CATS = ("hindered", "same", "helped")
+RES_CATS = ("worse", "same", "better")
+RES_DOSES = ("free",) + INTENSITY            # "free" = no student AI (ai_use none or teacher-only)
+RES_BASES = ("usual", "ai_free", "unk")       # "unk" = result present, basis blank
+IMP_COLS = [f"imp_{d}_{k}" for d in INTENSITY for k in IMP_CATS]
+RES_COLS = [f"res_{b}_{d}_{k}" for b in RES_BASES for d in RES_DOSES for k in RES_CATS]
+TABLE_COLS = (["class", "cell", "week", "n", "y", "n_teacher", "int_little", "int_half", "int_most"]
+              + IMP_COLS + [f"imp_nodose_{k}" for k in IMP_CATS] + RES_COLS
+              + [f"res_nodose_{k}" for k in RES_CATS] + ["policy_change"])
+
+
+def week_index(dates) -> pd.Series:
+    """Whole calendar (ISO, Monday-start) weeks since the first log: 0 for the first log's week."""
+    d = pd.to_datetime(pd.Series(dates).reset_index(drop=True))
+    mon = d - pd.to_timedelta(d.dt.weekday, unit="D")
+    return ((mon - mon.min()).dt.days // 7).astype(int)
+
+
+def weekly_table(df: pd.DataFrame, t0=None) -> pd.DataFrame:
+    """Aggregate one teacher's loaded log into one row per (class, week).
+
+    `df` is the output of `read_ai_class_log` for ONE teacher (11, 18 or 22 columns; absent v2/v5 columns are
+    treated as blank). `week` = whole ISO weeks since the teacher's first log (or since `t0`, a date).
+    Columns (see TABLE_COLS): n sessions; y student-AI sessions (ai_use students|both); n_teacher teacher-only
+    sessions; int_* intensity answers among student-AI sessions; imp_<dose>_<cat> impressions of student-AI
+    sessions by answered intensity (unsure/blank excluded) and imp_nodose_* for impressions without an
+    intensity answer; res_<basis>_<dose>_<cat> result chips by basis (blank basis = unk) and dose (free = no
+    student AI) and res_nodose_* for student-AI sessions with a result but no intensity; policy_change.
+    """
+    if df is None or len(df) == 0:
+        return pd.DataFrame(columns=TABLE_COLS).astype({c: int for c in TABLE_COLS if c not in ("class", "cell", "policy_change")})
+    d = df.copy()
+    for c, dflt in (("ai_intensity", ""), ("result_vs_usual", ""), ("result_basis", ""), ("policy_change", ""),
+                    ("understanding", "")):
+        if c not in d.columns:
+            d[c] = dflt
+    dates = pd.to_datetime(d["date"])
+    mon = dates - pd.to_timedelta(dates.dt.weekday, unit="D")
+    ref = (pd.Timestamp(t0) - pd.Timedelta(days=pd.Timestamp(t0).weekday())) if t0 is not None else mon.min()
+    d["week"] = ((mon - ref).dt.days // 7).astype(int)
+    d["cell"] = d["subject"].astype(str) + "|" + d["grades"].astype(str)
+    stu = d["ai_use"].isin(["students", "both"])
+    d["_y"] = stu.astype(int)
+    d["_nt"] = (d["ai_use"] == "teacher").astype(int)
+    for it in INTENSITY:
+        d[f"int_{it}"] = (stu & (d["ai_intensity"] == it)).astype(int)
+    und = d["understanding"]
+    for it in INTENSITY:
+        for k in IMP_CATS:
+            d[f"imp_{it}_{k}"] = (stu & (d["ai_intensity"] == it) & (und == k)).astype(int)
+    for k in IMP_CATS:
+        d[f"imp_nodose_{k}"] = (stu & (d["ai_intensity"] == "") & (und == k)).astype(int)
+    has_res = d["result_vs_usual"] != ""
+    basis = d["result_basis"].where(d["result_basis"] != "", "unk")
+    dose = np.where(~stu, "free", d["ai_intensity"].where(d["ai_intensity"] != "", "nodose"))
+    for b in RES_BASES:
+        for ds in RES_DOSES:
+            for k in RES_CATS:
+                d[f"res_{b}_{ds}_{k}"] = (has_res & (basis == b) & (dose == ds) & (d["result_vs_usual"] == k)).astype(int)
+    for k in RES_CATS:
+        d[f"res_nodose_{k}"] = (has_res & (dose == "nodose") & (d["result_vs_usual"] == k)).astype(int)
+    d["_n"] = 1
+    sumcols = (["_n", "_y", "_nt"] + [f"int_{i}" for i in INTENSITY] + IMP_COLS
+               + [f"imp_nodose_{k}" for k in IMP_CATS] + RES_COLS + [f"res_nodose_{k}" for k in RES_CATS])
+    g = d.groupby(["class", "cell", "week"], sort=True)
+    out = g[sumcols].sum().reset_index()
+    out = out.rename(columns={"_n": "n", "_y": "y", "_nt": "n_teacher"})
+    pol = d[d.policy_change != ""].groupby(["class", "week"])["policy_change"].first()
+    out["policy_change"] = [pol.get((c, w), "") for c, w in zip(out["class"], out["week"])]
+    return out[TABLE_COLS]

@@ -1,4 +1,4 @@
-"""CLI: python -m rcl.cli {generate,analyze,all,validate} [--seed ...] [--out ...] [--legacy | --extended | --portfolio-v4]
+"""CLI: python -m rcl.cli {generate,analyze,all,validate} [--seed ...] [--out ...] [--legacy | --extended | --portfolio-v4 | --v5]
 
 Default = v2: the pipeline reads the REAL AI Class Log CSV format (docs/00b). `--legacy` runs the v1
 pipeline on the original synthetic schema (kept so the original results remain reproducible).
@@ -68,6 +68,25 @@ def _analyze_v4(a):
               round(v["mean_oracle_jaccard_v4"], 3), round(v["mean_oracle_jaccard_v3"], 3))
     if "null" in summ:
         print("null false-select rate:", summ["null"]["v4_selected_frac"], "split-half:", summ["null"]["blocked"]["v4"]["stability"])
+    print(DISCLAIMER)
+
+
+def _gen_v5(a):
+    from .synth_v5 import generate_all
+    from .evaluate_v5 import check_registered
+    check_registered(list(a.seed) + ([a.null_seed] if a.null_seed >= 0 else []), a.final)
+    generate_all(a.out, seeds=a.seed, null_seed=a.null_seed if a.null_seed >= 0 else None, n_teachers=a.n_teachers)
+    print(f"generated v5 longitudinal data: {len(a.seed)} structured + {int(a.null_seed >= 0)} null in {a.out}")
+    print(DISCLAIMER)
+
+
+def _analyze_v5(a):
+    from .evaluate_v5 import analyze
+    mode = "select" if a.select else "all"
+    res = analyze(a.out, a.results, a.seed, a.null_seed if a.null_seed >= 0 else None, mode=mode, final=a.final,
+                  B=a.boot_draws, workers=a.workers, max_teachers=a.max_teachers)
+    if "confirmation" in res:
+        print("verdicts:", res["confirmation"]["verdict"])
     print(DISCLAIMER)
 
 
@@ -144,7 +163,16 @@ def main(argv=None):
         p.add_argument("--with-context", action="store_true", help="--extended: also use the optional context file")
         p.add_argument("--portfolio-v4", action="store_true",
                        help="v4 practice portfolio (docs/11_PREREGISTRATION_V4.md); defaults to the DEV seeds 9201-9203 / 9299, data_v4/dev, results_v4/dev")
-        p.add_argument("--final", action="store_true", help="--portfolio-v4: allow the registered evaluation seeds 5101-5105 / 5199")
+        p.add_argument("--final", action="store_true",
+                       help="--portfolio-v4: allow the registered evaluation seeds 5101-5105 / 5199; --v5: allow 6101-6105 / 6199")
+        p.add_argument("--v5", action="store_true",
+                       help="v5 longitudinal forecasting (docs/13-14b); DEV seeds 6001-6003 / 6099, data_v5/dev, results_v5/dev; "
+                            "the registered seeds 6101-6105 / 6199 are refused unless --final")
+        p.add_argument("--select", action="store_true", help="--v5 analyze: selection window only (calibration step)")
+        p.add_argument("--workers", type=int, default=1, help="--v5 analyze: worker processes")
+        p.add_argument("--boot-draws", type=int, default=None, help="--v5 analyze: bootstrap draws B (default 200)")
+        p.add_argument("--max-teachers", type=int, default=None, help="--v5 analyze: only the first N teachers per world (smoke)")
+        p.add_argument("--n-teachers", type=int, default=60, help="--v5 generate: teachers per world")
     v = sub.add_parser("validate", help="validate an AI Class Log CSV and print the load report")
     v.add_argument("file")
     v.add_argument("--allow-k5", action="store_true")
@@ -152,6 +180,17 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "validate":
         return _validate(a)
+    if getattr(a, "v5", False):
+        from .synth_v5 import DEV_SEEDS, DEV_NULL, REG_SEEDS, REG_NULL
+        a.seed = a.seed or (REG_SEEDS if a.final else DEV_SEEDS)
+        a.out = a.out or ("data_v5/eval" if a.final else "data_v5/dev")
+        a.results = a.results or ("results_v5/final" if a.final else "results_v5/dev")
+        a.null_seed = (REG_NULL if a.final else DEV_NULL) if a.null_seed is None else a.null_seed
+        if a.cmd in ("generate", "all"):
+            _gen_v5(a)
+        if a.cmd in ("analyze", "all"):
+            _analyze_v5(a)
+        return
     if getattr(a, "portfolio_v4", False):
         from .pipeline_v4 import DEV_SEEDS, DEV_NULL
         a.seed = a.seed or DEV_SEEDS
