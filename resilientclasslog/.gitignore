@@ -1,0 +1,2 @@
+# regenerable synthetic data (deterministic): python -m rcl.cli generate --extended --grid all
+resilientclasslog/data_v3/
