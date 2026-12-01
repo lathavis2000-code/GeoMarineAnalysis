@@ -1,0 +1,185 @@
+# 20b V6 PRE-REGISTRATION (written BEFORE any v6 code, then frozen)
+
+SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning. Teacher impressions are not test scores. Association, not causation.
+
+Status: frozen on writing. The coder records `sha256(docs/20b_V6_PREREGISTRATION.md)` in `docs/22_V6_BUILD_NOTES.md` before writing any `src/` code. Changes are allowed ONLY as dated amendments appended in section 15; nothing above section 15 is edited. The only amendment whose content is pre-announced is Amendment M (section 15.1: numbers fixed from development seeds). Habit carried from docs/10, 11, 14b: thresholds, seeds and rules are never loosened after seeing results; failures are reported as prominently as passes.
+
+Companions: `docs/20a_V6_REQUIREMENTS.md` (user requirements and lead decisions), `docs/20_V6_PLAN.md` (work plan, user-facing definition, agents). Predecessors: `docs/14b_V5_PREREGISTRATION.md`, `docs/16_V5_RESULTS.md`.
+
+## 0. Why v6 exists, and what v5 taught (the design follows from these)
+v5 registered four forecast targets and all four came out DROP-FORECAST (docs/16). Lessons that change the design:
+1. **Gain over baselines was small or nil** for an S-curve usage model (U-A +0.008 nats at h=4) and the usage model lost to a trailing mean in the null world (N4 -0.032). v6 does not carry the S-curve forward; the product is a calibrated recent-share predictive, with richer models only as challengers.
+2. **Data per forecasting unit was too thin**: the unit was teacher x subject-band cell (about 12 sessions per 4 weeks, G1 cleared in 17% of E-IMP units, 0% of E-RES). v6 forecasts at the **teacher's pooled level** (all classes) first; per-cell forecasts are a secondary, optional target.
+3. **The one target with real skill (E-IMP, +0.04) died on null-world claim guards** (false dose-response 0.078 vs 0.05 on 9 of 115 teachers; false level label 0.138 vs 0.10 on 9 of 65 cells). Causes: claim thresholds were fixed posterior probabilities, not calibrated; and the null world was too small to test a 5% limit. v6 (a) separates the forecast band from the claims (a failed claim type disables that claim, not the forecast), (b) calibrates every claim by permutation, (c) uses a null world big enough that a 5% limit is testable (section 7).
+4. **The per-unit own-history gate G2 chose losers** (gated d -0.029 for U-A, P2 failed everywhere). v6 has NO own-history gate; the only gate is a static minimum-data rule (section 5) plus freshness plus the registered verdict.
+5. **Coverage was judged on the latent rate and calibrated on selection data that did not transfer** (U-B .731 at selection, .906 at confirmation). v6 judges coverage on the OBSERVED outcome (what the teacher will see in the log), by exact discrete randomised PIT, with tighter bands and a per-world check.
+6. **Results were not broken down by curve family.** v6 reports skill by usage family and dose family (descriptive, section 9).
+7. **The E-RES (result chip) stream is too sparse to forecast** (1 of 1579 units shown). It is NOT a v6 forecast target; it stays a descriptive chart.
+8. **HOD (Hill dose-response) did not beat LIN-D in log score and recovered shape poorly** (label accuracy .30). v6 drops shape words ("levels off", "best in the middle"); dose claims are the sign of a linear dose slope only.
+
+## 1. What is tested, and what is not
+Tested: whether a closed-form or small-model predictive of what a teacher will LOG over the next 4 and 8 weeks (share of sessions with student AI use; share of rated student-AI sessions rated helped / same / got in the way; share "most of the lesson" among student-AI sessions) (a) has an honest predictive band, (b) does or does not beat equally well calibrated naive baselines, (c) stays quiet in a world with no trend and no effect, and (d) from how much logged data on, it can be trusted (the minimum-data rule).
+Not tested: anything about real classrooms, learning, or causes. Generator, candidates and baselines come from one author; truth is partly shaped like the candidates (docs/14b section 9 applies unchanged). The forecast target is what teachers report, never student learning.
+
+## 2. Seeds and data (no registered seed has been generated or looked at)
+- Development (dev; used for calibration, selection, learning curves, minimum-data rule; never evidence of performance): structured **7001, 7002, 7003** with 60 teachers each; null **7099** with 150 teachers.
+- Registered (analysed once, after everything is frozen): structured **7101, 7102, 7103, 7104, 7105** with **100 teachers each (500 teachers)**; null **7199** with **450 teachers**. These teacher counts are arguments of the existing `generate_world(seed, null, n_teachers)`, not generator changes. They are larger than v5's 60 so that margins and 5% limits are testable (sections 6-7).
+- Generator: `synth_v5.generate_world` with its amendments (A1 null class baseline u_c = 0, teacher bias sd 0.15 in null; 14b section 1.1 and 14c section 3 interpretations) **byte-for-byte unchanged** (sha256 of `synth_v5.py` recorded; the coder adds only a thin v6 wrapper and `--n-teachers`). Each world: teachers x 3 classes, T = 40 weeks, weeks 18-19 no sessions, observation layer and dropout as v5. Same seed gives identical output.
+- `src/rcl/forecast_v5.py`, `evaluate_v5.py`, `synth_v5.py` are FROZEN: v6 may import them (for the M3 ordinal bootstrap and the generator) but never edit them (hash checked before and after the registered run).
+- The CLI refuses seeds 7101-7105 and 7199 without `--final`. No agent may generate, load, plot or score these seeds before the registered run. The planner has not.
+- "School" for pooling (M2b): simulated school = teachers `i // 15` (about 5 districts of 3 teachers). In the real app a school prior would be an externally supplied aggregate, see section 8.
+
+## 3. Targets (all about what the teacher will log, pooled over classes unless stated)
+Notation: at origin o (forecasts use weeks <= o only), the target block for horizon h in {4, 8} is weeks o+h-3 ... o+h (4 weeks, pooled counts). Week t = whole weeks since the teacher's first log. Counts are taken from `weekly_table`.
+- **V-USE** "AI in lessons": y = sessions with student AI use (ai_use in {students, both}), n = logged sessions, teacher pooled over all classes. Quantity: share y/n of the block.
+- **V-IMP** "how it seemed" (the headline "effect" target): among student-AI sessions with an impression (helped / same / got in the way; unsure and blank excluded), counts (r_hind, r_same, r_help); quantities: share helped, share same, share in the way, and net = helped minus in the way.
+- **V-HEAVY** "most of the lesson": among student-AI sessions with an intensity answer, share answered "most".
+- **V-USE-C, V-IMP-C** (secondary, optional): the same as V-USE and V-IMP for one cell (subject x grade band), shown per cell. If not implemented by the coder these are DROP by default (never shown).
+- NOT a target: result-vs-usual (E-RES), policy shock covariates (the recorded `policy_change` is not used in v6 forecasts; unrecorded shocks are a failure mode, section 11).
+Unit of analysis (pooled targets): teacher x origin x horizon x target. Evaluable when the target block has n >= 1 (usage), >= 1 rating (V-IMP), >= 1 intensity answer (V-HEAVY). Units lost to dropout or an empty block are counted and reported by origin (survivor bias).
+
+## 4. Candidates, baselines, and calibration (fixed before running)
+All forecasts are full predictive distributions of the OBSERVED block counts conditional on the block's actual size (n_B sessions, or R_B ratings): Beta-binomial (usage, heavy) and Dirichlet-multinomial (impressions) for closed-form models; an exact ensemble mixture for M3. For the app the same distribution is evaluated at the expected block size (median weekly size over the last 6 weeks x 4); the displayed band is the central 80% of the predicted observed SHARE (not of the latent rate).
+
+Common ingredients (closed form, identical in Python and JS):
+- Decay weights for a week at lag k = o - t: w_k = 0.5^(k / H), H the half-life in weeks (H = inf means weight 1 for all history).
+- Decayed counts: a = sum w y_t, b = sum w (n_t - y_t) (usage and heavy); a_j = sum w c_{t,j} for the three impression categories j.
+- Reference share from all history: pi_all = (Y + 1) / (N + 2) (binary) or (C_j + 1) / (R + 3) (three categories), summing all weeks <= o with weight 1.
+- Posterior parameters before capping: alpha = kappa * pi_all + a, beta = kappa * (1 - pi_all) + b (binary); alpha_j = kappa * pi_all_j + a_j (three categories). kappa is the prior strength in pseudo-sessions.
+- **Concentration cap phi_h**: the total concentration alpha + beta (or sum of alpha_j) is replaced by min(alpha + beta, phi_h), keeping the mean. phi_h is separate for h = 4 and h = 8. It is the "calibration" knob: it represents real week-to-week drift and within-class clustering that raw counts hide. Without it a trailing average is overconfident.
+
+Candidates:
+- **M1 recent-share predictive (the product candidate)**: the ingredients above at the teacher's pooled level. Grid: H in {3, 6, 12, inf}; kappa in {2, 6, 20}; phi_h in {8, 16, 32, 64, 128, inf} (separate for h = 4, 8).
+- **M2a pooled-level (all of the teacher's classes)**: bottom-up pooling. For each cell c compute the decayed share with the same H, shrink it to the teacher's pooled decayed share pi_T: pi_c = (a_c + kappa_p * pi_T) / (n_c_eff + kappa_p); the pooled forecast mean is sum_c omega_c pi_c, omega_c = the cell's share of sessions (or of ratings, or of intensity answers) over the last 8 weeks; concentration = min(sum of cell effective sizes, phi_h). Grid: M1's H and kappa, plus kappa_p in {3, 10, 30}, phi_h as above. Meaning: a cell that logs more recently or more often counts for what it is, and thin cells borrow from the teacher.
+- **M2b school-prior variant (simulated school pooling)**: M1 (or M2a if it wins its comparison) with reference share pi_ref = (Y + kappa_s * pi_school) / (N + kappa_s), where pi_school = pooled all-history share of the OTHER teachers of the same simulated school at weeks <= o (leave-one-out), instead of pi_all; kappa_s in {0, 5, 15, 40} (0 = no school information = M1). Purpose: the cold start and the minimum-data rule. Allowed in the app only with an externally supplied aggregate prior (section 8); research-only otherwise.
+- **M3 repaired effect model (V-IMP only; also supplies the effect claims)**: the v5 ordinal-logit family (`forecast_v5.Ordinal`, LIN-D variant: no Hill shape, because v5 showed no log-score gain from the shape and poor label recovery) with stronger shrinkage and no new tuning: cell level u_c ~ N(mu_u, 0.6^2) (v5: 0.8); drift s_c ~ N(mu_s, 0.2^2), mu_s ~ N(0, 0.15^2) (v5: 0.4, 0.3), forecast drift contribution capped at +-0.75 logits (v5: 1.5); dose slope beta ~ N(0, 0.75^2) (v5: 1.5); other priors as v5. Predictive: weighted-likelihood bootstrap B = 200 as v5 (mulberry32, FNV-1a seed rule), cell forecasts mixed to the teacher level with weights = each cell's share of rated sessions over the last 12 weeks, dose mix as v5 `dose_mix`. Interval inflation c in {1, 1.25, 1.5, 2.0} chosen by maximum mean log score on the dev selection window. All constants above are fixed here and are NOT tuned.
+- NOT carried forward: HLC, RW2, HOD, FRD (reported nowhere in v6 verdicts; the v5 numbers stay in docs/16). Anyone may re-run them descriptively on the registered seeds only AFTER the verdicts are written.
+
+Baselines (all calibrated with the same phi_h grid so the comparison is about the forecast mean, not about dispersion):
+- **Persist3**: counts of the last 3 weeks only, Beta(1,1) or Dirichlet(1) prior. **Trail6**: last 6 weeks. **AllMean**: all history. **LinTrend12**: logit-linear GLM in week over the last 12 weeks, ridge 0.1 (impressions: weighted OLS of +1/0/-1 mapped to categories with floor 0.02), Wald-normal predictive, as v5 baselines (14c item 11).
+- Each baseline gets its own phi_h (grid as above) chosen on the dev selection window by maximum mean log score. "Best baseline" in verdicts = the baseline with the highest mean log score on the SAME evaluated units (a conservative choice for the candidate).
+
+Calibration step (dev seeds only; the only tuning allowed; ties go to the first listed value, i.e. the simpler setting):
+1. For each model and target, choose (H, kappa, [kappa_p or kappa_s]) jointly and phi_4, phi_8 separately, by maximum mean exact log score on the dev selection window (section 5.1). M3 chooses c the same way.
+2. Selection of the product model per target: candidates in the simplicity order M1, M2a, M2b, (M3 for V-IMP). The winner is the candidate with the highest mean selection log score; a more complex candidate replaces a simpler one only if it is better by more than 0.005 nats AND its dev cluster-bootstrap lower bound of the difference is > 0. (Baselines are not selectable; if the best baseline beats the winner on dev selection, that is recorded as an expected DROP risk, not a reason to change anything.)
+3. The same selection is made for the cell-level targets among M1-C and M2a-C.
+Outputs are frozen in `results_v6/dev/selection.json` (sha256 in Amendment M) before any registered seed is generated.
+
+## 5. Minimum-data rule (derived from dev seeds only)
+What the app shows when data are thin must come from evidence, not guesses. The rule is a conjunction of four plain quantities, evaluated per target and per horizon, at the teacher's pooled level:
+- **W** logged weeks (weeks with at least one logged session, since the first log);
+- **S8** sessions logged in the last 8 weeks;
+- **R12** ratings (V-IMP) or intensity answers (V-HEAVY) in the last 12 weeks (not used for V-USE);
+- **F** freshness: at least one session in the current or the previous calendar week of the teacher's activity window (a week with no sessions in any class, followed by later sessions, is a school break and does not count; v5 stale rule with 2 weeks instead of 3). Fixed a priori, F = 2 weeks.
+Dose-claim data (separate from the forecast rule, fixed a priori, not tuned): at least 12 dose-answered ratings at "little" and at least 12 at "most" in the teacher's history, in addition to the forecast rule.
+Cell-level targets use the same four quantities for the cell, derived by the same procedure.
+
+### 5.1 Selection window and learning-curve study (procedure; run by the coder on dev seeds only)
+Dev worlds 7001-7003 (180 teachers), dev null 7099. Origins:
+- Selection window: o in {16, 20, 24, 28}, h in {4, 8} (h = 8 needs o + 8 <= 40), evaluated on units meeting a provisional floor W >= 8, S8 >= 15, R12 >= 10, F = 2 (the floor only prevents degenerate units from driving model selection).
+- Learning-curve origins: o in {8, 10, 12, ..., 32}, both horizons, all three pooled targets, with the selected model of section 4 and the calibrated baselines.
+Study steps:
+1. **Natural curves**: for each natural dev unit compute W, S8, R12, F, the exact log-score difference d_u = LS(model) - LS(best calibrated baseline), the randomised PIT, and the reliability inputs. Report d, coverage and ECE in bins of W (8-9, 10-11, 12-13, 14-17, 18-23, 24+), of S8 and of R12, with teacher-cluster bootstrap CIs.
+2. **Controlled thinning (diagnostic only)**: for each dev teacher and origin, make variants of the training history by (i) keeping only the last W' in {6, 8, 10, 12, 16, 24, all} weeks and (ii) deleting each session independently with probability 1 - q, q in {1, 0.6, 0.4, 0.25} (seed = hash of world, teacher, origin, variant), while the target block stays untouched. This separates "more data" from "later in the year" and draws smooth curves of d, coverage and width against W, S8, R12. These artificial units are NOT used to choose the rule; they check monotonicity (does skill and calibration improve with data) and where the knee is.
+3. **Rule search on natural units**: grid W in {8, 10, 12, 14, 16, 20, 24}; S8 in {10, 15, 20, 30, 40, 60}; R12 in {10, 15, 20, 30, 40} (V-IMP, V-HEAVY only); F = 2. For each horizon and target, a grid point is **feasible** if, over the natural dev units (pooled over the three worlds and all learning-curve origins) that meet it: (a) at least 150 units from at least 60 different teachers; (b) observed-outcome 80% coverage in [0.74, 0.86] and 95% coverage in [0.92, 0.98]; (c) mean d >= 0 and the cluster-bootstrap lower bound of d >= -0.01. Among feasible points choose the one with the smallest cost = W/12 + S8/30 + R12/30 (R12 term omitted for V-USE); ties go to the larger W.
+4. **One-step safety**: each of the three chosen thresholds is moved up by one grid step (capped at the grid maximum). This offsets the winner's curse of picking the loosest feasible point on 180 teachers. The result is the frozen rule. If no grid point is feasible for a target and horizon, the rule is "never": that target and horizon is DROP by design and is still evaluated descriptively on the registered seeds.
+5. **Rule checks** (reported, not used to choose): coverage and d of dev units BELOW the rule (expected worse); the share of dev teachers who unlock by week 12, 16, 20, 24, 32 (reachability); the dev null world: share unlocked and d, coverage.
+6. **Power note**: from dev, the standard error of d on the shown units, and the d that the registered run could detect with 500 teachers (SE x 1.96 + 0.00 for LB > 0; ADOPT also needs d >= 0.02). Reported; it never changes a threshold.
+Frozen outputs: `results_v6/dev/mindata_rule.json` and `docs/20c_V6_MINDATA_RULE.md` (tables and figures), hashed in Amendment M.
+
+### 5.2 Expectations for the rule (written before the study, so surprises are visible)
+Rough guesses, NOT fixed values: V-USE h=4: W about 12, S8 about 40; V-IMP h=4: W about 14-16, S8 about 40, R12 about 25-30; V-HEAVY needs similar answers; h=8 rules 2-4 weeks later than h=4. About half of dev teachers unlock V-USE by week 16 and 60-70% of those still logging by week 24. If the rule for V-IMP lands above W = 24 or R12 = 40, the effect forecast is practically unreachable for a single teacher in a school term, and that is the finding.
+
+## 6. Evaluation design (registered run)
+- Worlds: 7101-7105 (100 teachers each), null 7199 (450 teachers). Origins o in {16, 20, 24, 28, 32}; horizons 4 and 8 (rolling-origin backtests; the 4-week target blocks at h = 4 tile weeks 17-36). Forecast at origin o uses weeks <= o only.
+- Analysed set: the **shown set** U* = units meeting the frozen minimum-data rule of their (target, horizon). All verdicts use U*. Also reported (descriptive): all evaluable units; units below the rule.
+- Models scored per unit: the chosen model of each target, the other candidates, the four calibrated baselines. Hyperparameters, c, rules: frozen from dev; nothing is re-tuned on registered data.
+- One registered run (`analyze --v6 --final`); a bug fix means re-running the whole registered evaluation once with disclosed before/after numbers (as docs/10c, 14b section 8), never tuning.
+
+### 6.1 Metrics
+Primary (decide the verdicts):
+- **M1 exact discrete log score**. Usage and heavy: `log BetaBin(y | n_B, alpha', beta')` for closed-form models, `log mean_b Binom(y | n_B, p_b)` for ensembles, per block unit. Impressions: log of the Dirichlet-multinomial probability of the observed sequence of ratings (no multinomial coefficient) or `log mean_b prod_j P_bj^c_j` for ensembles, divided by R_B (per rating). Skill d = score(model) - score(best calibrated baseline) on the same units, in nats per unit (units weigh equally), higher is better.
+- **M2 observed-outcome coverage**: randomised probability-integral transform for discrete outcomes: u = F(y - 1) + V * p(y), V ~ Uniform(0,1) from a seeded generator; the central 80% interval covers if 0.10 <= u <= 0.90, the 95% interval if 0.025 <= u <= 0.975. For V-IMP, coverage is computed on the marginal count of "helped" and on the marginal count of "in the way" (both must satisfy the bands). Latent-truth coverage (synthetic only) is a secondary descriptive.
+- **M3 reliability**: five equal-count bins on the predicted mean share (V-USE: block share of student-AI sessions; V-IMP: P(helped); V-HEAVY: P(most)); ECE = size-weighted mean of |predicted - observed share|; calibration slope = weighted logistic recalibration of observed counts on logit(predicted).
+Secondary (reported with cluster CIs; no verdict role): **M4 CRPS** of the predictive distribution of the block SHARE (exact discrete: sum over k of (F(k) - 1[k >= y])^2 times the step 1/n_B); **M5 MAE** |predictive mean share - observed share| and |predictive mean - true latent| (synthetic); **M6** width of the 80% band; **M7** dose-claim and level-claim power and precision; **M8** compute (Python reference seconds per teacher-origin; JS time under 4x CPU throttle, as v5 P6, for the app's chosen model).
+Uncertainty: **teacher-cluster bootstrap** (cluster = world x teacher, pooling all five worlds, 2000 resamples, seed 7200, 95% percentile interval) carries every pass test; per-world values and a t-interval over 5 worlds are shown for continuity.
+
+## 7. Null world 7199 (no trend, no effect), criteria
+Null world: usage flat at class-specific p, f(x) = 0, g(t) = 0, no shocks, teacher bias sd 0.15, u_c = 0 (A1), observation layer and dropout as structured worlds. **450 teachers (1,350 cells).**
+Forecast criteria (at the frozen rule, h = 4 and 8, origins 16-32, all targets):
+- **NF1 no harm**: mean d vs best calibrated baseline >= -0.01 and cluster-bootstrap lower bound >= -0.02.
+- **NF2 null calibration**: coverage within the bands of K1 (section 8).
+- **NF3** share shown in null: reported only (a flat forecast is a true statement).
+Claim criteria. Three claim types (each defined in section 9). For each, the null event is a teacher-origin that would receive that claim. The independent unit is the teacher at the FINAL origin (o = 32); origins 24 and 28 are reported with the cluster bootstrap. A claim type passes the null test if, among teachers eligible (min-data rule plus the claim's own data requirement) at o = 32: point false-claim rate <= 0.05 AND the exact (Clopper-Pearson) one-sided 95% upper bound <= 0.08, AND the number of eligible teachers is >= 200. Why testable: with n = 200 eligible and a true false-claim rate of 0.02, the probability of passing is about 0.99 (0.85 at n = 300 for the stricter 'upper bound <= 0.05' that v5's limit implied); with v5's 65-115 units a true 3% rate would fail by chance about 1 time in 3, which is what happened. 450 null teachers are chosen so that about 200 or more are eligible for level and trend claims; if fewer than 200 are eligible, that claim type is **untestable and is DISABLED in the app** (the forecast verdict is unaffected).
+- **NC-TREND**: false "heading up / down" claims (V-USE, V-IMP, V-HEAVY separately).
+- **NC-LEVEL**: false "looks helpful / looks in the way" labels (teacher pooled level, V-IMP).
+- **NC-DOSE**: false "more AI goes with better / worse impressions" claims (teachers with at least 12 dose-answered ratings at little and at most).
+Also reported: how many claims fire in the null world at origins 24, 28, 32 (counts and rates with CIs).
+Dev null 7099 (150 teachers) is only a sanity check of claim calibration (it cannot test a 5% limit).
+
+## 8. Pass criteria and verdicts (per target x horizon; U* = shown set)
+- **S1 skill (ADOPT)**: d >= +0.02 with the cluster lower bound > 0, and d > 0 in at least 4 of 5 worlds.
+- **S2 non-inferiority (KEEP-EXPERIMENTAL)**: d >= 0 and the cluster lower bound >= -0.01, and d >= -0.01 in at least 4 of 5 worlds.
+- **K1 calibration (required for ADOPT and KEEP)**: pooled 80% coverage in [0.73, 0.87]; 95% coverage in [0.91, 0.985]; and in every one of the 5 worlds the 80% coverage is in [0.68, 0.92]; for V-IMP both marginals.
+- **R1 reliability (required for ADOPT)**: ECE <= 0.05 and calibration slope in [0.8, 1.2].
+- **U1 size**: at least 250 units from at least 100 teachers in U*; if lower, the verdict cannot exceed KEEP-EXPERIMENTAL.
+- **N**: NF1 and NF2.
+Verdicts:
+- **ADOPT**: S1, K1, R1, U1, NF1, NF2 all pass. Meaning: the calibrated forecast beats naive calibrated recent averages by a margin, with an honest band.
+- **KEEP-EXPERIMENTAL**: K1, NF1, NF2 and S2 pass but S1, R1 or U1 does not. Meaning: an honest band, but no demonstrated advantage over a naive calibrated recent average. The product is then described as "recent weeks, carried forward", not as a model.
+- **DROP-FORECAST**: otherwise (including K1, NF1 or NF2 failing, or the rule being "never").
+Verdict is given separately for h = 4 and h = 8. h = 8 may be shown only if h = 4 of the same target has a verdict at least as good. No failed claim type changes a forecast verdict.
+Claim types are enabled per claim and per target only if: that target and horizon 4 is ADOPT; the claim's null test (section 7) passes; and **precision** in structured worlds is adequate: among claims issued on U* at origins 24-32, the share that agree with the generator's truth is >= 0.85 (trend: sign of the truth change of the pooled latent rate between the last 6 observed weeks and the block; level: sign of the pooled latent net N_true of the block, when |N_true| > 0.05 counted as agreeing, otherwise wrong; dose: sign of the rating-weighted mean over the teacher's classes of f(0.85) - f(0.15) at the time of the claim, >= 0.80 required). A claim type that is enabled is still only text under the honesty strip.
+Model choice is reported separately from the verdict: dev selection result, then registered results of the other candidates.
+
+## 9. Claims (all permutation-calibrated; constants fixed here)
+Permutations use mulberry32 seeded by FNV-1a of the data summary (so Python and JS give the same numbers); 4999 permutations; p-value = (1 + number of permuted statistics at least as extreme) / 5000.
+- **Trend claim** ("heading up" / "heading down"), per target: statistic T = share in the last 6 weeks minus share in the preceding 6 weeks (pooled counts; V-IMP: net score). Null by permuting the 12 weekly (n_t, y_t) pairs (week-exchangeability). Claim if two-sided p <= 0.02 AND |T| >= 0.05 (V-IMP: 0.10) AND the forecast median at h = 4 moves in the same direction by at least 0.03. Otherwise "steady".
+- **Level claim** ("looks helpful" / "looks in the way"), V-IMP: statistic N = (helped - in the way) / (R + 10) over the last 12 weeks (shrunk to 0). Null by independently swapping helped and in the way with probability 1/2 for each rating (sign-flip). Claim if one-sided p <= 0.02 AND |N| >= 0.10. Otherwise "unclear".
+- **Dose claim** ("more AI goes with better / worse impressions"), V-IMP: statistic = stratified mean score difference "most" minus "little" (score: in the way 0, same 1, helped 2), strata = cell x 4-week block, over all history. Null by permuting dose labels within strata. Claim if two-sided p <= 0.01 AND |difference| >= 0.15 score points. Otherwise "no clear pattern". Shape words are not used.
+M3's fitted ensemble supplies the forecast, not the claims; claims are the closed-form statistics above (cheap, testable by permutation in the null world, same in JS).
+
+## 10. Secondary and descriptive analyses (reported, uncorrected, no verdict)
+- Skill, coverage and d by usage curve family (S-curve, S-curve plus shock, double-bump, flat) and by dose family, using truth tables; by recorded vs unrecorded policy shock; by dropped vs retained teachers; by origin.
+- Pooling value: M2b minus M1 on units with W <= 14 (the cold-start stratum), and M2a minus M1 overall.
+- Rule validation: d and coverage on shown vs not-shown units; reachability of the rule by week (share of active teachers unlocked).
+- Cell-level targets V-USE-C, V-IMP-C: own verdicts by the same rules (separate U1: >= 250 units from >= 100 teachers).
+- v5 reference: how the v5 models would score on the same units, only after verdicts are written (optional).
+- A confounded-dose stress variant is NOT run (it would need a generator change); the generator's independence of dose from class effects flatters dose claims, stated as a caveat.
+
+## 11. Confounds and caveats registered in advance
+1. Generator, candidates and baselines come from one author. The S-curve, double-bump, shock, dropout and cliff families are stress tests, not proofs. A good result here says nothing about real classrooms.
+2. Teacher impressions are biased by construction and stable class/teacher effects make them easier to forecast than they would be in life (partly circular). A forecast of impressions is not a forecast of learning.
+3. Association, not causation; dose independent of class effect in the generator.
+4. Unrecorded policy shocks are invisible; the band is only as honest as the dev-calibrated phi_h allows. Coverage under shocks is reported by family.
+5. Survivor bias: only teachers still logging get a forecast.
+6. 500 structured teachers in 5 worlds; the world is the unit of replication for consistency checks, the teacher for bootstrap.
+7. Minimum-data numbers come from synthetic teachers who log more regularly than real ones are likely to; for real use they are a lower bound and must be re-derived in a pilot.
+8. Calibration transfer from three dev worlds to five registered worlds is an assumption that K1 tests; if it fails the verdict is DROP.
+
+## 12. Expectations written in advance (so surprises are visible)
+Rough probabilities, my own judgement before any code, not derived from data:
+- V-USE (pooled): d vs calibrated baselines about 0.00 to +0.02; P(at least KEEP-EXPERIMENTAL) 0.70 at h = 4 and 0.55 at h = 8; P(ADOPT at h = 4) 0.15.
+- V-IMP (pooled): d about +0.01 to +0.03 (learned teacher level helps, partly circular); P(at least KEEP) 0.65 at h = 4, 0.50 at h = 8; P(ADOPT at h = 4) 0.30.
+- V-HEAVY: P(at least KEEP) 0.45; ADOPT 0.10.
+- Cell-level targets: P(at least KEEP) 0.30; ADOPT 0.05.
+- M3 beats M1 on dev for V-IMP: 0.35; M2a beats M1: 0.25; M2b beats M1 in the thin stratum: 0.55 but selected as product only 0.20.
+- Claim types enabled: trend 0.35, level 0.30, dose 0.15 (v5 shape recovery was poor).
+- The minimum-data rule exists (feasible) for V-USE h=4: 0.90; for V-IMP h=4: 0.75; for h=8: 0.65 and 0.50.
+- **Chance that all pooled and cell targets at both horizons are DROP-FORECAST: about 0.10** (failure modes are correlated: dev calibration failing to transfer, or null no-harm failing, would drop everything). Chance that nothing is ADOPT: about 0.45. Chance that V-IMP (the "effect" forecast) is DROP at both horizons: about 0.30. If V-IMP is DROP the app says plainly that it cannot forecast the effect and shows usage forecasts, if any.
+
+## 13. Reporting
+`docs/26_V6_RESULTS.md` must contain: SYNTHETIC banner; verdict table per target x horizon with every criterion value, CI and pass/fail; dev selection, calibration constants and the minimum-data rule as frozen; learning-curve figures; null results (including claim counts with CP bounds); coverage and reliability plots; breakdowns of section 10; unexpected findings; integrity record (sha256 of `src/`, of this file, of `selection.json`, `mindata_rule.json`, the run command and wall time); deviations (none allowed except disclosed bug fixes with a full re-run). Also what the app may show per verdict (section 14).
+
+## 14. What the app may show per verdict (binding; constants set from verdicts after the run)
+Applies per target x horizon, REAL data. The minimum-data rule and freshness must also hold; otherwise the screen shows only the progress display (section 5 quantities with the unlock thresholds) and the descriptive history.
+- **ADOPT**: forecast band for the next 4 weeks (and 8 weeks if its own verdict is ADOPT or KEEP) with the headline share and the 80% band, "recent weeks, carried forward" subtitle, honesty strip ("impressions, not test scores", "research prototype"); trend words, level labels and dose words ONLY for claim types enabled by section 8.
+- **KEEP-EXPERIMENTAL**: band only, permanent "EXPERIMENTAL" ribbon, no trend arrow, no level or dose words, no horizon beyond its own verdict.
+- **DROP-FORECAST**: no forecast of any kind on real data; the screen says it is not available and shows what has been logged (history, mix) and the unlock progress is hidden for that target (nothing to unlock).
+SYNTHETIC DEMO (generated sandbox data, never touches real storage): the forecast visual may be drawn for any verdict, always with the SYNTHETIC ribbon; if the target's verdict is DROP-FORECAST the demo also carries the tag "illustration, model not validated" and uses the chosen model's code path with the frozen constants, so it never looks more trustworthy than it is. No causal wording anywhere; "impressions, not test scores" stays visible.
+
+## 15. Amendments
+(none yet; the frozen text above, sections 0-15, is unedited by any later change)
+
+### 15.1 Amendment M (pre-announced; to be appended by the coder/reviser BEFORE `generate --v6 --final`)
+Contains only: sha256 of `results_v6/dev/selection.json` and `results_v6/dev/mindata_rule.json`; the chosen model per target; (H, kappa, kappa_p or kappa_s, phi_4, phi_8) per model and target; c for M3; the minimum-data thresholds (W, S8, R12, F) per target and horizon; the sha256 of all `src/` files and of `synth_v5.py`; the date; evidence that no registered seed has been generated (no `data_v6/eval`, no `seed_710x` or `null_seed_7199` directory, CLI refusal). Nothing else may change. Any other amendment needs a dated reason, is appended below, is made before the registered seeds are generated, and may not alter thresholds or rules in sections 6-9.
