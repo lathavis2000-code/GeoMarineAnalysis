@@ -3182,9 +3182,34 @@ var RCLFore = (function () {
   function smoothSeries(obs) {                            // trailing 3-week n-weighted average of the observed weekly share
     var out = []; obs.forEach(function (o, i) { var y = 0, n = 0; for (var j = Math.max(0, i - 2); j <= i; j++) { y += obs[j].y; n += obs[j].n; } if (n > 0) out.push([o.week, y / n]); }); return out;
   }
+  /* Forecast screen when every target carries DROP-FORECAST (docs/16, the registered state): no analysis is run, no fan is drawn.
+     One short reason, one slashed ghost chart, then plain history of what has been logged (usage over time, effect over time, effect mix). */
+  function viewForecastDropped(sd, table, out) {
+    out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">Forecasts did not pass testing on practice data.</h1>' + infoSheet(["Forecasts are off in this version.", "They did not beat simple averages in testing.", "History below is what you logged.", "No causal claims."]));
+    var tNow = table.length ? Fore.tableWeeks(table) : 0, xmin = Math.max(0, tNow - 23), xmax = Math.max(tNow, xmin + 4);
+    var obsU = table.length ? Fore.weeklyShares(table, null, tNow, "ua").filter(function (o) { return o.week > tNow - 24; }) : [];
+    var obsE = table.length ? Fore.weeklyShares(table, null, tNow, "net").filter(function (o) { return o.week > tNow - 24 && o.n > 0; }) : [];
+    var gh = Viz.svgFan(null, { ghost: false, unavailable: true, pct: true, yMin: 0, yMax: 1, ticks: [0, 0.5, 1], xmin: xmin, xmax: xmax, hue: "u", title: "Forecast", h: 120, state: "NOT AVAILABLE", summary: { title: "Forecast", state: "NOT AVAILABLE" } });
+    out.push(vzCard("fx", "Forecast", gh, ""));
+    var uA = obsU.length ? "AI use over time: share of lessons with student AI by week, history only, no forecast. " + obsU.length + " weeks with lessons." : "AI use over time: no lessons logged yet, history only.";
+    var uOpt = { title: "AI use over time", pct: true, yMin: 0, yMax: 1, ticks: [0, 0.5, 1], xmin: xmin, xmax: xmax, hue: "u", state: "DESCRIPTIVE ONLY", aria: uA, ghost: !obsU.length, obs: [], line: smoothSeries(obsU) };
+    uOpt.obs = obsU.map(function (o) { return { x: o.week, y: o.n ? o.y / o.n : 0, n: o.n, tip: "Week " + o.week + ": " + (o.n ? Math.round(100 * o.y / o.n) : 0) + "% of " + o.n + " lessons" }; });
+    out.push(vzCard("fu", "AI use over time", Viz.svgFan(null, uOpt), Viz.tableFor("fan", { caption: "Observed weekly share of lessons with student AI", rows: obsU.map(function (o) { var v = o.n ? o.y / o.n : 0; return ["wk " + o.week, Math.round(100 * v) + "%", o.n + " lessons", ""]; }) })));
+    var eA = obsE.length ? "How it seemed over time: weekly net, helped minus got in the way, history only, no forecast. " + obsE.length + " weeks with ratings. Teacher impressions, not test scores." : "How it seemed over time: no ratings yet, history only.";
+    var eOpt = { title: "How it seemed over time", pct: false, yMin: -1, yMax: 1, ticks: [-1, 0, 1], zero: true, xmin: xmin, xmax: xmax, hue: "e", state: "DESCRIPTIVE ONLY", aria: eA, ghost: !obsE.length, obs: [], line: [] };
+    eOpt.obs = obsE.map(function (o) { return { x: o.week, y: o.y / o.n, n: o.n, tip: "Week " + o.week + ": net " + (o.y / o.n >= 0 ? "+" : "") + (o.y / o.n).toFixed(2) + " from " + o.n + " ratings" }; });
+    eOpt.line = obsE.map(function (o, i) { var y = 0, n = 0; for (var j = Math.max(0, i - 2); j <= i; j++) { y += obsE[j].y; n += obsE[j].n; } return [o.week, y / n]; });
+    out.push(vzCard("fe", "How it seemed over time", Viz.svgFan(null, eOpt) + effLegend(), Viz.tableFor("fan", { caption: "Observed weekly net effect (helped minus got in the way)", rows: obsE.map(function (o) { return ["wk " + o.week, (o.y / o.n).toFixed(2), o.n + " ratings", ""]; }) })));
+    var cnt = [0, 0, 0]; table.forEach(function (r) { IMPC.forEach(function (k, j) { DN.concat(["nodose"]).forEach(function (d) { cnt[j] += r["imp_" + d + "_" + k] || 0; }); }); });
+    var tot = cnt[0] + cnt[1] + cnt[2], mrow = tot >= 8 ? { label: "All", n: tot, h: cnt[2] / tot, s: cnt[1] / tot, b: cnt[0] / tot } : { label: "All", thin: true, note: "not enough ratings yet" };
+    out.push(vzCard("fm", "Mix of impressions", Viz.svgBars100([mrow], { title: "Mix of impressions" }), Viz.tableFor("bars100", { rows: [mrow] })));
+    out.push('<div id="vzTipHost"></div>', '</div>');
+    return out.join("");
+  }
   function viewForecast() {
     var sd = srcData(), table = tableOf(sd), out = ['<div class="stack">' + BANNER_S + ribbon(sd) + '<div class="head"><div class="row between"><h1 class="wc" id="vzHead"></h1></div></div>'];
     out.push(HONEST + HONEST_NOTE); out.push(srcChips(sd));
+    if (["U-A", "U-B", "E-IMP", "E-RES"].every(function (t) { return !Fore.g4(t, null); })) return viewForecastDropped(sd, table, out);
     var infoLines = ["Usage: S-curve per class, pooled.", "Effect: ordinal model with a dose curve.", "Shown only after a data and backtest gate.", "Bands: 50% dark, 80% light.", "Proposed v5, untested with teachers; not validated on real data.", "No causal claims."];
     if (!table.length) {
       out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">Not enough data to forecast yet.</h1>' + infoSheet(infoLines));

@@ -18,6 +18,11 @@ async function fresh(init, w = 390) {
 }
 const noH = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 && document.body.scrollWidth <= document.documentElement.clientWidth + 1);
 const tab = (page, n) => page.click(`#tabs button:has-text("${n}")`);
+// TEST-ONLY hook (docs/15e). The shipped build has all four verdicts DROP-FORECAST (docs/16). Checks that need an open forecast (fan, hatching, refinement,
+// aria and table of a fan, fallback timing) call RCLApp.setVerdict(t, null) after load: a window global with no UI/URL/storage path (proved in section 7).
+// Those checks verify the MACHINERY in a test-opened build, not behaviour of the shipped build.
+const openAll = (page) => page.evaluate(() => ["U-A", "U-B", "E-IMP", "E-RES"].forEach(t => window.RCLApp.setVerdict(t, null)));
+const analysisDone = (page) => page.waitForFunction(() => { const c = Object.values(RCLApp.analysis.cache); return c.length > 0 && c.every(x => x.status === "done"); }, null, { timeout: 120000 });
 const classes = [{ id: "c1", name: "Period 2 Algebra", band: "9-12", subject: "Math", ctx: {} }, { id: "c2", name: "Period 4 English", band: "6-8", subject: "ELA", ctx: {} }];
 const V2 = { v: 2, classes, entries: [{ id: "e1", date: "2025-10-06", sid: 1, classId: "c1", cname: "Period 2 Algebra", band: "9-12", subject: "Math", use: "students", t: [], s: ["explain"], mins: null, comp: "helped", flag: "none", note: "", ts: 5, task: "practice", arr: [], amode: null, resolved: "", tp: "" }], hintSeen: true };
 const V1 = { v: 1, classes: [{ id: "a1", name: "Old class", band: "6-8", subject: "ELA" }], entries: [{ id: "o1", date: "2025-01-06", classId: "a1", cname: "Old class", band: "6-8", subject: "ELA", use: "none", t: [], s: [], mins: null, comp: null, flag: "none", note: "", ts: 1 }] };
@@ -31,6 +36,7 @@ const V1 = { v: 1, classes: [{ id: "a1", name: "Old class", band: "6-8", subject
   ok(await noH(page), "no horizontal scroll (empty Now, 390)");
   await tab(page, "Forecast"); ok(await noH(page), "no horizontal scroll (empty Forecast, 390)");
   ok((await page.locator(".vz-note").first().innerText()).includes("Forecasts need real data"), "persistent honesty note present");
+  ok((await page.locator("h1").first().innerText()).includes("did not pass testing"), "empty Forecast (shipped DROP state) says forecasts did not pass testing");
   await ctx.close(); }
 
 // 2. migration v2 -> v5 (copy, old key byte-identical) and v1 -> v5
@@ -113,17 +119,24 @@ for f in ('e22','e18','e11'):
   const words = await page.evaluate(() => [...document.querySelectorAll(".wc")].map(e => e.textContent.trim()).join(" ").split(/\s+/).filter(Boolean).length);
   ok(words <= 55, `Now screen text budget: ${words} counted words (target about 45 plus legend and strip)`);
   ok(await noH(page), "no horizontal scroll (synthetic Now, 390)");
-  // forecast at 36 weeks: shown; at 12 weeks: gate closed
-  await tab(page, "Forecast"); const t0 = Date.now();
-  await page.waitForFunction(() => { const A = RCLApp.analysis; const k = Object.keys(A.cache); return k.length && k.every(x => A.cache[x].status === "done"); }, null, { timeout: 120000 });
+  // SHIPPED STATE (DROP-FORECAST, no hook): the Forecast screen shows the reason, the ghost and history only, with the SYNTHETIC label; nothing is computed
+  await tab(page, "Forecast");
+  ok((await page.locator("h1").first().innerText()).includes("did not pass testing on practice data"), "shipped state, synthetic 36 wk: Forecast headline says forecasts did not pass testing");
+  ok((await page.locator(".synbanner").first().innerText()).includes("SYNTHETIC"), "shipped state: SYNTHETIC ribbon on the longitudinal demo's Forecast screen");
+  ok((await page.locator("svg.vz-svg .vz-fan80, svg.vz-svg .vz-fan50, svg.vz-svg .vz-fanline").count()) === 0, "shipped state: no forecast fan on the synthetic demo");
+  ok((await page.locator("svg.vz-svg .vz-dot").count()) > 10, "shipped state: descriptive history charts show the synthetic weeks");
+  ok((await page.evaluate(() => Object.keys(RCLApp.analysis.cache).length)) === 0, "shipped state: no forecast analysis is run");
+  ok(await noH(page), "no horizontal scroll (synthetic Forecast, shipped DROP state, 390)");
+  // MACHINERY (test-opened build): forecast at 36 weeks: shown; at 12 weeks: gate closed
+  await openAll(page); const t0 = Date.now(); await analysisDone(page);
   const ms = Date.now() - t0; console.log(`  forecast (3 targets, B=200, worker) ready after ${ms} ms; analysis ms=${await page.evaluate(() => Object.values(RCLApp.analysis.cache)[0].ms)}`);
   ok((await page.locator("#fcStatus").innerText()).includes("ready"), "forecast status announced (aria-live) as ready");
   ok(await noH(page), "no horizontal scroll (synthetic Forecast, 390)");
   await page.click('button[data-a="sbw"][data-v="12"]');
-  await page.waitForFunction(() => { const A = RCLApp.analysis; return Object.values(A.cache).every(x => x.status === "done"); }, null, { timeout: 120000 }); await page.waitForTimeout(200);
+  await analysisDone(page); await page.waitForTimeout(200);
   const fan12 = await page.locator("svg.vz-svg .vz-fan80").count(); ok(fan12 === 0, "no forecast fan drawn when the gate is closed (12 weeks)");
   ok((await page.locator("h1").first().innerText()).match(/Not enough|History only/) !== null, "headline says not enough data / history only at 12 weeks");
-  await page.click('button[data-a="sbw"][data-v="36"]'); await page.waitForFunction(() => Object.values(RCLApp.analysis.cache).every(x => x.status === "done"), null, { timeout: 120000 }); await page.waitForTimeout(200);
+  await page.click('button[data-a="sbw"][data-v="36"]'); await analysisDone(page); await page.waitForTimeout(200);
   // keyboard on chart points
   const hit = page.locator(".vz-hit").first(); await hit.focus(); await page.keyboard.press("Enter"); ok((await page.locator("#vzTip").innerText()).length > 0, "Enter on a chart point shows the value chip");
   await page.keyboard.press("ArrowRight"); await page.keyboard.press("Escape"); ok(await page.locator("#vzTip").isHidden(), "Esc clears the chip");
@@ -136,6 +149,7 @@ for f in ('e22','e18','e11'):
 // 5. main-thread fallback when Workers are unavailable
 { const { ctx, page, errs } = await fresh("window.Worker = undefined;"); await tab(page, "Setup"); await page.click('button[data-a="sb5gen"]');
   await tab(page, "Forecast"); await page.click('button[data-a="src"][data-v="synth"]');
+  await openAll(page);
   const t0 = Date.now(); let maxBlock = 0;
   await page.evaluate(() => { window.__long = 0; let last = performance.now(); const id = setInterval(() => { const n = performance.now(); window.__long = Math.max(window.__long, n - last); last = n; }, 10); window.__lt = id; });
   await page.waitForFunction(() => Object.values(RCLApp.analysis.cache).length && Object.values(RCLApp.analysis.cache).every(x => x.status === "done"), null, { timeout: 120000 });
@@ -145,8 +159,24 @@ for f in ('e22','e18','e11'):
 
 // 6. desktop 1280
 { const { ctx, page, errs } = await fresh(null, 1280); await tab(page, "Setup"); await page.click('button[data-a="sb5gen"]'); await tab(page, "Forecast"); await page.click('button[data-a="src"][data-v="synth"]');
-  await page.waitForFunction(() => Object.values(RCLApp.analysis.cache).every(x => x.status === "done") && Object.keys(RCLApp.analysis.cache).length, null, { timeout: 120000 });
+  ok((await page.locator("h1").first().innerText()).includes("did not pass testing") && (await page.locator("svg.vz-svg .vz-fan80").count()) === 0, "1280 shipped state: reason shown, no fan");
+  ok(await noH(page), "no horizontal scroll at 1280 (shipped DROP state)");
+  await openAll(page); await analysisDone(page);
   ok(await noH(page), "no horizontal scroll at 1280"); ok(errs.length === 0, "1280: no console errors"); await ctx.close(); }
 
+// 7. the test hook is not reachable from normal use of the shipped file
+{ const html = fs.readFileSync(url.fileURLToPath(APP), "utf8");
+  const refs = html.split("setVerdict").length - 1; ok(refs === 1, `source mentions setVerdict exactly once (the window.RCLApp definition): ${refs}`);
+  ok(!/location\.(search|hash)|URLSearchParams|document\.URL|document\.location/.test(html), "source never reads the URL (no query-string or hash switch exists)");
+  ok(!/data-a="[^"]*verdict/i.test(html) && !/data-a="open/i.test(html), "no button or action in the markup refers to verdicts");
+  ok(/VERDICT: \{ "U-A": "DROP-FORECAST", "U-B": "DROP-FORECAST", "E-IMP": "DROP-FORECAST", "E-RES": "DROP-FORECAST" \}/.test(html), "shipped constants are DROP-FORECAST for all four targets");
+  const { ctx, page } = await fresh(); await page.goto(APP + "?verdict=ADOPT&test=1&setVerdict=null#verdict=null"); await tab(page, "Forecast");
+  ok((await page.locator("h1").first().innerText()).includes("did not pass testing"), "query string / hash do not open the forecast");
+  // click every button on every tab (with data present): the verdict constants never change
+  const D = { v: 5, classes, entries: [], events: [], hintSeen: true };
+  for (const t of ["Log", "History", "Insights", "Resilience", "Forecast", "Setup"]) { await tab(page, t);
+    const n = await page.locator("#app button:visible").count(); for (let i = 0; i < Math.min(n, 12); i++) { const b = page.locator("#app button:visible").nth(i); const a = await b.getAttribute("data-a"); if (/del|clear|remove|restore|reset|wipe|sb5clear/i.test(a || "")) continue; await b.click({ timeout: 2000 }).catch(() => {}); } }
+  await tab(page, "Forecast"); ok((await page.locator("h1").first().innerText()).includes("did not pass testing"), "after clicking through all tabs the Forecast is still not available");
+  await ctx.close(); }
 await browser.close();
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED"); process.exit(fails ? 1 : 0);

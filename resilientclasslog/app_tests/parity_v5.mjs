@@ -98,10 +98,16 @@ function runParity(src, opts = {}) {
   const cmp = (a, b, p) => {
     if (typeof b === "number") near("constants", a, b, TOL.constant, false, "FC." + p);
     else if (Array.isArray(b)) { eq("FC." + p + " length", a.length, b.length); b.forEach((x, i) => cmp(a[i], x, p + "[" + i + "]")); }
+    else if (p === ".VERDICT" || p === "VERDICT") { /* not a model constant: compared below against the REGISTERED verdicts, not the pre-run Python None */ eq("FC.VERDICT keys", Object.keys(a).sort().join(), Object.keys(b).sort().join()); }
     else if (b && typeof b === "object") { eq("FC." + p + " keys", Object.keys(a).sort().join(), Object.keys(b).sort().join()); Object.keys(b).forEach(k => cmp(a[k], b[k], p + "." + k)); }
     else eq("FC." + p, a, b);
   };
   cmp(F.FC, golden.FC, "");
+  // Test alignment (docs/15e): the app's VERDICT constants must equal the verdicts REGISTERED in results_v5/final/summary.json (confirmation.verdict).
+  // The numerical model constants above are unchanged; only the pre-run placeholder (None/null) is no longer the expected value.
+  const REG = JSON.parse(fs.readFileSync(path.join(root, "results_v5/final/summary.json"), "utf8")).confirmation.verdict;
+  eq("registered verdict targets", Object.keys(REG).sort().join(), "E-IMP,E-RES,U-A,U-B");
+  for (const t of Object.keys(REG)) eq("FC.VERDICT." + t + " == registered verdict (" + REG[t] + ")", F.FC.VERDICT[t], REG[t]);
 
   // 2. unit vectors (extra reference)
   if (extra && extra.units && !opts.goldenOnly) {
@@ -273,6 +279,7 @@ if (!args.includes("--no-mutation")) {
     ["G3 effect block width rule q90-q10 -> q85-q10", s => s.split("quantile(hel, 0.9) - quantile(hel, 0.1)").join("quantile(hel, 0.85) - quantile(hel, 0.1)")],
     ["G3 effect comparison >= -> > (g3Wide)", s => s.replace("function g3Wide(w80) { return w80 >= FC.G3.width80; }", "function g3Wide(w80) { return w80 > FC.G3.width80 + 0.03; }")],
     ["stale-gap restart 4 -> 5 weeks", s => s.replace("gap_restart: 4", "gap_restart: 5")],
+    ["VERDICT U-A DROP-FORECAST -> null (registered verdict)", s => s.replace('VERDICT: { "U-A": "DROP-FORECAST"', 'VERDICT: { "U-A": null')],
     ["stale-gap restart disabled (D4)", s => s.replace("if (wl[i] - wl[i - 1] - 1 >= FC.G1.gap_restart) start = wl[i];", "")]
   ];
   let miss = 0;
