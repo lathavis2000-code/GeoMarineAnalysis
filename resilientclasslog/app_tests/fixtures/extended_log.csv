@@ -1,0 +1,7 @@
+date,class,grades,subject,ai_use,teacher_purposes,student_purposes,teacher_minutes_saved,student_understanding,flag,note,session_id,task_type,arr_tags,assessment_mode,concern_resolved,tool_problem,schema_version
+2025-09-02,'=Period 1 Math,6-8,Math,both,plan|materials,explain,30,helped,concern,worked =oddly,1,practice,,,,yes,v2-proposed-1
+2025-09-02,'=Period 1 Math,6-8,Math,students,,steps,,same,good,,2,assessment,redesigned_assessment|tried_new_workflow,redesigned,yes,,v2-proposed-1
+2025-09-02,"Period 2, ""English""",9-12,ELA,teacher,differentiate,,15,,none,,1,differentiation,,,,no,v2-proposed-1
+2025-09-03,'=Period 1 Math,6-8,Math,none,,,,,none,,1,,ai_free_by_design,,,,v2-proposed-1
+2025-09-04,"Period 2, ""English""",9-12,ELA,students,,copied|draft,,hindered,concern,,1,foundational_work,,,,,v2-proposed-1
+2025-09-05,'+Bio,9-12,Science,none,,,,,none,,1,,,,,,v2-proposed-1

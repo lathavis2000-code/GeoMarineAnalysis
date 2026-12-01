@@ -3,6 +3,9 @@
 The pipeline input contract is the exact export of the user's app:
   date,class,grades,subject,ai_use,teacher_purposes,student_purposes,
   teacher_minutes_saved,student_understanding,flag,note
+Also accepted: the v2 EXTENDED export = those 11 columns, then (each optional, in order)
+  session_id,task_type,arr_tags,assessment_mode,concern_resolved,tool_problem,schema_version
+(see docs/09_LOADER_EXTENSION.md). The 11-column behaviour is unchanged.
 
 Design: malformed ROWS are reported and rejected (severity "error"); fixable
 oddities are reported and cleaned (severity "warning"). A wrong HEADER raises.
@@ -22,6 +25,14 @@ import pandas as pd
 
 REAL_COLUMNS = ["date", "class", "grades", "subject", "ai_use", "teacher_purposes",
                 "student_purposes", "teacher_minutes_saved", "student_understanding", "flag", "note"]
+# v2 (proposed app) EXTENDED export: the 11 real columns first, then these, each optional, in order
+EXT_COLUMNS = ["session_id", "task_type", "arr_tags", "assessment_mode", "concern_resolved",
+               "tool_problem", "schema_version"]
+TASK_TYPES = ("lesson_prep", "differentiation", "practice", "brainstorming", "feedback", "assessment",
+              "foundational_work")
+ARR_TAGS = ("ai_free_by_design", "redesigned_assessment", "tried_new_workflow")
+ASSESS_MODES = ("traditional", "redesigned")
+YES_NO = ("yes", "no")
 GRADES_REAL = ("6-8", "9-12")
 GRADES_K5_EXT = ("K-2", "3-5")           # synthetic extension only, never in the real app
 SUBJECTS_REAL = ("ELA", "Math", "Science", "Social studies", "World languages", "Arts", "CTE",
@@ -70,6 +81,43 @@ def _strip_formula_guard(v: str) -> str:
     return v[1:] if len(v) > 1 and v[0] == "'" and v[1] in "=+-@\t\r" else v
 
 
+def _check_ext(r, flag, line, issue):
+    """Validate the optional v2 columns of one row (problems are warnings: the field is blanked)."""
+    out = dict(session_id=int(r["session_id"]) if "session_id" in r else 1, task_type="", arr_tags=(),
+               assessment_mode="", concern_resolved="", tool_problem="", schema_version="")
+    task = r.get("task_type", "")
+    if task and task not in TASK_TYPES:
+        issue(line, "task_type", "warning", "bad_task_type", f"{task!r} not in {TASK_TYPES}; set blank"); task = ""
+    out["task_type"] = task
+    tags = _split_codes(r.get("arr_tags", ""))
+    bad = [t for t in tags if t not in ARR_TAGS]
+    if bad:
+        issue(line, "arr_tags", "warning", "bad_arr_tag", f"unknown tags dropped: {bad}")
+    out["arr_tags"] = tuple(t for t in tags if t in ARR_TAGS)
+    mode = r.get("assessment_mode", "")
+    if mode and mode not in ASSESS_MODES:
+        issue(line, "assessment_mode", "warning", "bad_assessment_mode",
+              f"{mode!r} not in {ASSESS_MODES}; set blank"); mode = ""
+    if mode and task != "assessment":
+        issue(line, "assessment_mode", "warning", "assessment_mode_without_assessment",
+              "assessment_mode present but task_type is not 'assessment'; dropped"); mode = ""
+    out["assessment_mode"] = mode
+    res = r.get("concern_resolved", "")
+    if res and res not in YES_NO:
+        issue(line, "concern_resolved", "warning", "bad_concern_resolved",
+              f"{res!r} not in {YES_NO}; set blank"); res = ""
+    if res and flag != "good":
+        issue(line, "concern_resolved", "warning", "concern_resolved_without_good",
+              "concern_resolved present but flag is not 'good'; dropped"); res = ""
+    out["concern_resolved"] = res
+    tp = r.get("tool_problem", "")
+    if tp and tp not in YES_NO:
+        issue(line, "tool_problem", "warning", "bad_tool_problem", f"{tp!r} not in {YES_NO}; set blank"); tp = ""
+    out["tool_problem"] = tp
+    out["schema_version"] = r.get("schema_version", "")
+    return out
+
+
 def read_ai_class_log(src, allow_k5: bool = False):
     """Read and validate a real-format AI Class Log.
 
@@ -92,8 +140,13 @@ def read_ai_class_log(src, allow_k5: bool = False):
         header = next(rdr)
     except StopIteration:
         raise HeaderError("empty file") from None
-    if [h.strip() for h in header] != REAL_COLUMNS:
-        raise HeaderError(f"header mismatch: got {header}, expected {REAL_COLUMNS}")
+    hdr = [h.strip() for h in header]
+    n_ext = len(hdr) - len(REAL_COLUMNS)
+    if hdr != REAL_COLUMNS + EXT_COLUMNS[:max(n_ext, 0)]:
+        raise HeaderError(f"header mismatch: got {header}, expected {REAL_COLUMNS} "
+                          f"(optionally followed by a leading part of {EXT_COLUMNS})")
+    extended = n_ext > 0
+    all_cols = hdr
     issues, rows = [], []
     grades_ok = GRADES_REAL + (GRADES_K5_EXT if allow_k5 else ())
 
@@ -106,12 +159,21 @@ def read_ai_class_log(src, allow_k5: bool = False):
         if not rec or all(not c.strip() for c in rec):
             continue                              # fully blank line: ignore silently
         n_read += 1
-        if len(rec) != len(REAL_COLUMNS):
-            issue(line, "*", "error", "ragged_row", f"{len(rec)} fields, expected {len(REAL_COLUMNS)}")
+        if len(rec) != len(all_cols):
+            issue(line, "*", "error", "ragged_row", f"{len(rec)} fields, expected {len(all_cols)}")
             continue
         r = {c: _strip_formula_guard(v.strip()) if c in ("class", "note") else v.strip()
-             for c, v in zip(REAL_COLUMNS, rec)}
+             for c, v in zip(all_cols, rec)}
         err = False
+        sid = 1
+        if "session_id" in r:
+            try:
+                sid = int(r["session_id"])
+                if sid < 1 or not r["session_id"].isdigit():
+                    raise ValueError
+            except ValueError:
+                issue(line, "session_id", "error", "bad_session_id",
+                      f"session_id {r['session_id']!r} is not a positive integer"); err = True
 
         d = pd.NaT
         if not _DATE_RE.match(r["date"]):
@@ -141,6 +203,7 @@ def read_ai_class_log(src, allow_k5: bool = False):
             r["note"] = r["note"][:140]
         if err:
             continue
+        ext = _check_ext(r, flag, line, issue) if extended else {}
 
         use = r["ai_use"]
         t_ok, s_ok = use in ("teacher", "both"), use in ("students", "both")
@@ -182,24 +245,32 @@ def read_ai_class_log(src, allow_k5: bool = False):
                   "understanding present but no student AI use; dropped"); und = ""
         rows.append(dict(date=d, **{"class": r["class"]}, grades=r["grades"], subject=r["subject"],
                          ai_use=use, t_codes=tc, s_codes=sc, minutes=mins, understanding=und,
-                         und_score=UND_SCORE.get(und, np.nan), flag=flag, note=r["note"], line=line))
-    df = pd.DataFrame(rows, columns=["date", "class", "grades", "subject", "ai_use", "t_codes",
-                                     "s_codes", "minutes", "understanding", "und_score", "flag",
-                                     "note", "line"])
+                         und_score=UND_SCORE.get(und, np.nan), flag=flag, note=r["note"], line=line,
+                         **({"session_id": sid, **ext} if extended else {})))
+    cols = ["date", "class", "grades", "subject", "ai_use", "t_codes", "s_codes", "minutes",
+            "understanding", "und_score", "flag", "note", "line"]
+    if extended:
+        cols += EXT_COLUMNS                      # absent optional columns are filled with defaults
+    df = pd.DataFrame(rows, columns=cols)
     n_dup = 0
     if len(df):
-        dup = df.duplicated(["class", "date"], keep="first")
+        key = ["class", "date", "session_id"] if extended else ["class", "date"]
+        dup = df.duplicated(key, keep="first")
         n_dup = int(dup.sum())
         for ln in df.loc[dup, "line"]:
-            issue(int(ln), "class,date", "error", "duplicate_class_date",
-                  "second entry for the same class and date dropped (app keys entries by class+date)")
+            if extended:
+                issue(int(ln), "class,date,session_id", "error", "duplicate_class_date",
+                      "second entry for the same class, date and session_id dropped")
+            else:
+                issue(int(ln), "class,date", "error", "duplicate_class_date",
+                      "second entry for the same class and date dropped (app keys entries by class+date)")
         df = df[~dup]
         # a class has one grade band and one subject; flag inconsistent rows
         for col in ("grades", "subject"):
             nun = df.groupby("class")[col].nunique()
             for c in nun[nun > 1].index:
                 issue(0, col, "warning", f"class_{col}_varies", f"class {c!r} has several {col} values")
-        df = df.sort_values(["class", "date"], kind="stable").reset_index(drop=True)
+        df = df.sort_values(["class", "date"] + (["session_id"] if extended else []), kind="stable").reset_index(drop=True)
         t0 = df["date"].min()
         df["week"] = ((df["date"] - t0).dt.days // 7 + 1).astype(int)
         df["classroom_id"] = df["class"]
@@ -219,6 +290,8 @@ def read_context(src, log: pd.DataFrame | None = None):
     Returns (DataFrame indexed by `class`, issues DataFrame). Unknown classes / bad values are reported.
     """
     ctx = pd.read_csv(src, dtype=str, keep_default_na=False)
+    if "class" in ctx.columns:      # the app's formula guard also prefixes class names here
+        ctx["class"] = ctx["class"].map(_strip_formula_guard)
     issues = []
     missing = [c for c in CTX_COLUMNS if c not in ctx.columns]
     if missing:
