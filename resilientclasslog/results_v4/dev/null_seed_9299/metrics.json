@@ -1,0 +1,126 @@
+{
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "dataset": "null_seed_9299",
+  "null": true,
+  "seed": 9299,
+  "params": {
+    "frac": 0.3,
+    "ridge_ratios": [
+      1.0,
+      3.0,
+      8.0,
+      20.0
+    ],
+    "ridge_mults": [
+      0.1,
+      0.3,
+      1.0,
+      3.0,
+      10.0
+    ],
+    "cv_folds": 5,
+    "n_boot": 100,
+    "n_perm": 100,
+    "n_skill_splits": 6,
+    "kappa": 0.5,
+    "gate_q": 0.95,
+    "skill_min": 0.1,
+    "gamma_rep": 0.1,
+    "watch_p": 0.8,
+    "watch_thr": -0.25,
+    "w_time": 0.5,
+    "w_und": 0.5,
+    "min_n_ai": 5,
+    "use_perm_gate": true,
+    "use_skill_gate": true,
+    "flex_lo": 3,
+    "flex_hi": 8,
+    "seed": 0
+  },
+  "n_rows": 15687,
+  "n_classrooms": 144,
+  "axis_gates": {
+    "t_time": {
+      "skill": 0.0103990470067052,
+      "rel": 0.02080357625678967,
+      "used": false,
+      "weight": 0.0,
+      "r_mean": 0.010511122598657654,
+      "n_obs": 4995,
+      "ridge_mult": 10.0,
+      "sd": 0.0345578521906078
+    },
+    "s_time": {
+      "skill": 0.03376460396562515,
+      "rel": 0.2368040658081515,
+      "used": false,
+      "weight": 0.0,
+      "r_mean": 0.1343038860378778,
+      "n_obs": 2314,
+      "ridge_mult": 10.0,
+      "sd": 0.0421125472335586
+    },
+    "s_und": {
+      "skill": 0.005674303685504396,
+      "rel": 0.0,
+      "used": false,
+      "weight": 0.0,
+      "r_mean": -0.05310862563717459,
+      "n_obs": 4051,
+      "ridge_mult": 10.0,
+      "sd": 0.06063005019081742
+    },
+    "t_und": {
+      "skill": 0.0,
+      "rel": 0.0,
+      "used": false,
+      "weight": 0.0,
+      "r_mean": -0.42330453866018597,
+      "n_obs": 2405,
+      "ridge_mult": 10.0,
+      "sd": 0.049189453466368105
+    }
+  },
+  "null_q95": {
+    "t": 0.0,
+    "s": 0.0
+  },
+  "n_selected": 0,
+  "v4_selected_frac": 0.0,
+  "filled_share": 0.0,
+  "n_strata_not_enough_evidence": 18,
+  "n_watch": 0,
+  "n_bleached": 1,
+  "n_beats_null": 0,
+  "status_counts": {
+    "not_enough_evidence": 305,
+    "excluded_bleached": 1
+  },
+  "bonus_strata": [],
+  "v3_n_selected": 92,
+  "naive_n_selected": 92,
+  "blocked": {
+    "v4": {
+      "stability": 0.16666666666666666,
+      "heldout_roi": 0.2335444688347374,
+      "mean_selected_per_half": 3.3333333333333335,
+      "empty_both_share": 0.8333333333333334,
+      "heldout_true_roi_diag": null
+    },
+    "v3": {
+      "stability": 0.1700477707280894,
+      "heldout_roi": 0.015338450863107455,
+      "mean_selected_per_half": 92.0,
+      "empty_both_share": 0.0,
+      "heldout_true_roi_diag": null
+    },
+    "naive": {
+      "stability": 0.2191987016565293,
+      "heldout_roi": 0.03336473966695757,
+      "mean_selected_per_half": 92.0,
+      "empty_both_share": 0.0,
+      "heldout_true_roi_diag": null
+    }
+  },
+  "seconds": 16.762381315231323
+}

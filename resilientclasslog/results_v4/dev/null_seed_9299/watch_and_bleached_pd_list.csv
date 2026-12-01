@@ -1,0 +1,2 @@
+purpose,subject,grade_band,side,testable,bleached,n_ai,value,sd_boot,risk_adj_value,null_q95,watch,p_watch,beats_null,eligible,selected,status,stratum
+s:explain,CTE,9-12,s,True,True,126,0.0,0.0,0.0,0.0,False,0.0,False,False,False,excluded_bleached,CTE|9-12
