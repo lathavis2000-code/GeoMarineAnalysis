@@ -1129,7 +1129,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     setTimeout(function () { var b = document.getElementById("sbBox"); if (b) { b.focus(); b.select(); } }, 0);
   }
   function sbTable(title, rows) {
-    return '<table class="sbt"><caption>' + esc(title) + '</caption><thead><tr><th scope="col">Measure</th><th scope="col" class="num">Value</th></tr></thead><tbody>' + rows.map(function (r) {
+    return '<table class="sbt"><caption>' + esc(title) + '</caption><thead><tr><th scope="col">Measure</th><th scope="col" class="num">Count</th></tr></thead><tbody>' + rows.map(function (r) {
       return '<tr><th scope="row" style="font-weight:500">' + esc(r[0]) + (r[2] ? '<div class="small muted">' + esc(r[2]) + '</div>' : "") + '</th><td class="num"><b>' + esc(r[1]) + '</b></td></tr>';
     }).join("") + '</tbody></table>';
   }
