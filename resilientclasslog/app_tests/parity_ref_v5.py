@@ -38,6 +38,12 @@ def table_rows(tab):
     return [[(v.item() if hasattr(v, "item") else v) for v in r] for r in tab[TABLE_COLS].itertuples(index=False)]
 
 
+def _w80(a):
+    """G3 width per cell: 80% interval width (q0.9 - q0.1) of P(helped)."""
+    q = np.quantile(a, (0.1, 0.9), axis=0)
+    return (q[1] - q[0]).tolist()
+
+
 def q3(a):
     return np.quantile(a, (0.1, 0.5, 0.9), axis=0).tolist()
 
@@ -69,7 +75,8 @@ def build():
                 for h in (4, 8):
                     fc = F.forecast_effect(f, h, ens=ens, ub=None, ub_ok=None)
                     e["forecast"][str(h)] = dict(block_q=q3(F.block_effect(fc, None, 1.0)), block_q_c15=q3(F.block_effect(fc, None, 1.5)),
-                                                 now_q=q3(fc["now"]), f_q=q3(fc["f"]), probs_map=fc["probs_map"].tolist())
+                                                 now_q=q3(fc["now"]), f_q=q3(fc["f"]), probs_map=fc["probs_map"].tolist(),
+                                                 w80=_w80(F.block_effect(fc, None, 1.0)[..., 2]))
                 bl = F.effect_baselines(f.data, F.block_weeks(t_now, 4))
                 e["baselines"] = {k: [p.tolist() for p in vv] for k, vv in bl.items()}
                 case["fits"][f"{tgt}:{m}"] = e
@@ -105,7 +112,88 @@ def build():
     U["quantile"] = dict(a=rng.normal(size=37).tolist(), q=[0.1, 0.25, 0.5, 0.75, 0.9], v=np.quantile(0 + np.array(0), 0).tolist() if False else None)
     a = np.array(U["quantile"]["a"]); U["quantile"]["v"] = np.quantile(a, [0.1, 0.25, 0.5, 0.75, 0.9]).tolist()
     res["units"] = U
+    res["constructed"] = constructed()
     return res
+
+
+# ---------------------------------------------------------------------------------------------------------
+# constructed tables (docs/15d): sit exactly ON gate / model boundaries that no generated table binds
+# ---------------------------------------------------------------------------------------------------------
+import datetime as _dt
+import pandas as _pd
+from rcl.ingest import FULL_COLUMNS_V5
+
+
+def _table(spec):
+    start = _dt.date(2025, 9, 1)
+    rows = []
+    for s_ in spec:
+        d = start + _dt.timedelta(days=7 * s_["week"])
+        rows.append({**dict(zip(FULL_COLUMNS_V5, [""] * len(FULL_COLUMNS_V5))), "date": d.isoformat(), "class": "C1", "grades": "9-12",
+                     "subject": "Math", "ai_use": s_.get("ai_use", "students"), "student_understanding": s_.get("imp", ""), "flag": "none",
+                     "session_id": s_.get("sid", 1), "schema_version": "v5-proposed-1", "ai_intensity": s_.get("int", "half")})
+    df, rep = read_ai_class_log(_pd.DataFrame(rows, columns=FULL_COLUMNS_V5).to_csv(index=False, lineterminator="\n"))
+    assert len(rep.issues) == 0, rep.issues
+    return weekly_table(df)
+
+
+def _sessions(weeks, per, imp=lambda w, k: "same"):
+    return [dict(week=w, sid=k + 1, imp=imp(w, k)) for w in weeks for k in range(per(w) if callable(per) else per)]
+
+
+def _alt(w, k):                                    # deterministic mixed ratings: some helped, some same, some hindered
+    return ("helped", "same", "hindered", "same")[(w + k) % 4]
+
+
+def constructed():
+    out = []
+
+    def add(name, tab, t_now, g2=False, forecast=False, note=""):
+        tt = tab[tab["week"] <= t_now]
+        stats = {c: F.cell_stats(tab, c, t_now) for c in sorted(tt["cell"].unique())}
+        case = dict(name=name, note=note, t_now=t_now, columns=TABLE_COLS, table=table_rows(tab),
+                    gate={c: {t: bool(F.g1(s_, t)) for t in F.TARGETS} | dict(cap=F.horizon_cap(s_["weeks_logged"]), weeks=s_["weeks"],
+                                                                              sessions=s_["sessions"], fresh=s_["fresh"]) for c, s_ in stats.items()})
+        if g2:
+            g = F.own_history_gain(tab, "E-IMP", "HOD", t_now, sorted(tt["cell"].unique()), B=F.FC["B_INNER"])
+            case["g2_eimp"] = {c: [None if np.isnan(cd[1.0][0]) else cd[1.0][0], cd[1.0][1]] for c, cd in g.items()}
+        if forecast:
+            f = F.fit_effect(tab, "HOD", "E-IMP", t_now)
+            ens = F.bootstrap(f, B_REF)
+            e = dict(cells=f.data["cells"], seed=f.seed, x=f.x.tolist(), F=f.F, n_rows=f.mdl.nrows, boot_first3=ens[:3].tolist(), forecast={})
+            for h in (4, 8):
+                fc = F.forecast_effect(f, h, ens=ens, ub=None, ub_ok=None)
+                e["forecast"][str(h)] = dict(block_q=q3(F.block_effect(fc, None, 1.0)), block_q_c15=q3(F.block_effect(fc, None, 1.5)),
+                                             now_q=q3(fc["now"]), f_q=q3(fc["f"]), probs_map=fc["probs_map"].tolist(),
+                                             w80=_w80(F.block_effect(fc, None, 1.0)[..., 2]))
+            case["fit_eimp"] = e
+        out.append(case)
+
+    # G1 sessions boundary: 12 logged weeks, fresh, exactly 40 sessions (passes) and 39 (fails); nothing else decides
+    def per40(w):
+        return 4 if w < 4 else 3
+    add("g1_sessions_40", _table(_sessions(range(12), per40)), 11, note="12 weeks, 40 sessions, fresh -> U-A passes")
+    add("g1_sessions_39", _table(_sessions(range(12), lambda w: 4 if w < 3 else 3)), 11, note="12 weeks, 39 sessions -> U-A fails")
+    # G2 minimum training weeks: W = 11 logged weeks -> inner origin o = 8 is valid exactly at min_train_weeks = 8
+    add("g2_mintrain_w11", _table(_sessions(range(11), 4, _alt)), 10, g2=True, note="W = 11: inner origin with exactly 8 training weeks")
+    add("g2_mintrain_w10", _table(_sessions(range(10), 4, _alt)), 9, g2=True, note="W = 10: no valid inner origin at min 8 (o = 7)")
+    # effect drift cap: ratings turn from hindered to helped over 30 weeks, large drift slope s_c, h = 8 forecast
+    def drift(w, k):
+        return "helped" if k < round(40 * w / 29) else "hindered"
+    add("eimp_drift_cap", _table(_sessions(range(30), 40, drift)), 29, forecast=True, note="steep rating trend: |s_c (t_f - t_ref)/10| reaches the 1.5 cap")
+    # G3 width edge (effect, strict tolerance): one rating per week, the 80% width of P(helped) is just above / just below 0.5
+    def edge_wide(w, k):
+        return ("helped", "hindered", "same", "helped", "same")[(w * 2 + k + 2) % 5]
+
+    def edge_narrow(w, k):
+        return ("helped", "hindered", "same", "helped", "same")[(w * 2 + k) % 5]
+    add("g3_edge_wide", _table(_sessions(range(5), 1, edge_wide)), 4, forecast=True, note="E-IMP block width just above 0.5 (SHOWN-WIDE)")
+    add("g3_edge_narrow", _table(_sessions(range(6), 1, edge_narrow)), 5, forecast=True, note="E-IMP block width just below 0.5 (SHOWN)")
+    # D4 stale-gap restart: a 3-week silence is a break (history kept), a 4-week silence restarts the history
+    add("gap3_kept", _table(_sessions(list(range(20)) + [23, 24, 25], 4)), 25, note="gap of 3 weeks: unchanged rule, 23 weeks counted")
+    add("gap4_restart", _table(_sessions(list(range(20)) + [24, 25, 26], 4)), 26, note="gap of 4 weeks: history restarts, 3 weeks counted")
+    add("gap40_stray", _table(_sessions(range(20), 4) + [dict(week=60, sid=1, imp="same")]), 60, note="40-week silence then one session")
+    return out
 
 
 if __name__ == "__main__":

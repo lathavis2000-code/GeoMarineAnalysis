@@ -35,13 +35,16 @@ FC = dict(
              omega=(0.0, 0.5), frd=(0.0, 1.0), lin=(0.0, 1.5)),
     LBFGS=dict(mem=8, c1=1e-4, shrink=0.5, max_shrinks=20, curv=1e-10, gtol=1e-6, xtol=1e-12,
                it_map=200, it_boot=30),
-    B=200, B_INNER=50, INFLATION_GRID=(1.0, 1.25, 1.5, 2.0), INFLATION=1.0,
+    B=200, B_INNER=50, INFLATION_GRID=(1.0, 1.25, 1.5, 2.0),
+    # amendment A2 (docs/14b): one inflation c PER TARGET, chosen by the registered rule on the selection window;
+    # 1.0 until the registered selection has run (the app then ships the selected values)
+    INFLATION={"U-A": 1.0, "U-B": 1.0, "E-IMP": 1.0, "E-RES": 1.0},
     MIX=dict(trail_weeks=8, res_weeks=12),
     # baselines
     BASE=dict(usage_persist=3, usage_trail=6, usage_lin=12, usage_ridge=0.1,
               eff_persist=4, eff_trail=8, eff_lin=12, eff_floor=0.02),
     # gate (13 section 6)
-    G1=dict(ua_weeks=12, ua_sessions=40, stale_weeks=3, ub_answers=20, imp_rated=30, imp_weeks=10,
+    G1=dict(ua_weeks=12, ua_sessions=40, stale_weeks=3, gap_restart=4, ub_answers=20, imp_rated=30, imp_weeks=10,
             dose_n=8, res_n=20, res_dose_n=6, h_max=8, h_div=3),
     G2=dict(margin=0.01, experimental_mult=2.0, origins_back=(7, 5, 3), block=3, min_train_weeks=8),
     G3=dict(width80=0.5),
@@ -85,6 +88,8 @@ def fnv1a32(s: str) -> int:
 def boot_weights(rng: Mulberry32, nrows: int) -> np.ndarray:
     """w_i = -log(U_i), normalised to mean 1 (Dirichlet(1) weights). U = 0 is replaced by 2^-32."""
     u = np.array([rng.random() for _ in range(nrows)])
+    if nrows == 0:
+        return u                                        # empty target: nothing to weight (no RuntimeWarning, D15)
     u = np.where(u <= 0.0, 2.0 ** -32, u)
     w = -np.log(u)
     return w / w.mean()
@@ -145,7 +150,8 @@ def lbfgs(fun, x0, max_iter, cfg=None):
         ok = False
         for _ in range(c["max_shrinks"] + 1):
             xn = x + alpha * d
-            fn, gn = fun(xn)
+            with np.errstate(over="ignore", invalid="ignore"):      # benign line-search overflow: non-finite trials are rejected below (D15)
+                fn, gn = fun(xn)
             n_eval += 1
             if np.isfinite(fn) and fn <= f + c["c1"] * alpha * gd:
                 ok = True
@@ -870,6 +876,15 @@ def crps_ens(x, y):
 def cell_stats(table, cell, t_now):
     """Counts the gate reads for one cell up to week index t_now."""
     t = table[table["week"] <= t_now]
+    # bug fix D4 (docs/14b A3b): the history restarts after a silent gap of >= gap_restart consecutive weeks of the
+    # teacher (the registered break is 2 weeks; a long silence is not a break). Gaps up to gap_restart - 1 are unchanged.
+    ws = sorted(int(x) for x in t["week"].unique())
+    start = 0
+    for a, b in zip(ws, ws[1:]):
+        if b - a - 1 >= FC["G1"]["gap_restart"]:
+            start = b
+    if start:
+        t = t[t["week"] >= start]
     allw = set(t["week"].unique())
     c = t[t["cell"] == cell]
     first_later = max(allw) if allw else -1

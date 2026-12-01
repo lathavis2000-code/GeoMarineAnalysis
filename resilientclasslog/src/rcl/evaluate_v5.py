@@ -4,7 +4,7 @@ SYNTHETIC. This module implements the registered procedure; it does NOT run it. 
 `python -m rcl.cli analyze --v5 --final` (a later agent). Dev seeds 6001-6003/6099 are smoke only.
 
 Stages (14b sections 3-7)
-  select   origins {16, 20}, h in {4, 8}, 5 structured worlds pooled, UNGATED -> inflation c from
+  select   origins {16, 20}, h in {4, 8}, 5 structured worlds pooled, UNGATED -> inflation c PER TARGET (amendment A2) from
            {1.0, 1.25, 1.5, 2.0} (smallest with pooled 80% latent coverage >= 0.78) and the primary model per
            target (higher mean M1; within 0.005 nats keep the designated primary; LIN-D/FRD only if > 0.005 better)
   confirm  origins {24, 28} (h = 4, 8) and 32 (h = 4), c and models FIXED from selection -> metrics, P1-P6, N1-N5,
@@ -99,6 +99,14 @@ def _pred_mean_usage(pred):
     return pred[1] / (pred[1] + pred[2]) if pred[0] == "beta" else float(np.mean(pred[1]))
 
 
+def _cl(c_list, tgt):
+    """c values scored for a target. c_list is a list/tuple (same for every target: selection stage, all four grid values)
+    or a dict {target: c} (amendment A2: confirmation stage with one fixed c per target)."""
+    if isinstance(c_list, dict):
+        return (float(c_list[tgt]),)
+    return tuple(c_list)
+
+
 def teacher_origin(world, tid, origin, hs, B, c_list, do_g2, models=None, g2_models=None):
     """Fit everything for one teacher at one origin and score the future blocks. Returns (rows, lost, doses, shapes)."""
     full = world["tables"][tid]
@@ -141,7 +149,7 @@ def teacher_origin(world, tid, origin, hs, B, c_list, do_g2, models=None, g2_mod
             m = PRIMARY[tgt] if g2_models is None else g2_models[tgt]
             cand = [c for c in ev_cells if F.g1(stats[c], tgt)]
             if cand and (tgt, m) in fits:
-                g2gain[tgt] = F.own_history_gain(tab, tgt, m, t_now, cand, c_list=list(c_list))
+                g2gain[tgt] = F.own_history_gain(tab, tgt, m, t_now, cand, c_list=list(_cl(c_list, tgt)))
     # ---- score units ----
     for h in hs:
         bw = F.block_weeks(t_now, h)
@@ -176,7 +184,7 @@ def teacher_origin(world, tid, origin, hs, B, c_list, do_g2, models=None, g2_mod
                 st = stats[cell]
                 g1ok = bool(F.g1(st, tgt))
                 cap = F.horizon_cap(st["weeks_logged"])
-                g2v, g2n = (g2gain.get(tgt, {}).get(cell, {}).get(c_list[0], (NAN, 0)) if do_g2 else (NAN, 0))
+                g2v, g2n = (g2gain.get(tgt, {}).get(cell, {}).get(_cl(c_list, tgt)[0], (NAN, 0)) if do_g2 else (NAN, 0))
                 unit = dict(base, cell=cell, target=tgt, h=h, n_obs=n_obs, y_evt=y_evt, p_true=p_true, net_true=net_true,
                             g1=g1ok, h_ok=bool(h <= cap), g4=bool(F.g4(tgt)), g2gain=g2v, g2n=g2n)
                 # baselines
@@ -196,7 +204,7 @@ def teacher_origin(world, tid, origin, hs, B, c_list, do_g2, models=None, g2_mod
                     fc = fcs.get((tgt, m, h))
                     if fc is None:
                         continue
-                    for c in c_list:
+                    for c in _cl(c_list, tgt):
                         if usage:
                             bp = F.block_usage(fc, wts, c)[:, ci]
                             lat, ls = bp, F.logscore_usage(("ens", bp), y, n)
@@ -226,7 +234,7 @@ def teacher_origin(world, tid, origin, hs, B, c_list, do_g2, models=None, g2_mod
         fc = fcs.get(("E-IMP", m, hs[0]))
         if fc is None:
             continue
-        for c in c_list:
+        for c in _cl(c_list, "E-IMP"):
             fd = fc["f"]
             med = np.median(fd, axis=0)
             fdc = med + c * (fd - med)
@@ -269,7 +277,7 @@ def run_stage(worlds, origins, B=None, c_list=(1.0,), do_g2=False, workers=1, ma
         tids = sorted(w["tables"])[:max_teachers] if max_teachers else sorted(w["tables"])
         for tid in tids:
             for o, hs in origins.items():
-                tasks.append((w["name"], tid, o, hs, B, tuple(c_list), do_g2))
+                tasks.append((w["name"], tid, o, hs, B, dict(c_list) if isinstance(c_list, dict) else tuple(c_list), do_g2))
     t0 = time.time()
     out = []
     if workers > 1:
@@ -418,17 +426,32 @@ def _t_interval(v):
 # ---------------------------------------------------------------------------------------------------------
 # selection and confirmation
 # ---------------------------------------------------------------------------------------------------------
+def _smallest_c(cov, cs):
+    return next((c for c in cs if cov[c] >= 0.78), cs[-1])
+
+
 def select(rows):
-    """Calibration step (14b section 5), selection window only. Returns dict(c, models, details)."""
+    """Calibration step (14b section 5 as amended by A2), selection window only.
+    Returns dict(c, c_by_target, models, ...). `c` is the single POOLED value the original rule 5.1 would pick (kept for
+    transparency and for the amendment's before/after comparison; NOT used downstream). `c_by_target` is the amended
+    rule: per target, the smallest c on the grid whose 80% latent coverage, pooled over worlds and h = 4, 8 on that
+    target's candidate models, is >= 0.78 (2.0 if none). Model choice (5.2) uses the target's own c."""
     cs = F.FC["INFLATION_GRID"]
     cov = {}
     for c in cs:
         r = rows[(rows.c == c) & rows.cov80.notna()]
         cov[c] = float(r.cov80.astype(float).mean()) if len(r) else NAN
-    c_star = next((c for c in cs if cov[c] >= 0.78), cs[-1])
+    c_pooled = _smallest_c(cov, cs)
+    cov_t, c_t = {}, {}
+    for tgt, ms in TARGET_MODELS.items():
+        cov_t[tgt] = {}
+        for c in cs:
+            r = rows[(rows.target == tgt) & (rows.c == c) & rows.model.isin(ms) & rows.cov80.notna()]
+            cov_t[tgt][c] = float(r.cov80.astype(float).mean()) if len(r) else NAN
+        c_t[tgt] = _smallest_c(cov_t[tgt], cs)
     models, detail = {}, {}
     for tgt, ms in TARGET_MODELS.items():
-        r = rows[(rows.target == tgt) & (rows.c == c_star) & rows.model.isin(ms)]
+        r = rows[(rows.target == tgt) & (rows.c == c_t[tgt]) & rows.model.isin(ms)]
         mean = r.groupby("model").ls.mean().to_dict()
         prim = PRIMARY[tgt]
         best = max(mean, key=mean.get) if mean else prim
@@ -439,15 +462,20 @@ def select(rows):
             chosen = prim
         models[tgt] = chosen
         detail[tgt] = mean
-    return dict(c=c_star, coverage_by_c=cov, models=models, mean_ls=detail)
+    return dict(c=c_pooled, c_by_target=c_t, coverage_by_c=cov, coverage_by_target_c=cov_t, models=models, mean_ls=detail)
+
+
+def c_of(sel, tgt):
+    """Inflation of a target from a selection dict (falls back to the pooled c for pre-A2 selection files)."""
+    return float(sel.get("c_by_target", {}).get(tgt, sel["c"]))
 
 
 def confirm(rows, doses, shapes, sel, null_rows=None, null_doses=None):
     """Compute every criterion for the chosen models (rows from structured worlds, null_rows from the null world)."""
-    c = sel["c"]
     out = {}
     for tgt in TARGET_MODELS:
         cand = sel["models"][tgt]
+        c = c_of(sel, tgt)
         T = {"candidate": cand, "c": c}
         for h in (4, 8):
             T[f"skill_h{h}"] = skill(rows, tgt, h, cand, c, False)
@@ -484,6 +512,7 @@ def confirm(rows, doses, shapes, sel, null_rows=None, null_doses=None):
     if null_rows is not None and len(null_rows):
         for tgt in TARGET_MODELS:
             cand = sel["models"][tgt]
+            c = c_of(sel, tgt)
             nr = null_rows[(null_rows.target == tgt) & (null_rows.model == cand) & (null_rows.c == c)]
             gated = nr[nr.g1 & nr.h_ok & nr.g4 & unit_g2(nr)]
             shown = gated[gated.h == 4]
@@ -498,7 +527,7 @@ def confirm(rows, doses, shapes, sel, null_rows=None, null_doses=None):
                           N4_vs_trail=vs_trail, N4=bool(vs_trail >= -0.01) if vs_trail == vs_trail else None,
                           N5_share_shown=share_shown, N5=bool(share_shown <= 0.30), n_gated=len(shown))
         if null_doses is not None and len(null_doses):
-            nd = null_doses[(null_doses.model == sel["models"]["E-IMP"]) & (null_doses.c == c) & null_doses.panel3]
+            nd = null_doses[(null_doses.model == sel["models"]["E-IMP"]) & (null_doses.c == c_of(sel, "E-IMP")) & null_doses.panel3]
             rate = float(nd.claim.isin(["more helps", "more hurts"]).mean()) if len(nd) else NAN
             N["N2"] = dict(rate=rate, n=len(nd), passed=bool(rate <= 0.05) if rate == rate else True)
     out["null"] = N
@@ -564,14 +593,16 @@ def analyze(data_root, results_root, seeds, null_seed, mode="select", final=Fals
         sel["seconds"] = st["seconds"]
         res["selection"] = sel
         json.dump(_jsonable(sel), open(os.path.join(results_root, "selection.json"), "w"), indent=2)
-        log(f"selected c={sel['c']} models={sel['models']}")
+        log(f"selected c per target={sel['c_by_target']} (pooled rule would give {sel['c']}) models={sel['models']}")
     if mode in ("confirm", "all"):
         if sel is None:
             sel = json.load(open(os.path.join(results_root, "selection.json")))
             sel["c"] = float(sel["c"])
+            sel["c_by_target"] = {t: float(v) for t, v in sel.get("c_by_target", {}).items()}
         log("confirmation window (origins 24, 28, 32; c and models fixed; gating on)")
-        st = run_stage(ws, CONF_ORIGINS, B, [sel["c"]], True, workers, max_teachers, prog)
-        nst = run_stage([nw], CONF_ORIGINS, B, [sel["c"]], True, workers, max_teachers, prog) if nw else None
+        cmap = {t: c_of(sel, t) for t in TARGET_MODELS}
+        st = run_stage(ws, CONF_ORIGINS, B, cmap, True, workers, max_teachers, prog)
+        nst = run_stage([nw], CONF_ORIGINS, B, cmap, True, workers, max_teachers, prog) if nw else None
         st["rows"].to_csv(os.path.join(results_root, "confirmation_rows.csv.gz"), index=False)
         st["lost"].to_csv(os.path.join(results_root, "confirmation_lost.csv"), index=False)
         if nst:

@@ -63,7 +63,12 @@ UND_SCORE = {"helped": 1.0, "same": 0.0, "hindered": -1.0}   # "unsure" -> NaN (
 CTX_COLUMNS = ["class", "ctx_class_size", "ctx_iep_share", "ctx_district_policy",
                "ctx_testing_pressure", "ctx_prep_deficit", "ctx_device_access"]
 POLICIES = ("ban", "neutral", "mandate")
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")      # ASCII digits only (D7: \d matched Arabic-Indic digits)
+# D7 plausibility window (owner default, docs/15d): dates before DATE_MIN are rejected; dates more than DATE_FUTURE_DAYS
+# after today only warn. The app validator applies the same two numbers.
+DATE_MIN = "2015-01-01"
+DATE_FUTURE_DAYS = 400
+_GUARD_RE = re.compile(r"^'+[=+\-@\t\r]")
 
 
 class HeaderError(ValueError):
@@ -91,8 +96,9 @@ def _split_codes(s: str):
 
 
 def _strip_formula_guard(v: str) -> str:
-    # the app prefixes text cells starting with = + - @ with an apostrophe
-    return v[1:] if len(v) > 1 and v[0] == "'" and v[1] in "=+-@\t\r" else v
+    # the app prefixes text cells that start with (apostrophes then) = + - @ TAB CR with ONE apostrophe; strip exactly one,
+    # so "'=x" -> exported "''=x" -> read back "'=x" (D14: the guard is invertible)
+    return v[1:] if _GUARD_RE.match(v) else v
 
 
 def _check_ext(r, flag, line, issue):
@@ -235,6 +241,12 @@ def read_ai_class_log(src, allow_k5: bool = False):
             d = pd.to_datetime(r["date"], errors="coerce")
             if pd.isna(d):
                 issue(line, "date", "error", "bad_date", f"invalid calendar date: {r['date']!r}"); err = True
+            elif d < pd.Timestamp(DATE_MIN):
+                issue(line, "date", "error", "implausible_date",
+                      f"date {r['date']} is before {DATE_MIN}; row rejected"); err = True
+            elif d > pd.Timestamp.today().normalize() + pd.Timedelta(days=DATE_FUTURE_DAYS):
+                issue(line, "date", "warning", "future_date",
+                      f"date {r['date']} is more than {DATE_FUTURE_DAYS} days in the future (kept)")
         if not r["class"]:
             issue(line, "class", "error", "blank_class", "class name is blank"); err = True
         elif len(r["class"]) > 40:

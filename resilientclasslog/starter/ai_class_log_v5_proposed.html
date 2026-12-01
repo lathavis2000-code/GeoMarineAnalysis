@@ -270,10 +270,12 @@ var RCLFore = (function () {
       beta: [0.0, 1.5], logh: [Math.log(2.0), 0.5], logs: [Math.log(0.4), 0.5], z: [-1.0, 1.5],
       omega: [0.0, 0.5], frd: [0.0, 1.0], lin: [0.0, 1.5] },
     LBFGS: { mem: 8, c1: 1e-4, shrink: 0.5, max_shrinks: 20, curv: 1e-10, gtol: 1e-6, xtol: 1e-12, it_map: 200, it_boot: 30 },
-    B: 200, B_INNER: 50, INFLATION_GRID: [1.0, 1.25, 1.5, 2.0], INFLATION: 1.0,
+    B: 200, B_INNER: 50, INFLATION_GRID: [1.0, 1.25, 1.5, 2.0],
+    /* amendment A2 (docs/14b): one inflation c per target; 1.0 until the registered selection has run */
+    INFLATION: { "U-A": 1.0, "U-B": 1.0, "E-IMP": 1.0, "E-RES": 1.0 },
     MIX: { trail_weeks: 8, res_weeks: 12 },
     BASE: { usage_persist: 3, usage_trail: 6, usage_lin: 12, usage_ridge: 0.1, eff_persist: 4, eff_trail: 8, eff_lin: 12, eff_floor: 0.02 },
-    G1: { ua_weeks: 12, ua_sessions: 40, stale_weeks: 3, ub_answers: 20, imp_rated: 30, imp_weeks: 10, dose_n: 8, res_n: 20, res_dose_n: 6, h_max: 8, h_div: 3 },
+    G1: { ua_weeks: 12, ua_sessions: 40, stale_weeks: 3, gap_restart: 4, ub_answers: 20, imp_rated: 30, imp_weeks: 10, dose_n: 8, res_n: 20, res_dose_n: 6, h_max: 8, h_div: 3 },
     G2: { margin: 0.01, experimental_mult: 2.0, origins_back: [7, 5, 3], block: 3, min_train_weeks: 8 },
     G3: { width80: 0.5 },
     CLAIM: { p_hi: 0.90, p_lo: 0.10, usage_delta: 0.03, net_delta: 0.05, label_delta: 0.10, label_p: 0.80 },
@@ -788,11 +790,12 @@ var RCLFore = (function () {
     return fitData(mdl, d, target || "E-IMP", mdl.name);
   }
   /* weighted-likelihood Bayesian bootstrap. Generator: yields the number of draws done every `chunk` draws; returns X (B vectors). */
-  function* bootstrapGen(fit, B, seed, chunk) {
+  function* bootstrapGen(fit, B, seed, chunk, prev) {
     B = B == null ? FC.B : B; chunk = chunk || 10;
-    var rng = new Mulberry32(seed == null ? fit.seed : seed), X = [], b;
+    var rng = new Mulberry32(seed == null ? fit.seed : seed), X = [], b, np = prev ? Math.min(prev.length, B) : 0;
     for (b = 0; b < B; b++) {
-      var w = bootWeights(rng, fit.mdl.nrows);
+      var w = bootWeights(rng, fit.mdl.nrows);                // the weight stream is sequential: draws 0..np-1 are the SAME as in a longer run
+      if (b < np) { X.push(prev[b]); continue; }              // progressive refinement: reuse the first np draws, refit only the new ones
       var r = lbfgs(function (v) { return fit.mdl.obj(v, w); }, fit.x, FC.LBFGS.it_boot);
       X.push(r.x);
       if ((b + 1) % chunk === 0 && b + 1 < B) yield b + 1;
@@ -1005,6 +1008,11 @@ var RCLFore = (function () {
   /* ------------------------------------------------------------------ gate G1-G4 and claims */
   function cellStats(table, cell, tNow) {
     var t = table.filter(function (r) { return r.week <= tNow; }), allw = {}, i;
+    /* bug fix D4 (docs/14b A3b): history restarts after a silent gap of >= gap_restart consecutive weeks of the teacher */
+    var ws = {}; t.forEach(function (r) { ws[r.week] = true; });
+    var wl = Object.keys(ws).map(Number).sort(function (a, b) { return a - b; }), start = 0;
+    for (i = 1; i < wl.length; i++) if (wl[i] - wl[i - 1] - 1 >= FC.G1.gap_restart) start = wl[i];
+    if (start) t = t.filter(function (r) { return r.week >= start; });
     t.forEach(function (r) { allw[r.week] = true; });
     var c = t.filter(function (r) { return r.cell === cell; }), fresh = true, w;
     for (w = Math.max(0, tNow - FC.G1.stale_weeks + 1); w <= tNow; w++) {
@@ -1110,8 +1118,8 @@ var RCLFore = (function () {
     return { cnt: cnt, wn: wn3 };
   }
   /* G2: own-history rolling-origin gain over Trail (13 section 6.2). Generator (yields progress units). Returns {cell: [gain|NaN, validOrigins]} */
-  function* ownHistoryGainGen(table, target, model, tNow, cells, B) {
-    B = B == null ? FC.B_INNER : B;
+  function* ownHistoryGainGen(table, target, model, tNow, cells, B, cinf) {
+    B = B == null ? FC.B_INNER : B; cinf = cinf == null ? 1.0 : cinf;
     var G = FC.G2, W = tNow + 1, gains = {}, usage = target === "U-A" || target === "U-B";
     cells.forEach(function (c) { gains[c] = []; });
     for (var bi = 0; bi < G.origins_back.length; bi++) {
@@ -1128,11 +1136,11 @@ var RCLFore = (function () {
         var ob = observedBlock(table, cell, tgt, target);
         if (usage) {
           if (ob.n < 1) continue;
-          var bp = blockUsageCell(fc, ci, ob.wn, 1.0);
+          var bp = blockUsageCell(fc, ci, ob.wn, cinf);
           gains[cell].push(logscoreUsage(["ens", bp], ob.y, ob.n) - logscoreUsage(base[ci], ob.y, ob.n));
         } else {
           if (ob.cnt[0] + ob.cnt[1] + ob.cnt[2] < 1) continue;
-          var P = blockEffectCell(fc, ci, ob.wn, 1.0);
+          var P = blockEffectCell(fc, ci, ob.wn, cinf);
           gains[cell].push(logscoreEffect(P, ob.cnt) - logscoreEffect(base[ci], ob.cnt));
         }
       }
@@ -1142,7 +1150,7 @@ var RCLFore = (function () {
     cells.forEach(function (c) { out[c] = [gains[c].length ? mean(gains[c]) : NaN, gains[c].length]; });
     return out;
   }
-  function ownHistoryGain(table, target, model, tNow, cells, B) { return runGen(ownHistoryGainGen(table, target, model, tNow, cells, B)); }
+  function ownHistoryGain(table, target, model, tNow, cells, B, cinf) { return runGen(ownHistoryGainGen(table, target, model, tNow, cells, B, cinf)); }
 
   /* ------------------------------------------------------------------ app-level analysis (what the screens read) */
   function qs(vals, qlist) { var s = sortedCopy(vals); return qlist.map(function (q) { return quantileSorted(s, q); }); }
@@ -1182,7 +1190,8 @@ var RCLFore = (function () {
     // units of work for the progress bar
     var anyG1 = {}; targets.forEach(function (t) { anyG1[t] = cells.some(function (c) { return res.g1[c][t]; }); });
     var total = 0; targets.forEach(function (t) { total += B; if (anyG1[t] && !opts.skipG2) total += 3 * (FC.B_INNER + 2); });
-    var done = 0, fits = {}, ensMap = {}, fcMap = {};
+    var done = 0, fits = {}, ensMap = {}, fcMap = {}, cache = opts.cache || { ens: {}, g2: {} };
+    cache.ens = cache.ens || {}; cache.g2 = cache.g2 || {};
     function prog(stage, partial) { return { progress: Math.min(1, done / Math.max(1, total)), stage: stage, partial: partial || null }; }
     var verdict = function (t) { return FC.VERDICT[t]; };
     // 1. MAP fits
@@ -1197,30 +1206,22 @@ var RCLFore = (function () {
     // 2. bootstrap + forecasts + G2
     var wk = res.weeks, ubFc = null, ubOk = {}; cells.forEach(function (c) { ubOk[c] = res.stats[c].int_answers >= FC.G1.ub_answers; });
     var order = targets.slice().sort(function (a, b) { return (a === "U-B" ? -1 : 0) - (b === "U-B" ? -1 : 0); }); // U-B before effect targets (dose mix pairing)
-    for (var oi = 0; oi < order.length; oi++) {
-      var t = order[oi], f = fits[t], T = res.targets[t], usage = t === "U-A" || t === "U-B", d = f.data;
-      if (d.n_rows === 0) { done += B; T.empty = true; T.ready = true; continue; }
-      var gen = bootstrapGen(f, B, null, 10), r = gen.next(), ens;
-      while (!r.done) { done += 10; yield prog("boot:" + t, null); r = gen.next(); }
-      ens = r.value; done += B % 10 || 0;
-      yield prog("boot:" + t, null);
+    function pendState(st, pend, gOk, h, cap, t) { return pend && gOk && h <= cap && g4(t, null) ? "CHECKING" : st; }
+    /* (re)build everything the screens read for ONE target from its ensemble `ens` and its G2 result `gain`.
+       pending = G2 not computed yet: cells that pass G1 get the state "CHECKING" (nothing is drawn as a forecast). */
+    function buildTarget(t, ens, gain, pending) {
+      var f = fits[t], T = res.targets[t], usage = t === "U-A" || t === "U-B", d = f.data, Bn = ens.length;
       var fc = usage ? forecastUsage(f, wk, ens) : forecastEffect(f, wk, ens, t === "E-IMP" || t === "E-RES" ? ubFc : null, ubOk);
       if (t === "U-B") ubFc = fc;
       fcMap[t] = fc; ensMap[t] = ens;
-      // per-cell summaries
-      var C = d.cells.length, L = wk.length, cinf = FC.INFLATION;
-      T.per = {};
-      var gain = null, anyG = d.cells.some(function (c) { return res.g1[c] && res.g1[c][t]; });
-      if (anyG && !opts.skipG2) {
-        var gc = d.cells.filter(function (c) { return res.g1[c][t]; });
-        var g2gen = ownHistoryGainGen(table, t, usage ? "HLC" : "HOD", tNow, gc, FC.B_INNER), rr = g2gen.next();
-        while (!rr.done) { if (rr.value > 0) done += 10; yield prog("g2:" + t, null); rr = g2gen.next(); }
-        gain = rr.value;
-      }
+      var C = d.cells.length, L = wk.length, cinf = FC.INFLATION[t];
+      T.per = {}; T.B_now = Bn;
+      var anyG = d.cells.some(function (c) { return res.g1[c] && res.g1[c][t]; });
+      T.g2_pending = !!(pending && anyG && !opts.skipG2); pending = T.g2_pending;
       for (var ci = 0; ci < C; ci++) {
         var cell = d.cells[ci], info = { cell: cell }, cap = res.cap[cell], gOk = res.g1[cell][t];
         var gg = gain && gain[cell] ? gain[cell][0] : NaN;
-        info.g1 = gOk; info.g2 = anyG && !opts.skipG2 ? g2(gg, verdict(t)) : false; info.g2_gain = isNaN(gg) ? null : gg; info.cap = cap;
+        info.g1 = gOk; info.g2 = anyG && !opts.skipG2 && !pending ? g2(gg, verdict(t)) : false; info.g2_gain = isNaN(gg) ? null : gg; info.cap = cap;
         if (usage) {
           var weekly = []; for (var l = 0; l < L; l++) { var vals = fc.p.map(function (pb) { return pb[ci * L + l]; }); weekly.push(qs(inflateUsage(vals, cinf), QL)); }
           var nowv = fc.p_now.map(function (pb) { return pb[ci]; });
@@ -1229,8 +1230,8 @@ var RCLFore = (function () {
           info.map = Array.prototype.slice.call(fc.p_map.subarray ? fc.p_map.subarray(ci * L, ci * L + L) : fc.p_map.slice(ci * L, ci * L + L));
           info.draws_w = null;
           var h = 4, wide = blk[0].w80 >= FC.G3.width80;
-          info.state4 = gateState(gOk, 4, cap, info.g2, wide, g4(t, null));
-          info.state8 = gateState(gOk, 8, cap, info.g2, blk[1].w80 >= FC.G3.width80, g4(t, null));
+          info.state4 = pendState(gateState(gOk, 4, cap, info.g2, wide, g4(t, null)), pending, gOk, 4, cap, t);
+          info.state8 = pendState(gateState(gOk, 8, cap, info.g2, blk[1].w80 >= FC.G3.width80, g4(t, null)), pending, gOk, 8, cap, t);
         } else {
           var netW = [], probW = [];
           for (var l2 = 0; l2 < L; l2++) {
@@ -1244,8 +1245,8 @@ var RCLFore = (function () {
               claim: trendClaim(nowNet, net, "net"), label: levelLabel(net), w80: quantile(hel, 0.9) - quantile(hel, 0.1) };
           });
           info.weekly = netW; info.weekly_mix = probW; info.block4 = eb[0]; info.block8 = eb[1]; info.now_q = qs(nowNet, QL);
-          info.state4 = gateState(gOk, 4, cap, info.g2, eb[0].w80 >= FC.G3.width80, g4(t, null));
-          info.state8 = gateState(gOk, 8, cap, info.g2, eb[1].w80 >= FC.G3.width80, g4(t, null));
+          info.state4 = pendState(gateState(gOk, 4, cap, info.g2, eb[0].w80 >= FC.G3.width80, g4(t, null)), pending, gOk, 4, cap, t);
+          info.state8 = pendState(gateState(gOk, 8, cap, info.g2, eb[1].w80 >= FC.G3.width80, g4(t, null)), pending, gOk, 8, cap, t);
         }
         T.per[cell] = info;
       }
@@ -1258,8 +1259,8 @@ var RCLFore = (function () {
         if (usage) {
           var pw = []; for (var l3 = 0; l3 < L; l3++) { var v3 = fc.p.map(function (pb) { var s = 0; for (var c = 0; c < C; c++) s += wn[c] * pb[c * L + l3]; return s; }); pw.push(inflateUsage(v3, cinf)); }
           var nowPool = fc.p_now.map(function (pb) { var s = 0; for (var c = 0; c < C; c++) s += wn[c] * pb[c]; return s; });
-          var pb4 = [0, 1, 2, 3].reduce(function (acc, l) { return acc.map(function (v, b) { return v + pw[l][b] / 4; }); }, new Array(B).fill(0));
-          var pb8 = [4, 5, 6, 7].reduce(function (acc, l) { return acc.map(function (v, b) { return v + pw[l][b] / 4; }); }, new Array(B).fill(0));
+          var pb4 = [0, 1, 2, 3].reduce(function (acc, l) { return acc.map(function (v, b) { return v + pw[l][b] / 4; }); }, new Array(Bn).fill(0));
+          var pb8 = [4, 5, 6, 7].reduce(function (acc, l) { return acc.map(function (v, b) { return v + pw[l][b] / 4; }); }, new Array(Bn).fill(0));
           T.pool = { weekly: pw.map(function (v) { return qs(v, QL); }), now_q: qs(nowPool, QL),
             block4: { q: qs(pb4, QL), claim: trendClaim(nowPool, pb4, "usage"), w80: quantile(pb4, 0.9) - quantile(pb4, 0.1) }, block8: { q: qs(pb8, QL), claim: trendClaim(nowPool, pb8, "usage"), w80: quantile(pb8, 0.9) - quantile(pb8, 0.1) }, weights: wn };
         } else {
@@ -1296,11 +1297,58 @@ var RCLFore = (function () {
         if (!anyShape) T.dose.claim = null;
       }
       T.ready = true;
-      res.stage = "boot:" + t;
-      var lastUsage = -1; order.forEach(function (tt, ix) { if (tt === "U-A" || tt === "U-B") lastUsage = ix; });
-      yield prog("done:" + t, oi === lastUsage && oi < order.length - 1 ? JSON.parse(JSON.stringify(res)) : null);
     }
-    res.stage = "done";
+    function* g2For(t) {
+      var f = fits[t], d = f.data, usage = t === "U-A" || t === "U-B", gc = d.cells.filter(function (c) { return res.g1[c][t]; });
+      if (!gc.length || opts.skipG2) return null;
+      if (cache.g2[t]) return cache.g2[t];
+      var g2gen = ownHistoryGainGen(table, t, usage ? "HLC" : "HOD", tNow, gc, FC.B_INNER, FC.INFLATION[t]), rr = g2gen.next();
+      while (!rr.done) { if (rr.value > 0) done += 10; yield prog("g2:" + t, null); rr = g2gen.next(); }
+      cache.g2[t] = rr.value;
+      return rr.value;
+    }
+    function* ensFor(t, Bw) {
+      var f = fits[t], prev = cache.ens[t] || null;
+      if (prev && prev.length >= Bw) return prev.slice(0, Bw);
+      var gen = bootstrapGen(f, Bw, null, 10, prev), r = gen.next();
+      while (!r.done) { done += 10; yield prog("boot:" + t, null); r = gen.next(); }
+      done += (Bw - (prev ? prev.length : 0)) % 10 || 0;
+      cache.ens[t] = r.value;
+      return r.value;
+    }
+    function snapshot() { return JSON.parse(JSON.stringify(res)); }
+    var live = order.filter(function (t) { if (fits[t].data.n_rows === 0) { done += B; res.targets[t].empty = true; res.targets[t].ready = true; return false; } return true; });
+    if (!opts.progressive) {
+      // single pass (parity, tests, fallback): bootstrap B, G2, summaries, target by target
+      var lastUsage = -1; live.forEach(function (tt, ix) { if (tt === "U-A" || tt === "U-B") lastUsage = ix; });
+      for (var oi = 0; oi < live.length; oi++) {
+        var t = live[oi], ens = yield* ensFor(t, B);
+        yield prog("boot:" + t, null);
+        var gain = yield* g2For(t);
+        buildTarget(t, ens, gain, false);
+        res.stage = "boot:" + t;
+        yield prog("done:" + t, oi === lastUsage && oi < live.length - 1 ? snapshot() : null);
+      }
+      res.stage = "done"; res.B_now = B; res.refining = false;
+      return res;
+    }
+    // progressive (the app): B1 draws first with G2 pending -> first result; then G2 per target (the visible target first);
+    // then the same stream is extended to B (the first B1 draws are identical, so the display only tightens)
+    var B1 = Math.min(opts.firstB || 100, B), prio = (opts.priority || []).filter(function (t) { return live.indexOf(t) > -1; }), i2;
+    live.forEach(function (t) { if (prio.indexOf(t) < 0) prio.push(t); });
+    for (i2 = 0; i2 < live.length; i2++) { var e1 = yield* ensFor(live[i2], B1); buildTarget(live[i2], e1, null, true); }
+    res.stage = "first"; res.refining = true; res.B_now = B1;
+    yield prog("first", snapshot());
+    for (i2 = 0; i2 < prio.length; i2++) {
+      var tp = prio[i2], gp = yield* g2For(tp);
+      buildTarget(tp, cache.ens[tp].slice(0, B1), gp, false);
+      yield prog("g2done:" + tp, snapshot());
+    }
+    if (B > B1) {
+      for (i2 = 0; i2 < live.length; i2++) { var t3 = live[i2], e3 = yield* ensFor(t3, B); buildTarget(t3, e3, cache.g2[t3] || null, false); }
+      yield prog("refined", null);
+    }
+    res.stage = "done"; res.B_now = B; res.refining = false;
     return res;
   }
   function analyze(table, opts) { return runGen(analyzeGen(table, opts)); }

@@ -25,6 +25,12 @@ def _q(a, qs=(0.1, 0.5, 0.9)):
     return np.quantile(a, qs, axis=0).tolist()
 
 
+def _w80(a):
+    """G3 width per cell: 80% interval width (q0.9 - q0.1) of the block rate (usage) or of P(helped) (effect)."""
+    q = np.quantile(a, (0.1, 0.9), axis=0)
+    return (q[1] - q[0]).tolist()
+
+
 def table_rows(tab):
     return [[(v.item() if hasattr(v, "item") else v) for v in r] for r in tab[TABLE_COLS].itertuples(index=False)]
 
@@ -61,7 +67,7 @@ def build():
                     fc = F.forecast_usage(f, h, ens=ens)
                     e["forecast"][str(h)] = dict(weeks=fc["weeks"].tolist(), block_q=_q(F.block_usage(fc, None, 1.0)),
                                                  block_q_c15=_q(F.block_usage(fc, None, 1.5)), p_now_q=_q(fc["p_now"]),
-                                                 p_map=fc["p_map"].tolist())
+                                                 p_map=fc["p_map"].tolist(), w80=_w80(F.block_usage(fc, None, 1.0)))
                     if tgt == "U-B" and m == "HLC":
                         fub[h] = fc
                 d = f.data
@@ -81,7 +87,8 @@ def build():
                     fc = F.forecast_effect(f, h, ens=ens, ub=fub.get(h), ub_ok=ok_ub)
                     e["forecast"][str(h)] = dict(weeks=fc["weeks"].tolist(), block_q=_q(F.block_effect(fc, None, 1.0)),
                                                  block_q_c15=_q(F.block_effect(fc, None, 1.5)), now_q=_q(fc["now"]),
-                                                 f_q=_q(fc["f"]), probs_map=fc["probs_map"].tolist())
+                                                 f_q=_q(fc["f"]), probs_map=fc["probs_map"].tolist(),
+                                                 w80=_w80(F.block_effect(fc, None, 1.0)[..., 2]))
                 e["baselines"] = {k: [p.tolist() for p in v] for k, v in F.effect_baselines(f.data, F.block_weeks(t_now, 4)).items()}
                 case["fits"][f"{tgt}:{m}"] = e
         out["cases"].append(case)

@@ -13,7 +13,7 @@ Interpretations of the registration where it left room (also listed in docs/14c_
   * 20 districts x 3 teachers; a district has a rule-change event with probability 0.35; the event shifts the
     usage logit of the classes of the "S-curve + policy shock" family only (literal reading of 1.1).
   * the teacher records the event (policy_change on the first session on/after the event week) with p = 0.70.
-  * class level u_c ~ N(0, 0.5^2); testing pressure 1..5 per district; second same-day session p = 0.20.
+  * class level u_c ~ N(0, 0.5^2) (structured worlds; 0 in the null world, amendment A1); testing pressure 1..5 per district; second same-day session p = 0.20.
   * dropout: weekly hazard h = 1 - 0.75^(1/23) over weeks 8..39 (25% stopped by week 30).
 """
 from __future__ import annotations
@@ -177,7 +177,7 @@ def generate_world(seed, null=False, n_teachers=N_TEACHERS, weeks=WEEKS):
             else:
                 ipar = dict(lo_m=float(tr.uniform(0.05, 0.20)), hi_m=float(tr.uniform(0.25, 0.60)),
                             mid=float(tr.uniform(8, 32)), q=float(tr.uniform(0.3, 0.6)))
-            u_c = float(tr.normal(0, 0.5))
+            u_c = float(tr.normal(0, 0.5)) * (0.0 if null else 1.0)   # AMENDMENT A1 (docs/14b): no class baseline in the null world; the draw is still consumed
             rho = 0.0 if null else float(tr.uniform(0, 0.8))
             # ---- truth per class-week (all weeks) ----
             p_base = usage_curve(ufam, upar, W)

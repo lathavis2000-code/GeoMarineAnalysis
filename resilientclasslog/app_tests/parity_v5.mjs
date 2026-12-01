@@ -68,6 +68,28 @@ function runParity(src, opts = {}) {
   const eq = (what, a, b) => { checks++; if (a !== b) bad(`${what}: ${a} vs ${b}`); };
   const QS = [0.1, 0.5, 0.9], quants = (vals) => QS.map(q => F.quantile(vals, q));
 
+  // G3 parity (docs/15c section 8): the app's block width w80 = q0.9 - q0.1 of the block rate (usage) or of P(helped) (effect), computed by
+  // the SAME analyzeGen path the screens read, against Python's width; and the G3 flag (w80 >= 0.5) must agree except within the tolerance.
+  let borderline = 0;
+  const checkW80 = (tag, table, tNow, C, BG, isGolden, okUb) => {
+    const jobs = [];
+    if (C.fits["E-IMP:HOD"]) jobs.push(isGolden ? ["E-IMP", "HOD", ["U-B", "E-IMP"]] : ["E-IMP", "HOD", ["E-IMP"]]);
+    if (isGolden) { jobs.push(["U-A", "HLC", ["U-A"]]); jobs.push(["U-B", "HLC", ["U-B"]]); }
+    for (const [tgt, model, targets] of jobs) {
+      const R = C.fits[tgt + ":" + model]; if (!R || !R.forecast["4"].w80) continue;
+      const res = F.analyze(table, { targets, B: BG, skipG2: true, tNow, horizonWeeks: 8 }), T = res.targets[tgt], usage = tgt !== "E-IMP";
+      R.cells.forEach((cell, c) => {
+        const paired = isGolden && !usage && okUb[cell], tol = usage ? TOL.statQ : paired ? TOL.statQ : TOL.strictQ;
+        for (const h of [4, 8]) {
+          const py = R.forecast[String(h)].w80[c], js = T.per[cell]["block" + h].w80;
+          near(usage ? "w80 (usage, roundoff-limited)" : paired ? "w80 (effect, paired)" : "w80 (effect)", js, py, tol, false, `${tag} ${tgt} ${cell} w80 h${h}`);
+          if (Math.abs(py - FC_G3) <= tol) borderline++; else eq(`${tag} ${tgt} ${cell} G3 wide h${h}`, F.g3Wide(js), py >= FC_G3);
+        }
+      });
+    }
+  };
+  const FC_G3 = golden.FC.G3.width80;
+
   // 1. RNG / hash / constants
   for (const [seed, ref] of Object.entries(golden.rng.mulberry32)) { const r = new F.Mulberry32(+seed); arr("rng", ref.map(() => r.random()), ref, TOL.rng, false, "mulberry32 seed " + seed); }
   for (const [s, v] of Object.entries(golden.rng.fnv1a32)) eq("fnv1a32 " + JSON.stringify(s), F.fnv1a32(s), v);
@@ -181,17 +203,46 @@ function runParity(src, opts = {}) {
         }
       }
     }
+    checkW80(tag, table, tNow, C, BG, isGolden, okUb);
     if (C.g2_eimp) {
       const g = F.ownHistoryGain(table, "E-IMP", "HOD", tNow, Object.keys(C.g2_eimp).sort(), F.FC.B_INNER);
       for (const [cell, ref] of Object.entries(C.g2_eimp)) { eq(`${tag} G2 ${cell} valid origins`, g[cell][1], ref[1]); near("G2 own-history gain (effect)", g[cell][0], ref[0], 1e-6, true, `${tag} G2 gain ${cell}`); }
     }
   }
-  return { fails, checks, worst, msgs, nTables, nCases: cases.length };
+  // 4. constructed tables on gate / model boundaries (docs/15d): G1 sessions 39|40, G2 minimum training weeks, effect drift cap, stale-gap restart
+  let nConstructed = 0;
+  if (extra && extra.constructed && !opts.goldenOnly) for (const C of extra.constructed) {
+    nConstructed++;
+    const tag = "constructed " + C.name, table = C.table.map(row => Object.fromEntries(C.columns.map((c, j) => [c, row[j]]))), tNow = C.t_now;
+    for (const cell of Object.keys(C.gate)) {
+      const st = F.cellStats(table, cell, tNow), g = C.gate[cell];
+      for (const t of F.TARGETS) eq(`${tag} ${cell} G1 ${t}`, F.g1(st, t), g[t]);
+      eq(`${tag} ${cell} cap`, F.horizonCap(st.weeks_logged), g.cap); eq(`${tag} ${cell} weeks`, st.weeks, g.weeks);
+      eq(`${tag} ${cell} sessions`, st.sessions, g.sessions); eq(`${tag} ${cell} fresh`, st.fresh, g.fresh);
+    }
+    if (C.g2_eimp) {
+      const g = F.ownHistoryGain(table, "E-IMP", "HOD", tNow, Object.keys(C.g2_eimp).sort(), F.FC.B_INNER);
+      for (const [cell, ref] of Object.entries(C.g2_eimp)) { eq(`${tag} G2 ${cell} valid origins`, g[cell][1], ref[1]); near("G2 own-history gain (effect)", g[cell][0], ref[0], 1e-6, true, `${tag} G2 gain ${cell}`); }
+    }
+    if (C.fit_eimp) {
+      const R = C.fit_eimp, fit = F.fitEffect(table, "HOD", "E-IMP", tNow), ens = F.bootstrap(fit, 20);
+      arr("params(effect)", Array.from(fit.x), R.x, TOL.effParam, true, tag + " x");
+      for (const h of [4, 8]) {
+        const Rf = R.forecast[String(h)], fcu = F.forecastEffect(fit, F.blockWeeks(tNow, h, 4), ens, null, null);
+        for (const [cc, key2] of [[1.0, "block_q"], [1.5, "block_q_c15"]]) for (let c = 0; c < fit.data.cells.length; c++) {
+          const bl = F.blockEffectCell(fcu, c, null, cc);
+          for (let k3 = 0; k3 < 3; k3++) { const q = quants(bl.map(p => p[k3])); for (let i = 0; i < 3; i++) near("quant(effect)", q[i], Rf[key2][i][c][k3], TOL.strictQ, true, `${tag} h${h} ${key2} q${i}`); }
+        }
+      }
+      checkW80(tag, table, tNow, { fits: { "E-IMP:HOD": R } }, 20, false, {});
+    }
+  }
+  return { fails, checks, worst, msgs, nTables, nCases: cases.length, nConstructed, borderline };
 }
 
 const t0 = Date.now();
 const main = runParity(SRC);
-console.log(`PARITY ${main.fails === 0 ? "PASS" : "FAIL"}: ${main.checks} checks, ${main.nCases} cases (${main.nTables} weekly tables), ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`PARITY ${main.fails === 0 ? "PASS" : "FAIL"}: ${main.checks} checks, ${main.nCases} cases (${main.nTables} weekly tables) + ${main.nConstructed} constructed boundary tables, ${main.borderline} G3 widths within tolerance of 0.5 (flag not compared), ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 console.log("  worst error per check class:"); Object.entries(main.worst).forEach(([k, v]) => console.log(`    ${k.padEnd(44)} ${v.toExponential(1)}`));
 main.msgs.forEach(m => console.log("  FAIL", m));
 let exit = main.fails === 0 ? 0 : 1;
@@ -214,7 +265,14 @@ if (!args.includes("--no-mutation")) {
     ["G1 minimum weeks 12 -> 11", s => s.replace("ua_weeks: 12", "ua_weeks: 11")],
     ["trend claim p_hi 0.90 -> 0.89", s => s.replace("p_hi: 0.90", "p_hi: 0.89")],
     ["dose midpoint 0.5 -> 0.51 (effect levels)", s => s.replace("DOSES_IMP: [0.15, 0.5, 0.85]", "DOSES_IMP: [0.15, 0.51, 0.85]")],
-    ["dose-mix smoothing (little+1)/(little+half+2) -> +2/+3", s => s.replace("(it[0] + 1.0) / (it[0] + it[1] + 2.0)", "(it[0] + 2.0) / (it[0] + it[1] + 3.0)")]
+    ["dose-mix smoothing (little+1)/(little+half+2) -> +2/+3", s => s.replace("(it[0] + 1.0) / (it[0] + it[1] + 2.0)", "(it[0] + 2.0) / (it[0] + it[1] + 3.0)")],
+    ["G1 sessions 40 -> 41 (constructed table)", s => s.replace("ua_sessions: 40", "ua_sessions: 41")],
+    ["G2 min training weeks 8 -> 9 (constructed table)", s => s.replace("min_train_weeks: 8", "min_train_weeks: 9")],
+    ["effect drift cap 1.5 -> 1.4 (constructed table)", s => s.replace("cap: 1.5,", "cap: 1.4,")],
+    ["G3 width 0.5 -> 0.55", s => s.replace("G3: { width80: 0.5 }", "G3: { width80: 0.55 }")],
+    ["G3 block width rule q90-q10 -> q85-q10", s => s.split("quantile(bl, 0.9) - quantile(bl, 0.1)").join("quantile(bl, 0.85) - quantile(bl, 0.1)")],
+    ["stale-gap restart 4 -> 5 weeks", s => s.replace("gap_restart: 4", "gap_restart: 5")],
+    ["stale-gap restart disabled (D4)", s => s.replace("if (wl[i] - wl[i - 1] - 1 >= FC.G1.gap_restart) start = wl[i];", "")]
   ];
   let miss = 0;
   for (const [name, fn] of MUT) {
