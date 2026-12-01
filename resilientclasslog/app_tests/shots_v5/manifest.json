@@ -2,8 +2,8 @@
  {
   "file": "resil_empty_390_light.png",
   "over": false,
-  "words": 25,
-  "h": 1174,
+  "words": 21,
+  "h": 1096,
   "errs": 0,
   "net": 0
  },
@@ -11,15 +11,15 @@
   "file": "fore_empty_390_light.png",
   "over": false,
   "words": 18,
-  "h": 895,
+  "h": 851,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_empty_390_dark.png",
   "over": false,
-  "words": 25,
-  "h": 1174,
+  "words": 21,
+  "h": 1096,
   "errs": 0,
   "net": 0
  },
@@ -27,15 +27,15 @@
   "file": "fore_empty_390_dark.png",
   "over": false,
   "words": 18,
-  "h": 895,
+  "h": 851,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_empty_1280_light.png",
   "over": false,
-  "words": 25,
-  "h": 993,
+  "words": 21,
+  "h": 935,
   "errs": 0,
   "net": 0
  },
@@ -50,8 +50,8 @@
  {
   "file": "resil_empty_1280_dark.png",
   "over": false,
-  "words": 25,
-  "h": 993,
+  "words": 21,
+  "h": 935,
   "errs": 0,
   "net": 0
  },
@@ -66,8 +66,8 @@
  {
   "file": "resil_thin-real_390_light.png",
   "over": false,
-  "words": 47,
-  "h": 1882,
+  "words": 40,
+  "h": 1780,
   "errs": 0,
   "net": 0
  },
@@ -75,15 +75,15 @@
   "file": "fore_thin-real_390_light.png",
   "over": false,
   "words": 21,
-  "h": 1757,
+  "h": 1693,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_thin-real_390_dark.png",
   "over": false,
-  "words": 47,
-  "h": 1882,
+  "words": 40,
+  "h": 1780,
   "errs": 0,
   "net": 0
  },
@@ -91,15 +91,15 @@
   "file": "fore_thin-real_390_dark.png",
   "over": false,
   "words": 21,
-  "h": 1757,
+  "h": 1693,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_thin-real_1280_light.png",
   "over": false,
-  "words": 47,
-  "h": 1400,
+  "words": 40,
+  "h": 1341,
   "errs": 0,
   "net": 0
  },
@@ -107,15 +107,15 @@
   "file": "fore_thin-real_1280_light.png",
   "over": false,
   "words": 21,
-  "h": 1359,
+  "h": 1314,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_thin-real_1280_dark.png",
   "over": false,
-  "words": 47,
-  "h": 1400,
+  "words": 40,
+  "h": 1341,
   "errs": 0,
   "net": 0
  },
@@ -123,15 +123,15 @@
   "file": "fore_thin-real_1280_dark.png",
   "over": false,
   "words": 21,
-  "h": 1359,
+  "h": 1314,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_rich-real_390_light.png",
   "over": false,
-  "words": 51,
-  "h": 2077,
+  "words": 41,
+  "h": 1999,
   "errs": 0,
   "net": 0
  },
@@ -139,15 +139,15 @@
   "file": "fore_rich-real_390_light.png",
   "over": false,
   "words": 22,
-  "h": 1587,
+  "h": 1523,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_rich-real_390_dark.png",
   "over": false,
-  "words": 51,
-  "h": 2077,
+  "words": 41,
+  "h": 1999,
   "errs": 0,
   "net": 0
  },
@@ -155,15 +155,15 @@
   "file": "fore_rich-real_390_dark.png",
   "over": false,
   "words": 22,
-  "h": 1587,
+  "h": 1523,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_rich-real_1280_light.png",
   "over": false,
-  "words": 51,
-  "h": 1560,
+  "words": 41,
+  "h": 1478,
   "errs": 0,
   "net": 0
  },
@@ -171,15 +171,15 @@
   "file": "fore_rich-real_1280_light.png",
   "over": false,
   "words": 22,
-  "h": 1211,
+  "h": 1166,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_rich-real_1280_dark.png",
   "over": false,
-  "words": 51,
-  "h": 1560,
+  "words": 41,
+  "h": 1478,
   "errs": 0,
   "net": 0
  },
@@ -187,15 +187,15 @@
   "file": "fore_rich-real_1280_dark.png",
   "over": false,
   "words": 22,
-  "h": 1211,
+  "h": 1166,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-36_390_light.png",
   "over": false,
-  "words": 51,
-  "h": 2272,
+  "words": 41,
+  "h": 2195,
   "errs": 0,
   "net": 0
  },
@@ -203,15 +203,15 @@
   "file": "fore_synth-structured-36_390_light.png",
   "over": false,
   "words": 22,
-  "h": 1782,
+  "h": 1718,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-36_390_dark.png",
   "over": false,
-  "words": 51,
-  "h": 2272,
+  "words": 41,
+  "h": 2195,
   "errs": 0,
   "net": 0
  },
@@ -219,15 +219,15 @@
   "file": "fore_synth-structured-36_390_dark.png",
   "over": false,
   "words": 22,
-  "h": 1782,
+  "h": 1718,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-36_1280_light.png",
   "over": false,
-  "words": 51,
-  "h": 1755,
+  "words": 41,
+  "h": 1673,
   "errs": 0,
   "net": 0
  },
@@ -235,15 +235,15 @@
   "file": "fore_synth-structured-36_1280_light.png",
   "over": false,
   "words": 22,
-  "h": 1406,
+  "h": 1362,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-36_1280_dark.png",
   "over": false,
-  "words": 51,
-  "h": 1755,
+  "words": 41,
+  "h": 1673,
   "errs": 0,
   "net": 0
  },
@@ -251,15 +251,15 @@
   "file": "fore_synth-structured-36_1280_dark.png",
   "over": false,
   "words": 22,
-  "h": 1406,
+  "h": 1362,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-12-gate-closed_390_light.png",
   "over": false,
-  "words": 51,
-  "h": 2272,
+  "words": 41,
+  "h": 2195,
   "errs": 0,
   "net": 0
  },
@@ -267,15 +267,15 @@
   "file": "fore_synth-structured-12-gate-closed_390_light.png",
   "over": false,
   "words": 21,
-  "h": 1930,
+  "h": 1866,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-12-gate-closed_390_dark.png",
   "over": false,
-  "words": 51,
-  "h": 2272,
+  "words": 41,
+  "h": 2195,
   "errs": 0,
   "net": 0
  },
@@ -283,15 +283,15 @@
   "file": "fore_synth-structured-12-gate-closed_390_dark.png",
   "over": false,
   "words": 21,
-  "h": 1930,
+  "h": 1866,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-12-gate-closed_1280_light.png",
   "over": false,
-  "words": 51,
-  "h": 1755,
+  "words": 41,
+  "h": 1673,
   "errs": 0,
   "net": 0
  },
@@ -299,15 +299,15 @@
   "file": "fore_synth-structured-12-gate-closed_1280_light.png",
   "over": false,
   "words": 21,
-  "h": 1480,
+  "h": 1436,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-structured-12-gate-closed_1280_dark.png",
   "over": false,
-  "words": 51,
-  "h": 1755,
+  "words": 41,
+  "h": 1673,
   "errs": 0,
   "net": 0
  },
@@ -315,7 +315,7 @@
   "file": "fore_synth-structured-12-gate-closed_1280_dark.png",
   "over": false,
   "words": 21,
-  "h": 1480,
+  "h": 1436,
   "errs": 0,
   "net": 0
  },
@@ -323,7 +323,7 @@
   "file": "fore_synth-structured-24_390_light.png",
   "over": false,
   "words": 22,
-  "h": 1856,
+  "h": 1792,
   "errs": 0,
   "net": 0
  },
@@ -331,7 +331,7 @@
   "file": "fore_synth-structured-24_390_dark.png",
   "over": false,
   "words": 22,
-  "h": 1856,
+  "h": 1792,
   "errs": 0,
   "net": 0
  },
@@ -339,7 +339,7 @@
   "file": "fore_synth-structured-24_1280_light.png",
   "over": false,
   "words": 22,
-  "h": 1480,
+  "h": 1436,
   "errs": 0,
   "net": 0
  },
@@ -347,15 +347,15 @@
   "file": "fore_synth-structured-24_1280_dark.png",
   "over": false,
   "words": 22,
-  "h": 1480,
+  "h": 1436,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-null-36_390_light.png",
   "over": false,
-  "words": 51,
-  "h": 2272,
+  "words": 41,
+  "h": 2195,
   "errs": 0,
   "net": 0
  },
@@ -363,15 +363,15 @@
   "file": "fore_synth-null-36_390_light.png",
   "over": false,
   "words": 22,
-  "h": 1856,
+  "h": 1792,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-null-36_390_dark.png",
   "over": false,
-  "words": 51,
-  "h": 2272,
+  "words": 41,
+  "h": 2195,
   "errs": 0,
   "net": 0
  },
@@ -379,15 +379,15 @@
   "file": "fore_synth-null-36_390_dark.png",
   "over": false,
   "words": 22,
-  "h": 1856,
+  "h": 1792,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-null-36_1280_light.png",
   "over": false,
-  "words": 51,
-  "h": 1755,
+  "words": 41,
+  "h": 1673,
   "errs": 0,
   "net": 0
  },
@@ -395,15 +395,15 @@
   "file": "fore_synth-null-36_1280_light.png",
   "over": false,
   "words": 22,
-  "h": 1480,
+  "h": 1436,
   "errs": 0,
   "net": 0
  },
  {
   "file": "resil_synth-null-36_1280_dark.png",
   "over": false,
-  "words": 51,
-  "h": 1755,
+  "words": 41,
+  "h": 1673,
   "errs": 0,
   "net": 0
  },
@@ -411,7 +411,7 @@
   "file": "fore_synth-null-36_1280_dark.png",
   "over": false,
   "words": 22,
-  "h": 1480,
+  "h": 1436,
   "errs": 0,
   "net": 0
  },
@@ -419,7 +419,7 @@
   "file": "fore_dropped-target_390_light.png",
   "over": false,
   "words": 19,
-  "h": 1827,
+  "h": 1689,
   "errs": 0,
   "net": 0
  },
@@ -427,7 +427,7 @@
   "file": "fore_dropped-target_390_dark.png",
   "over": false,
   "words": 19,
-  "h": 1827,
+  "h": 1689,
   "errs": 0,
   "net": 0
  },
@@ -435,7 +435,7 @@
   "file": "fore_dropped-target_1280_light.png",
   "over": false,
   "words": 19,
-  "h": 1480,
+  "h": 1362,
   "errs": 0,
   "net": 0
  },
@@ -443,7 +443,103 @@
   "file": "fore_dropped-target_1280_dark.png",
   "over": false,
   "words": 19,
-  "h": 1480,
+  "h": 1362,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_stale-real_390_light.png",
+  "over": false,
+  "words": 25,
+  "h": 1523,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_stale-real_390_dark.png",
+  "over": false,
+  "words": 25,
+  "h": 1523,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_stale-real_1280_light.png",
+  "over": false,
+  "words": 25,
+  "h": 1166,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_stale-real_1280_dark.png",
+  "over": false,
+  "words": 25,
+  "h": 1166,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_error-state_390_light.png",
+  "over": false,
+  "words": 25,
+  "h": 1483,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_error-state_390_dark.png",
+  "over": false,
+  "words": 25,
+  "h": 1483,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_error-state_1280_light.png",
+  "over": false,
+  "words": 25,
+  "h": 1230,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_error-state_1280_dark.png",
+  "over": false,
+  "words": 25,
+  "h": 1230,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_refining-mid_390_light.png",
+  "over": false,
+  "words": 22,
+  "h": 1585,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_refining-mid_390_dark.png",
+  "over": false,
+  "words": 22,
+  "h": 1585,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_refining-mid_1280_light.png",
+  "over": false,
+  "words": 22,
+  "h": 1229,
+  "errs": 0,
+  "net": 0
+ },
+ {
+  "file": "fore_refining-mid_1280_dark.png",
+  "over": false,
+  "words": 22,
+  "h": 1229,
   "errs": 0,
   "net": 0
  }

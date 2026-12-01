@@ -66,7 +66,7 @@ const inPage = {
   }
 };
 async function snap(st, tabKey, w, dark) {
-  const { ctx, page, errs, net, dialogs } = await newPage(browser, { w, dark, D: st.D || null });
+  const { ctx, page, errs, net, dialogs } = await newPage(browser, { w, dark, D: st.D || null, today: /^stale/.test(st.name) ? "real" : undefined });
   if (st.synth) { await tab(page, "Setup"); await page.click(`button[data-a="${st.synth}"]`); }
   if (st.verdict) await page.evaluate(v => Object.keys(v).forEach(k => window.RCLApp.setVerdict(k, v[k])), st.verdict);
   await tab(page, TABS[tabKey]);

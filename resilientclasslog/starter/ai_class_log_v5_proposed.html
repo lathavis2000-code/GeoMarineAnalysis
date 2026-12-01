@@ -1463,7 +1463,7 @@ var RCLFore = (function () {
       case "bars100": return "How it seemed, by how much students used AI. " + (d.rows || []).map(function (r) { return r.label + ": " + (r.thin ? "not enough ratings yet" : r.help + " percent helped, " + r.same + " percent no difference, " + r.bad + " percent got in the way"); }).join("; ") + ". Teacher impressions, not test scores.";
       case "heat": return "Net effect by subject and grade band, helped minus got in the way. " + (d.cells || []).map(function (c) { return c.label + ": " + c.word; }).join("; ") + ". Teacher impressions, not test scores.";
       case "diverge": return "Quiz and project results compared with usual. " + (d.rows || []).map(function (r) { return r.label + ": " + (r.thin ? "not enough answers yet" : r.better + " percent better, " + r.same + " percent same, " + r.worse + " percent worse"); }).join("; ") + ". Self-reported.";
-      case "fan": return d.title + ": " + (d.state === "SHOWN" || d.state === "SHOWN-WIDE" ? "median " + d.med + ", 80 percent range " + d.lo + " to " + d.hi + (d.claim ? ", " + d.claim : "") + (d.state === "SHOWN-WIDE" ? ", very uncertain" : "") + "." : d.state === "DESCRIPTIVE ONLY" ? "history only, no forecast yet." : d.state === "CHECKING" ? "checking, no forecast shown yet." : d.state === "NOT AVAILABLE" ? "not available." : "not enough data yet, " + d.have + " of " + d.need + ".") + (d.synth ? " Synthetic data." : "");
+      case "fan": return d.title + ": " + (d.state === "SHOWN" || d.state === "SHOWN-WIDE" ? "median " + d.med + ", 80 percent range " + d.lo + " to " + d.hi + (d.claim ? ", " + d.claim : "") + (d.state === "SHOWN-WIDE" ? ", very uncertain" : "") + "." : d.state === "DESCRIPTIVE ONLY" ? "history only, no forecast yet." : d.state === "CHECKING" ? "checking, no forecast shown yet." : d.state === "ERROR" ? "could not be computed." : d.state === "NOT AVAILABLE" ? "not available." : "not enough data yet, " + d.have + " of " + d.need + ".") + (d.synth ? " Synthetic data." : "");
       case "dose": return "Does more AI help more? " + (d.unavailable ? "Not available." : d.ok ? "Net effect at a little, about half and most: " + d.pts.map(function (p) { return p.label + " " + p.med + " (" + p.lo + " to " + p.hi + ")"; }).join("; ") + (d.claim ? ". " + d.claim : ". No shape claim.") : "not enough ratings at two or more amounts yet.") + " Teacher impressions, not test scores.";
       case "mix": return "Predicted mix for the next 4 weeks: " + d.help + " percent helped, " + d.same + " percent no difference, " + d.bad + " percent got in the way.";
       case "ring": return d.done + " of " + d.need + " " + (d.unit || "weeks") + " logged.";
@@ -1492,7 +1492,7 @@ var RCLFore = (function () {
 
   /* ---- stacked horizontal bars by subject and band ---- */
   function svgStack(rows, opt) {
-    opt = opt || {}; var id = uid(), rh = 28, h = Math.max(40, rows.length * rh + 6), x0 = 116, bw = 190, o = "";
+    opt = opt || {}; var id = uid(), rh = 28, h = Math.max(40, rows.length * rh + 6), x0 = 138, bw = 168, o = "";
     var aria = ariaFor("stack", { rows: rows.map(function (r) { return { label: r.label, ai: Math.round(100 * r.ai) }; }) });
     o = svgOpen(h, "AI use by subject and grade band", aria, aria) + defs(id);
     rows.forEach(function (r, i) {
@@ -3124,7 +3124,7 @@ var RCLFore = (function () {
     var segs = [{ k: "u0", v: none }, { k: "ut", v: tot.n_teacher }, { k: "u1", v: tot.int_little }, { k: "u2", v: tot.int_half }, { k: "u3", v: tot.int_most }, { k: "un", v: unr }];
     var share = tot.n ? tot.y / tot.n : 0, ten = Math.round(10 * share);
     var head = tot.n === 0 ? "Log a lesson to see this." : tot.y === 0 ? "No student AI use in your logged lessons." : "Students used AI in about " + (ten === 0 ? "1" : ten) + " of 10 lessons.";
-    out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">' + esc(head) + '</h1>' + infoSheet(["Proposed v5, untested with teachers.", "Based on your own logs.", "Impressions, not test scores.", "Association, not cause.", "Hatched means too little data.", "Everything stays on this device.", "Weights: little 0.15, half 0.5, most 0.85."]));
+    out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">' + esc(head) + '</h1>' + infoSheet(["Proposed v5, untested with teachers. Based on your own logs.", "Impressions, not test scores.", "Association, not cause.", "Hatched means too little data.", "Everything stays on this device.", "Weights: little 0.15, half 0.5, most 0.85."]));
     out.push('<div class="chips" role="group" aria-label="Time range">' + chipBtn("vrange", "8", "8 wk", V5.range === "8") + chipBtn("vrange", "all", "All", V5.range === "all") + '</div>');
     // donut
     var dkeys = ["u0", "ut", "u1", "u2", "u3"].concat(unr > 0 ? ["un"] : []);
@@ -3185,7 +3185,7 @@ var RCLFore = (function () {
   function viewForecast() {
     var sd = srcData(), table = tableOf(sd), out = ['<div class="stack">' + BANNER_S + ribbon(sd) + '<div class="head"><div class="row between"><h1 class="wc" id="vzHead"></h1></div></div>'];
     out.push(HONEST + HONEST_NOTE); out.push(srcChips(sd));
-    var infoLines = ["Proposed v5, untested with teachers.", "Usage: S-curve per class, pooled.", "Effect: ordinal model with a dose curve.", "Shown only after a data and backtest gate.", "Bands: 50% dark, 80% light.", "Not validated on real data.", "No causal claims."];
+    var infoLines = ["Usage: S-curve per class, pooled.", "Effect: ordinal model with a dose curve.", "Shown only after a data and backtest gate.", "Bands: 50% dark, 80% light.", "Proposed v5, untested with teachers; not validated on real data.", "No causal claims."];
     if (!table.length) {
       out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">Not enough data to forecast yet.</h1>' + infoSheet(infoLines));
       out.push(vzCard("fu", "Usage", Viz.svgFan(null, { ghost: true, pct: true, title: "Usage forecast", state: "HIDDEN-THIN", summary: { title: "Usage forecast", state: "HIDDEN-THIN", have: 0, need: 12 } }), "") + '<div class="row">' + Viz.svgRing(0, 12, { unit: "weeks" }) + '</div>');
@@ -3213,6 +3213,7 @@ var RCLFore = (function () {
     var xmin = Math.max(0, tNow - 23), xmax = tNow + h;
     function stateOf(P, tgt) {                             // state for usage/effect at horizon h
       if (!Fore.g4(tgt, null)) return "NOT AVAILABLE";
+      if (failed) return "ERROR";
       if (stale && res && res.targets[tgt] && res.targets[tgt].ready) return "DESCRIPTIVE ONLY";
       if (!res || !res.targets[tgt] || !res.targets[tgt].ready) return running ? "PENDING" : "HIDDEN-THIN";
       var TT = res.targets[tgt];
@@ -3285,7 +3286,7 @@ var RCLFore = (function () {
       doseTable = Viz.tableFor("dose", { rows: pts.map(function (p) { return [p.label, p.lo.toFixed(2), p.med.toFixed(2), p.hi.toFixed(2)]; }) });
     } else doseTable = Viz.tableFor("dose", { rows: [["a little", "-", "-", "-"], ["about half", "-", "-", "-"], ["most", "-", "-", "-"]] });
     var dDropped = !Fore.g4("E-IMP", null);                // D9: a dropped target shows the slashed circle on every card, no ring that promises an unlock
-    if (dDropped) doseData = { ghost: true, summary: { ok: false, unavailable: true } };
+    if (dDropped || failed) doseData = { ghost: true, summary: { ok: false, unavailable: true } };
     var ringD = !dOk && !running && !failed && !dDropped ? Viz.svgRing(Math.min(1, pooled.filter(function (v) { return v >= FCV.G1.dose_n; }).length), 2, { unit: "amounts" }) : "";
 
     // ---- headline ----
