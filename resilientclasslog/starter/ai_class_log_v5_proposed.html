@@ -255,7 +255,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
 </style>
 
 <!--BEGIN RCLFORE-->
-<script type="text/plain" id="rclfore-src">
+<script id="rclfore-src">
 /* RCLFore: JS port of src/rcl/forecast_v5.py (docs/13, 14b, 14c). SYNTHETIC-data research prototype, not validated.
    Pure functions, no DOM, no network. Loadable in the page, in a Blob Web Worker and in Node (parity_v5.mjs).
    Every numerical rule mirrors the Python reference; the constants live in ONE block, FC. */
@@ -2870,7 +2870,7 @@ var RCLFore = (function () {
      the "Now" (Resilience) and "Forecast" screens. SYNTHETIC-data research prototype. Docs: docs/13, 14, 15.
      ====================================================================================================================== */
   var FORE_SRC = document.getElementById("rclfore-src").textContent;
-  var Fore = (new Function(FORE_SRC + "\n;return RCLFore;"))();
+  var Fore = window.RCLFore;   // defined by the inline <script id="rclfore-src"> above; no eval / new Function (page CSP may forbid it)
   window.RCLFore = Fore;
   var Viz = window.RCLViz;
   var V5 = { src: "real", range: "8", hor: 4, cell: "all", sbWeeks: 36, vz: {}, tipTimer: null };

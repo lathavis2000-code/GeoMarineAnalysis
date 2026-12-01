@@ -4,7 +4,7 @@
 import fs from "fs"; import path from "path"; import url from "url";
 const here = path.dirname(url.fileURLToPath(import.meta.url)), root = path.resolve(here, "..");
 const html = fs.readFileSync(path.join(root, "starter/ai_class_log_v5_proposed.html"), "utf8");
-const SRC = html.match(/<script type="text\/plain" id="rclfore-src">([\s\S]*?)<\/script>/)[1];
+const SRC = html.match(/<script(?: type="text\/plain")? id="rclfore-src">([\s\S]*?)<\/script>/)[1];
 const ref = JSON.parse(fs.readFileSync(path.join(here, "adv_v5_cases/adv_v5_ref.json"), "utf8"));
 function parseCSV(text) { const rows = []; let row = [], f = "", q = false; for (let i = 0; i < text.length; i++) { const c = text[i]; if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; } else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; } else if (c !== "\r") f += c; } if (f || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.length > 1); }
 function entries(file) { const rows = parseCSV(fs.readFileSync(file, "utf8")), h = rows[0], ix = Object.fromEntries(h.map((c, i) => [c, i])); return rows.slice(1).map(r => ({ date: r[ix.date], cname: r[ix["class"]], band: r[ix.grades], subject: r[ix.subject], use: r[ix.ai_use], comp: r[ix.student_understanding] || null, task: r[ix.task_type] || null, int: r[ix.ai_intensity] || null, res: r[ix.result_vs_usual] || null, rb: r[ix.result_basis] || null, pol: r[ix.policy_change] || "", sid: +r[ix.session_id] || 1 })); }

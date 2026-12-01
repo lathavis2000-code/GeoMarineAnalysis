@@ -18,7 +18,7 @@ const root = path.resolve(here, "..");
 const args = process.argv.slice(2);
 const HTML = args.includes("--html") ? args[args.indexOf("--html") + 1] : path.join(root, "starter/ai_class_log_v5_proposed.html");
 const html = fs.readFileSync(HTML, "utf8");
-const m = html.match(/<script type="text\/plain" id="rclfore-src">([\s\S]*?)<\/script>/);
+const m = html.match(/<script(?: type="text\/plain")? id="rclfore-src">([\s\S]*?)<\/script>/);
 if (!m) { console.error("rclfore-src block not found"); process.exit(2); }
 const SRC = m[1];
 const golden = JSON.parse(fs.readFileSync(path.join(root, "tests/golden_v5/golden_v5.json"), "utf8"));
