@@ -1,0 +1,30 @@
+purpose,subject,grade_band,side,testable,bleached,n_ai,value,sd_boot,risk_adj_value,null_q95,watch,p_watch,beats_null,eligible,selected,status,stratum
+s:steps,Math,6-8,s,True,True,66,-0.7614329751426421,0.280508781110142,-0.9016873656977131,0.4028320917721467,False,0.64,False,False,False,excluded_bleached,Math|6-8
+s:steps,Science,6-8,s,True,True,57,-0.32728848242191333,0.2584465461068514,-0.45651175547533906,0.4028320917721467,False,0.68,False,False,False,excluded_bleached,Science|6-8
+s:steps,Other,9-12,s,True,True,66,-0.2334208122726773,0.11432341193419902,-0.2905825182397768,0.4028320917721467,False,0.01,False,False,False,excluded_bleached,Other|9-12
+s:brainstorm,Arts,9-12,s,True,True,58,-0.4008158745770727,0.16646873135984108,-0.4840502402569932,0.4028320917721467,False,0.0,False,False,False,excluded_bleached,Arts|9-12
+s:draft,ELA,9-12,s,True,True,110,-1.1175381893427931,0.13396912968355038,-1.1845227541845684,0.4028320917721467,True,0.96,False,False,False,excluded_bleached,ELA|9-12
+s:draft,Science,9-12,s,True,False,28,-1.276012629544596,0.1367804025451075,-1.3444028308171496,0.4028320917721467,True,0.91,False,False,False,excluded_watch,Science|9-12
+s:draft,Social studies,9-12,s,True,True,209,-1.238311605397901,0.15033885504191188,-1.313481032918857,0.4028320917721467,True,0.92,False,False,False,excluded_bleached,Social studies|9-12
+s:draft,World languages,9-12,s,True,True,103,-1.127103786820812,0.18048732238824014,-1.217347448014932,0.4028320917721467,True,0.92,False,False,False,excluded_bleached,World languages|9-12
+s:draft,Special ed,9-12,s,True,False,45,-1.253352856187392,0.16325850890323587,-1.3349821106390098,0.4028320917721467,True,0.92,False,False,False,excluded_watch,Special ed|9-12
+s:draft,Other,9-12,s,True,False,15,-1.0852680913935835,0.14795822396477742,-1.1592472033759722,0.4028320917721467,True,0.83,False,False,False,excluded_watch,Other|9-12
+s:copied,ELA,6-8,s,True,True,109,-1.5348844982185605,0.18306470936144298,-1.626416852899282,0.4028320917721467,True,1.0,False,False,False,excluded_bleached,ELA|6-8
+s:copied,ELA,9-12,s,True,False,11,-1.6487460455654053,0.1370364364173529,-1.7172642637740818,0.4028320917721467,True,1.0,False,False,False,excluded_watch,ELA|9-12
+s:copied,Math,6-8,s,True,False,44,-1.4944136551804337,0.12379850891092765,-1.5563129096358974,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Math|6-8
+s:copied,Math,9-12,s,True,False,34,-1.6751540483108385,0.16250232414242985,-1.7564052103820533,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Math|9-12
+s:copied,Science,6-8,s,True,False,69,-1.4542878032988145,0.12403329893312752,-1.5163044527653782,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Science|6-8
+s:copied,Science,9-12,s,True,False,16,-1.6779505487098927,0.140794964562164,-1.7483480309909747,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Science|9-12
+s:copied,Social studies,6-8,s,True,True,67,-1.3280929526705019,0.1251568923266042,-1.390671398833804,0.4028320917721467,True,1.0,False,False,False,excluded_bleached,Social studies|6-8
+s:copied,Social studies,9-12,s,True,False,46,-1.5346706997955892,0.1409770156473488,-1.6051592076192636,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Social studies|9-12
+s:copied,World languages,6-8,s,True,False,41,-1.1718983854144676,0.12001568670498122,-1.2319062287669582,0.4028320917721467,True,1.0,False,False,False,excluded_watch,World languages|6-8
+s:copied,World languages,9-12,s,True,False,15,-1.4191471291694078,0.13531550101297654,-1.4868048796758961,0.4028320917721467,True,1.0,False,False,False,excluded_watch,World languages|9-12
+s:copied,Arts,6-8,s,True,True,85,-1.3229780722783353,0.10177303670434716,-1.373864590630509,0.4028320917721467,True,1.0,False,False,False,excluded_bleached,Arts|6-8
+s:copied,Arts,9-12,s,True,False,31,-1.5310551561365047,0.13158333039808548,-1.5968468213355473,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Arts|9-12
+s:copied,CTE,6-8,s,True,True,71,-1.3481508561822872,0.11792644840578281,-1.4071140803851787,0.4028320917721467,True,1.0,False,False,False,excluded_bleached,CTE|6-8
+s:copied,CTE,9-12,s,True,False,38,-1.6471446102264122,0.14660206753597416,-1.7204456439943994,0.4028320917721467,True,1.0,False,False,False,excluded_watch,CTE|9-12
+s:copied,Special ed,6-8,s,True,True,167,-1.3171343688028232,0.14452541336661723,-1.3893970754861318,0.4028320917721467,True,1.0,False,False,False,excluded_bleached,Special ed|6-8
+s:copied,Special ed,9-12,s,True,False,54,-1.6275918900709476,0.17582562374412228,-1.7155047019430087,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Special ed|9-12
+s:copied,Other,6-8,s,True,True,68,-1.22885801638227,0.12133078075448643,-1.2895234067595132,0.4028320917721467,True,1.0,False,False,False,excluded_bleached,Other|6-8
+s:copied,Other,9-12,s,True,False,16,-1.4177421114203237,0.14624311936679366,-1.4908636711037204,0.4028320917721467,True,1.0,False,False,False,excluded_watch,Other|9-12
+s:translate,World languages,6-8,s,True,True,87,-0.5116658156155117,0.14243471177000747,-0.5828831715005155,0.4028320917721467,False,0.32,False,False,False,excluded_bleached,World languages|6-8

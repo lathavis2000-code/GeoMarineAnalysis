@@ -1,0 +1,19 @@
+stratum,n_cells,n_eligible,n_selected,budget,unspent,not_enough_evidence
+Arts|6-8,17,3,3,5,2,True
+Arts|9-12,17,6,5,5,0,False
+CTE|6-8,17,6,6,5,0,False
+CTE|9-12,17,6,5,5,0,False
+ELA|6-8,17,4,4,5,1,True
+ELA|9-12,17,5,5,5,0,False
+Math|6-8,17,4,4,5,1,True
+Math|9-12,17,5,5,5,0,False
+Other|6-8,17,4,4,5,1,True
+Other|9-12,17,5,5,5,0,False
+Science|6-8,17,5,5,5,0,False
+Science|9-12,17,6,6,5,0,False
+Social studies|6-8,17,3,3,5,2,True
+Social studies|9-12,17,5,5,5,0,False
+Special ed|6-8,17,4,4,5,1,True
+Special ed|9-12,17,5,5,5,0,False
+World languages|6-8,17,3,3,5,2,True
+World languages|9-12,17,6,5,5,0,False
