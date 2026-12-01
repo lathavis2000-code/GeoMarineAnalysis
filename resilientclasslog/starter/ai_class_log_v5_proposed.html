@@ -280,7 +280,7 @@ var RCLFore = (function () {
     G2: { margin: 0.01, experimental_mult: 2.0, origins_back: [7, 5, 3], block: 3, min_train_weeks: 8 },
     G3: { width80: 0.5 },
     CLAIM: { p_hi: 0.90, p_lo: 0.10, usage_delta: 0.03, net_delta: 0.05, label_delta: 0.10, label_p: 0.80 },
-    VERDICT: { "U-A": null, "U-B": null, "E-IMP": null, "E-RES": null },
+    VERDICT: { "U-A": "DROP-FORECAST", "U-B": "DROP-FORECAST", "E-IMP": "DROP-FORECAST", "E-RES": "DROP-FORECAST" },
     SHAPE_TOL: 0.15
   };
   var TARGETS = ["U-A", "U-B", "E-IMP", "E-RES"];
