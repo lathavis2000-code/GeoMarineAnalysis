@@ -15,7 +15,11 @@ let problems = 0; const manifest = [];
 
 async function newPage(opts) {
   const ctx = await browser.newContext({ viewport: { width: opts.w, height: opts.w < 700 ? 844 : 900 }, colorScheme: opts.dark ? "dark" : "light" });
+  // docs/15d D4: the app compares the last log with today; fixed-date fixtures get a page clock two days after their last entry (setFixedTime keeps timers
+  // running). opts.today = "real" keeps the real clock (used for the stale state).
+  if (opts.D && opts.D.entries && opts.D.entries.length && opts.today !== "real") { const ds = opts.D.entries.map(e => e.date).sort(); await ctx.clock.setFixedTime(new Date(Date.parse(ds[ds.length - 1] + "T12:00:00Z") + 2 * 864e5)); }
   const page = await ctx.newPage(); const errs = [], net = [];
+  if (opts.init) await page.addInitScript(opts.init);
   page.on("console", m => { if (m.type() === "error") errs.push(m.text()); }); page.on("pageerror", e => errs.push("PAGEERR " + e));
   page.on("request", r => { const u = r.url(); if (!u.startsWith("file:") && !u.startsWith("data:") && !u.startsWith("blob:")) net.push(u); });
   if (opts.D) await page.addInitScript(d => { try { if (!localStorage.getItem("aiclasslog.v5proposed")) localStorage.setItem("aiclasslog.v5proposed", d); } catch (e) { /* ignore */ } }, JSON.stringify(opts.D));
@@ -49,13 +53,17 @@ const STATES = [
   { name: "synth-structured-12-gate-closed", synth: { which: "structured", weeks: 12 }, tabs: ["resil", "fore"] },
   { name: "synth-structured-24", synth: { which: "structured", weeks: 24 }, tabs: ["fore"] },
   { name: "synth-null-36", synth: { which: "null", weeks: 36 }, tabs: ["resil", "fore"] },
-  { name: "dropped-target", synth: { which: "structured", weeks: 36, verdict: { "U-A": "DROP-FORECAST", "E-IMP": "DROP-FORECAST" } }, tabs: ["fore"] }
+  { name: "dropped-target", synth: { which: "structured", weeks: 36, verdict: { "U-A": "DROP-FORECAST", "E-IMP": "DROP-FORECAST" } }, tabs: ["fore"] },
+  { name: "stale-real", D: toD(SYN, 36), today: "real", tabs: ["fore"] },
+  { name: "error-state", D: toD(SYN, 36), init: "window.Worker = function(){ var s=this; this.postMessage=function(m){ setTimeout(function(){ s.onmessage && s.onmessage({data:{id:m.id,type:'error',message:'boom'}}); },30); }; this.terminate=function(){}; };", tabs: ["fore"] },
+  { name: "refining-mid", D: toD(SYN, 36), throttle: 6, tabs: ["fore"], mid: true }
 ];
 const TAB = { resil: "Resilience", fore: "Forecast" };
 for (const st of STATES) for (const w of [390, 1280]) for (const dark of [false, true]) {
   const tag = `${st.name}_${w}_${dark ? "dark" : "light"}`;
   if (filter && !tag.includes(filter)) continue;
-  const { ctx, page, errs, net } = await newPage({ w, dark, D: st.D });
+  const { ctx, page, errs, net } = await newPage({ w, dark, D: st.D, today: st.today, init: st.init });
+  if (st.throttle) { const cdp = await ctx.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: st.throttle }); }
   if (st.synth) {
     await page.click('#tabs button:has-text("Setup")');
     await page.click(`button[data-a="${st.synth.which === "null" ? "sb5null" : "sb5gen"}"]`);
@@ -64,7 +72,8 @@ for (const st of STATES) for (const w of [390, 1280]) for (const dark of [false,
   for (const tab of st.tabs) {
     await page.click(`#tabs button:has-text("${TAB[tab]}")`);
     if (st.synth) { await page.click('button[data-a="src"][data-v="synth"]'); await page.click(`button[data-a="sbw"][data-v="${st.synth.weeks}"]`).catch(() => {}); }
-    if (tab === "fore") { await page.waitForTimeout(200); await waitDone(page); }
+    if (tab === "fore" && st.mid) { await page.waitForFunction(() => { const A = window.RCLApp.analysis; return Object.keys(A.cache).some(k => A.cache[k].status === "running" && A.cache[k].partial); }, null, { timeout: 60000 }); }
+    else if (tab === "fore") { await page.waitForTimeout(200); await waitDone(page); }
     await page.evaluate(() => { document.getElementById('toastHost').innerHTML = ''; });
     await page.waitForTimeout(250);
     const file = `${tab}_${tag}.png`;

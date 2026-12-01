@@ -46,3 +46,6 @@ Colour contrast: usage tokens u0/ut (light) and u0/u3 (dark) are below 3:1 again
 
 ## 7. Files
 `starter/ai_class_log_v5_proposed.html`; `app_tests/parity_v5.mjs`, `parity_ref_v5.py`, `cases/ref_v5.json` (2.2 MB), `e2e_v5.mjs`, `visual_v5.mjs`, `bench_v5.mjs`, `shots_v5/`.
+
+## Erratum (2026-12-01, fix round, docs/15d)
+The sentence in the colour-contrast paragraph that every mark "carries a 0.8 px `--muted` outline (>= 4.4:1)" was wrong: the outline was drawn at `stroke-opacity: .75`, which measures 3.3:1 against the light surface (docs/15b D13, 15c section 7). The outline is now 1 px at full strength (5.6:1 light, 6.4:1 dark), which carries the WCAG 1.4.11 3:1 requirement for the parts of a graphic needed to understand it; every mark still also carries a glyph and a pattern, and the flat fills are unchanged (they are below 3:1 on their own, as stated above).
