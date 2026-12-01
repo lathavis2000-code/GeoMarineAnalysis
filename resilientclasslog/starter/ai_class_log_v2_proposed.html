@@ -180,6 +180,14 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
 .chip, .tag { text-align: left; }
 .entry b { min-width: 0; overflow-wrap: anywhere; }
 .toast { overflow-wrap: anywhere; }
+/* testing sandbox (synthetic data only) */
+.sbcard { border: 2px dashed var(--warn); background: var(--surface); }
+.synbanner { background: var(--bad); color: var(--surface); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; padding: 12px; border-radius: 10px; font-size: 1rem; }
+.sbt { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.sbt th, .sbt td { padding: 6px 4px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.sbt td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sbt caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+#sbBox { min-height: 160px; }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -295,7 +303,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   /* ---------- state ---------- */
-  var S = { tab: "log", date: TODAY, classId: null, sid: 1, prompt: false, open: {}, range: "30", confirm: null, exportText: "", exportLabel: "", issues: null, undo: null, restoreText: "", note: "", newName: "", newBand: "", newSubj: "" };
+  var S = { tab: "log", date: TODAY, classId: null, sid: 1, prompt: false, open: {}, range: "30", confirm: null, exportText: "", exportLabel: "", issues: null, undo: null, restoreText: "", note: "", newName: "", newBand: "", newSubj: "", sbSeed: "42", sbText: "", sbLabel: "" };
   var form = blank();
   function blank() { return { use: null, t: [], s: [], mins: null, comp: null, flag: "none", note: "", task: null, arr: [], amode: null, resolved: "", tp: "" }; }
   function entryFor(classId, date, sid) {
@@ -668,8 +676,8 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   var HEAD11 = ["date", "class", "grades", "subject", "ai_use", "teacher_purposes", "student_purposes", "teacher_minutes_saved", "student_understanding", "flag", "note"];
   var HEAD_NEW = ["session_id", "task_type", "arr_tags", "assessment_mode", "concern_resolved", "tool_problem", "schema_version"];
   var HEAD_CTX = ["class", "ctx_class_size", "ctx_iep_share", "ctx_district_policy", "ctx_testing_pressure", "ctx_prep_deficit", "ctx_device_access"];
-  function sortedEntries() {
-    return D.entries.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.cname < b.cname ? -1 : a.cname > b.cname ? 1 : a.sid - b.sid; });
+  function sortedEntries(list) {
+    return (list || D.entries).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.cname < b.cname ? -1 : a.cname > b.cname ? 1 : a.sid - b.sid; });
   }
   function row11(e, core) {
     var tOn = e.use === "teacher" || e.use === "both", sOn = e.use === "students" || e.use === "both";
@@ -677,8 +685,8 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var mins = core && !tOn ? "" : (e.mins || ""), comp = core && !sOn ? "" : (e.comp || "");
     return [csvCell(e.date, true), csvCell(e.cname), csvCell(e.band), csvCell(e.subject), csvCell(e.use), csvCell(e.t.join("|")), csvCell(e.s.join("|")), csvCell(mins, true), csvCell(comp), csvCell(e.flag || "none"), csvCell(e.note || "")];
   }
-  function toCSV() {
-    var rows = sortedEntries().map(function (e) {
+  function toCSV(list) {
+    var rows = sortedEntries(list).map(function (e) {
       return row11(e, false).concat([csvCell(e.sid, true), csvCell(e.task || ""), csvCell(e.arr.join("|")), csvCell(e.amode || ""), csvCell(e.resolved || ""), csvCell(e.tp || ""), csvCell(SCHEMA)]).join(",");
     });
     return [HEAD11.concat(HEAD_NEW).join(",")].concat(rows).join("\n");
@@ -883,6 +891,272 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
   }
   window.RCLRes = { rows: resRows, table: resTable, select: resSelect, compute: resCompute, params: RES_P, minCells: RES_MIN_CELLS };
 
+  /* ---------- Testing sandbox: SYNTHETIC data, in memory only ----------
+     Generates a fake pooled dataset (as if a school or district shared exports), runs the SAME resCompute on it and prints the
+     result. Nothing here reads or writes localStorage, D, or any real class or entry. The generator encodes our own assumptions
+     (see docs/08), so recovering the planted structure says nothing about real classrooms. Port in spirit of src/rcl/synth.py. */
+  var SB = null;                                   // current synthetic run (memory only; never saved)
+  var SB_N = 100, SB_DAYS = 40, SB_START = Date.UTC(2025, 8, 1);
+  var SB_TC = ["plan", "materials", "differentiate", "feedback", "grading", "comms", "admin", "learning"];
+  var SB_SC = ["explain", "steps", "study", "proofread", "brainstorm", "feedback", "draft", "copied", "translate"];
+  var SB_T_TIME = { plan: 25, materials: 22, differentiate: 20, feedback: 22, grading: 18, comms: 8, admin: 10, learning: 6 };
+  var SB_T_W = { plan: .45, materials: .40, differentiate: .20, feedback: .20, grading: .20, comms: .10, admin: .10, learning: .10 };
+  var SB_S_DELTA = { explain: .30, steps: -.05, study: .25, proofread: .15, brainstorm: .05, feedback: .30, draft: -.15, copied: -.45, translate: .10 };
+  var SB_S_W = { explain: .30, steps: .22, study: .20, proofread: .18, brainstorm: .15, feedback: .10, draft: .12, copied: .08, translate: .05 };
+  var SB_SUBJ_TIME = { "ELA": 1.15, "Math": 1, "Science": 1, "Social studies": 1, "World languages": 1, "Arts": .85, "CTE": .95, "Special ed": 1.1, "Other": 1 };
+  var SB_SUBJ_U = { "ELA": 0, "Math": -.1, "Science": 0, "Social studies": .05, "World languages": 0, "Arts": .15, "CTE": .1, "Special ed": -.2, "Other": 0 };
+  var SB_GRADE = { "6-8": { time: 1, delta: 0, r: .55, u: -.05 }, "9-12": { time: 1.1, delta: .10, r: .65, u: -.1 } };
+  var SB_POLICY = { ban: .45, neutral: 1, mandate: 1.25 };
+  var SB_TASK_T = { plan: "lesson_prep", materials: "lesson_prep", differentiate: "differentiation", feedback: "feedback", grading: "assessment", comms: "lesson_prep", admin: "lesson_prep", learning: "foundational_work" };
+  var SB_TASK_S = { explain: "foundational_work", steps: "practice", study: "practice", proofread: "feedback", brainstorm: "brainstorming", feedback: "feedback", draft: "foundational_work", copied: "practice", translate: "differentiation" };
+  // PLANTED bleached cells (high student use of the purpose, true understanding delta -0.6)
+  var SB_BLEACH = [];
+  SUBJECTS.forEach(function (sj) { SB_BLEACH.push("s:copied|" + sj + "|6-8"); });
+  ["ELA", "Social studies", "World languages"].forEach(function (sj) { SB_BLEACH.push("s:draft|" + sj + "|9-12"); });
+  SB_BLEACH.push("s:steps|Math|6-8", "s:steps|Science|6-8", "s:translate|World languages|6-8");
+
+  function sbRng(seed) {
+    var a = seed >>> 0;
+    function u() { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+    return { u: u, n: function () { var x = u() || 1e-12, y = u(); return Math.sqrt(-2 * Math.log(x)) * Math.cos(2 * Math.PI * y); },
+      int: function (k) { return Math.floor(u() * k); }, pick: function (arr) { return arr[Math.floor(u() * arr.length)]; },
+      shuffle: function (arr) { for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(u() * (i + 1)), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; } };
+  }
+  function sbClip(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+  function sbBucket(x) { var best = MINSET5[0]; MINSET5.forEach(function (m) { if (Math.abs(m - x) < Math.abs(best - x)) best = m; }); return best; }
+  var MINSET5 = [5, 10, 15, 30, 45, 60];
+  function sbDate(i) { var w = Math.floor(i / 5), d = i % 5; return new Date(SB_START + (7 * w + d) * 86400000).toISOString().slice(0, 10); }
+
+  function sbGen(seed) {
+    var R = sbRng(seed), truth = {}, subjDelta = {};
+    SUBJECTS.forEach(function (sj) { subjDelta[sj] = .08 * R.n(); });
+    var bleachSet = {}; SB_BLEACH.forEach(function (k) { bleachSet[k] = true; });
+    SB_TC.forEach(function (c) { SUBJECTS.forEach(function (sj) { BANDS.forEach(function (g) {
+      truth["t:" + c + "|" + sj + "|" + g] = { side: "t", time: SB_T_TIME[c] * SB_GRADE[g].time * SB_SUBJ_TIME[sj] * Math.exp(.25 * R.n()),
+        use: sbClip(SB_T_W[c] * Math.exp(.2 * R.n()) * (sj === "Special ed" && c === "differentiate" ? 2 : 1), .03, .9) };
+    }); }); });
+    SB_SC.forEach(function (c) { SUBJECTS.forEach(function (sj) { BANDS.forEach(function (g) {
+      var k = "s:" + c + "|" + sj + "|" + g, t = { side: "s", delta: SB_S_DELTA[c] + SB_GRADE[g].delta + subjDelta[sj] + .12 * R.n(),
+        use: sbClip(SB_S_W[c] * (c === "translate" && sj === "World languages" ? 3 : 1) * Math.exp(.25 * R.n()), .03, .9) };
+      if (bleachSet[k]) { t.delta = -.6; t.use = .55; }
+      truth[k] = t;
+    }); }); });
+    // PLANTED high-ROI practices: 10 teacher cells (time saved x2.5) and 10 student cells (understanding +0.5), used often enough to be testable
+    var tPool = [], sPool = [];
+    ["feedback", "differentiate", "grading", "materials"].forEach(function (c) { SUBJECTS.forEach(function (sj) { BANDS.forEach(function (g) { tPool.push("t:" + c + "|" + sj + "|" + g); }); }); });
+    ["explain", "study", "feedback"].forEach(function (c) { SUBJECTS.forEach(function (sj) { BANDS.forEach(function (g) { var k = "s:" + c + "|" + sj + "|" + g; if (!bleachSet[k]) sPool.push(k); }); }); });
+    var roiKeys = R.shuffle(tPool).slice(0, 10).concat(R.shuffle(sPool).slice(0, 10));
+    roiKeys.forEach(function (k) { var t = truth[k]; t.use = Math.max(t.use, .3); if (t.side === "t") t.time *= 2.5; else t.delta += .5; t.roi = true; });
+
+    var nd = 10, districts = [];
+    for (var di = 0; di < nd; di++) {
+      var testing = 1 + R.int(5), r = R.u();
+      districts.push({ policy: r < .25 ? "ban" : r < .70 ? "neutral" : "mandate", testing: testing, prep: sbClip(testing + R.int(3) - 1, 1, 5), device: 1 + R.int(5) });
+    }
+    var strata = []; SUBJECTS.forEach(function (sj) { BANDS.forEach(function (g) { strata.push([sj, g]); }); });
+    var assign = []; for (var ci = 0; ci < SB_N; ci++) assign.push(strata[ci % strata.length]);
+    R.shuffle(assign);
+
+    var entries = [], eid = 0, concernSessions = 0, goodSessions = 0;
+    assign.forEach(function (sg, ci) {
+      var sj = sg[0], g = sg[1], dist = districts[R.int(nd)];
+      var cname = "SYNTH C" + ("00" + ci).slice(-3) + " " + sj, cid = "syn" + ci;
+      var theta = sbClip(.45 + .15 * R.n(), .1, .9);
+      var rCtx = sbClip(SB_GRADE[g].r * Math.exp(.2 * R.n()), .05, .95);
+      var pAny = sbClip(sbClip(.6 + .15 * R.n(), .1, .95) * SB_POLICY[dist.policy] * (.7 + .06 * dist.device), .02, .95);
+      var pLog = sbClip(.82 - .06 * (dist.testing - 1) - .04 * (dist.prep - 1) + .05 * R.n(), .3, .92);
+      var tUse = {}, sUse = {}, tMul = {}, sMul = {};
+      SB_TC.forEach(function (c) { tUse[c] = truth["t:" + c + "|" + sj + "|" + g].use; tMul[c] = Math.exp(.5 * R.n()); });
+      SB_SC.forEach(function (c) { sUse[c] = truth["s:" + c + "|" + sj + "|" + g].use; sMul[c] = Math.exp(.5 * R.n()); });
+      function draw(use, mul, pool) {
+        var codes = pool.filter(function (c) { return R.u() < Math.min(.95, use[c] * mul[c]); });
+        if (!codes.length) { var tot = 0; pool.forEach(function (c) { tot += use[c] * mul[c]; }); var x = R.u() * tot, acc = 0; codes = [pool[pool.length - 1]]; for (var i = 0; i < pool.length; i++) { acc += use[pool[i]] * mul[pool[i]]; if (x <= acc) { codes = [pool[i]]; break; } } }
+        if (R.u() < .06) { var cand = pool.filter(function (c) { return codes.indexOf(c) < 0; }); if (cand.length) codes.push(R.pick(cand)); }
+        if (R.u() < .02) codes.push("other");
+        return codes;
+      }
+      var episodes = [], pendingGood = [], lastConcern = false;
+      for (var day = 0; day < SB_DAYS; day++) {
+        var season = day >= 15 && day < 25;
+        if (R.u() > pLog * (season ? .8 : 1)) continue;
+        var nSess = R.u() < .08 ? 2 : 1;
+        for (var sid = 1; sid <= nSess; sid++) {
+          var tp = sbClip(dist.testing + (season ? 1 : 0) + Math.round(.4 * R.n()), 1, 5), pdef = sbClip(Math.round(dist.prep + .5 * R.n()), 1, 5);
+          var real = "none";
+          if (R.u() < pAny) real = R.u() < rCtx ? (R.u() < .5 ? "both" : "students") : "teacher";
+          var tcs = [], scs = [];
+          if (real === "teacher" || real === "both") tcs = draw(tUse, tMul, SB_TC);
+          if (real === "students" || real === "both") scs = draw(sUse, sMul, SB_SC);
+          var pen = 0; episodes.forEach(function (ep) { var dd = day - ep[0]; if (dd > 0 && dd < ep[1]) pen += .9 * (1 - dd / ep[1]); }); pen = Math.min(pen, 1.5);
+          var bad = false;
+          if (real !== "none" && R.u() < .10 * (1.3 - theta)) {
+            bad = true; var len = Math.max(2, Math.round(Math.exp(Math.log(14 * Math.exp(-.8 * (theta - .5))) + .4 * R.n())));
+            episodes.push([day, len]); pendingGood.push(day + Math.max(1, Math.round(len * .5))); pen += 1;
+          }
+          var mins = null;
+          if (real === "teacher" || real === "both") {
+            var ts = tcs.filter(function (c) { return c !== "other"; }).map(function (c) { return truth["t:" + c + "|" + sj + "|" + g].time; }), tt = ts.length ? ts.reduce(function (a, b) { return a + b; }, 0) / ts.length : 10;
+            if (R.u() >= .04 + .01 * (tp - 1)) mins = sbBucket(tt * Math.exp(.35 * R.n()));
+          }
+          var comp = null;
+          if (real === "students" || real === "both") {
+            var ds2 = scs.filter(function (c) { return c !== "other"; }).map(function (c) { return truth["s:" + c + "|" + sj + "|" + g].delta; }), d = 0;
+            if (ds2.length) d = .5 * (ds2.reduce(function (a, b) { return a + b; }, 0) / ds2.length) + .5 * Math.min.apply(null, ds2);
+            var z = 2 * (theta - .45) + SB_GRADE[g].u + SB_SUBJ_U[sj] + 1.5 * d - .35 * (.5 * (tp + pdef) - 3) * (1.2 - theta) - pen + .55 * R.n() + .35;
+            comp = z > .35 ? "helped" : z < -.35 ? "hindered" : "same";
+            var uu = R.u();
+            if (uu < .10 + .01 * (tp - 1)) comp = "unsure"; else if (uu < .14 + .02 * (tp - 1)) comp = null;
+          }
+          var flag = "none", resolved = "", note = "";
+          if (bad && R.u() < .5) flag = "concern";
+          if (flag === "none" && pendingGood.some(function (p) { return p <= day; })) {
+            pendingGood = pendingGood.filter(function (p) { return p > day; });
+            if (R.u() < .5) flag = "good";
+          }
+          if (flag === "none") { var rr = R.u(); flag = rr < .02 ? "concern" : rr < .06 ? "good" : "none"; }
+          if (flag === "concern") { lastConcern = true; concernSessions++; }
+          if (flag === "good") { goodSessions++; if (lastConcern && R.u() < .8) { resolved = R.u() < .7 ? "yes" : "no"; lastConcern = false; } }
+          if (flag !== "none" && R.u() < .4) note = flag === "concern" ? "synthetic note: tool output wrong, retried" : "synthetic note: new prompt worked";
+          if (real !== "none" && dist.policy === "ban" && R.u() < .30) { real = "none"; tcs = []; scs = []; mins = null; comp = null; }   // under-reporting where AI is banned
+          // optional v2 chips
+          var task = null, amode = null, arr = [], tpr = "";
+          if (real !== "none" && R.u() < .85) {
+            var first = scs.length ? scs[0] : tcs[0]; task = scs.length ? SB_TASK_S[first] : SB_TASK_T[first]; task = task || null;
+          }
+          if (task === "assessment" && R.u() < .5) amode = R.u() < .5 ? "redesigned" : "traditional";
+          if (amode === "redesigned" && R.u() < .6) arr.push("redesigned_assessment");
+          if (real === "none" && R.u() < .12) arr.push("ai_free_by_design");
+          if (real !== "none" && R.u() < .04) arr.push("tried_new_workflow");
+          if (real !== "none") { if (bad) tpr = R.u() < .7 ? "yes" : ""; else if (R.u() < .25) tpr = "no"; }
+          entries.push({ id: "syn" + (eid++), date: sbDate(day), sid: sid, classId: cid, cname: cname, band: g, subject: sj, use: real, t: tcs, s: scs, mins: mins, comp: comp,
+            flag: flag, note: note, ts: 0, task: task, arr: arr, amode: amode, resolved: resolved, tp: tpr });
+        }
+      }
+    });
+    return { entries: entries, truth: truth, roiKeys: roiKeys, nClass: SB_N };
+  }
+
+  function sbSeedValue() {
+    var raw = String(S.sbSeed == null ? "" : S.sbSeed).trim();
+    if (raw === "") return 42;
+    if (!/^\d{1,10}$/.test(raw) || +raw > 4294967295) return null;
+    return +raw;
+  }
+  function sbGenerate() {
+    var seed = sbSeedValue();
+    if (seed == null) { toast("Seed must be a whole number from 0 to 4294967295", false); return; }
+    var t0 = performance.now(), G = sbGen(seed), RS = resCompute(G.entries, { firstPerDay: false });
+    var cellBy = {}; RS.cells.forEach(function (c) { cellBy[c.key] = c; });
+    var selSet = {}; RS.selected.forEach(function (c) { selSet[c.key] = true; });
+    var flagged = RS.flagged.map(function (c) { return c.key; }), flSet = {}; flagged.forEach(function (k) { flSet[k] = true; });
+    var plantedB = SB_BLEACH.slice(), pbSet = {}; plantedB.forEach(function (k) { pbSet[k] = true; });
+    var found = plantedB.filter(function (k) { return flSet[k]; });
+    var missTest = plantedB.filter(function (k) { return !flSet[k] && cellBy[k].testable; });
+    var missThin = plantedB.filter(function (k) { return !cellBy[k].testable; });
+    var falseFl = flagged.filter(function (k) { return !pbSet[k]; });
+    var falseTrue = falseFl.filter(function (k) { var t = G.truth[k]; return t.delta <= -.2 && t.use >= .30; });
+    var roiTest = G.roiKeys.filter(function (k) { return cellBy[k].testable; }), roiIn = roiTest.filter(function (k) { return selSet[k]; });
+    var share = RS.testable.length ? RS.selected.length / RS.testable.length : 0;
+    var sess = RS.rows.length, stu = 0, tea = 0, ai = 0, rated = 0, timed = 0, multi = 0, seenDay = {}, flags = 0, chips = 0;
+    G.entries.forEach(function (e) {
+      var k = e.classId + "|" + e.date; if (seenDay[k]) multi++; seenDay[k] = true;
+      if (e.use !== "none") ai++;
+      if (e.use === "students" || e.use === "both") { stu++; if (e.comp === "helped" || e.comp === "same" || e.comp === "hindered") rated++; }
+      if (e.use === "teacher" || e.use === "both") { tea++; if (e.mins != null) timed++; }
+      if (e.flag !== "none") flags++;
+      if (e.task || e.arr.length || e.tp) chips++;
+    });
+    SB = { seed: seed, ms: Math.round(performance.now() - t0), entries: G.entries, R: RS, sessions: sess, classrooms: SB_N, ai: ai, stu: stu, tea: tea, rated: rated, timed: timed, multi: multi, flags: flags, chips: chips,
+      plantedB: plantedB, found: found, missTest: missTest, missThin: missThin, falseFl: falseFl, falseTrue: falseTrue, flagged: flagged,
+      roiKeys: G.roiKeys, roiTest: roiTest, roiIn: roiIn, share: share, cellBy: cellBy, pbSet: pbSet, roiSet: (function () { var o = {}; G.roiKeys.forEach(function (k) { o[k] = true; }); return o; })() };
+    S.sbText = "";
+  }
+  function sbName(k) { var p = k.split("|"); return resLabel(p[0]) + " in " + p[1] + ", " + p[2]; }
+  function sbPct(a, b) { return b ? Math.round(100 * a / b) + "%" : "n/a"; }
+  // table rows shared by the panel and the text export: [measure, value, note]
+  function sbRows(X) {
+    var P = X.plantedB.length, tn = X.R.testable.length;
+    return {
+      bleach: [
+        ["Planted bleached cells", P, "student purpose x subject x band, high use plus weaker understanding"],
+        ["Testable (at least 5 entries)", P - X.missThin.length, ""],
+        ["Found (flagged)", X.found.length, "recall " + sbPct(X.found.length, P) + " of planted"],
+        ["Missed, enough data but not flagged", X.missTest.length, "the rule's bar was not crossed"],
+        ["Missed, too little data", X.missThin.length, "not testable, so cannot be flagged"],
+        ["False flags (flagged, not planted)", X.falseFl.length, X.falseFl.length ? X.falseTrue.length + " of them are genuinely below the harm line in the generator's truth although not planted; the other " + (X.falseFl.length - X.falseTrue.length) + " are noise" : "none"],
+        ["Precision of the watch list", sbPct(X.found.length, X.flagged.length), X.found.length + " of " + X.flagged.length + " flagged cells were planted"]
+      ],
+      roi: [
+        ["Planted high-ROI practice cells", X.roiKeys.length, "10 teacher (minutes x2.5), 10 student (understanding +0.5)"],
+        ["Testable (at least 5 entries)", X.roiTest.length, ""],
+        ["In the shortlist", X.roiIn.length, "captured " + sbPct(X.roiIn.length, X.roiTest.length) + " of testable planted"],
+        ["Random 30% baseline (expected)", (X.share * X.roiTest.length).toFixed(1), "shortlist is " + X.R.selected.length + " of " + tn + " testable cells (" + Math.round(100 * X.share) + "%)"],
+        ["Lift over baseline", X.roiTest.length && X.share ? (X.roiIn.length / (X.share * X.roiTest.length)).toFixed(2) + "x" : "n/a", "1.00x means no better than random"]
+      ]
+    };
+  }
+  function sbHonest(X) {
+    var l = [];
+    if (X.missTest.length) l.push("Missed (enough data, not flagged): " + X.missTest.map(sbName).join("; ") + ".");
+    if (X.missThin.length) l.push("Missed (too little data): " + X.missThin.map(sbName).join("; ") + ".");
+    if (X.falseFl.length) l.push("False flags: " + X.falseFl.map(sbName).join("; ") + ".");
+    var missR = X.roiTest.filter(function (k) { return !X.roiIn.some(function (j) { return j === k; }); });
+    if (missR.length) l.push("Planted high-ROI practices not in the shortlist: " + missR.map(sbName).join("; ") + ".");
+    if (!l.length) l.push("No misses and no false flags in this run.");
+    l.push("This is circular: the data were built from our own assumptions and the same rules were then run on them. It shows the code runs and what the rules can find under those assumptions. It says nothing about real classrooms.");
+    return l;
+  }
+  function sbText(X) {
+    var rw = sbRows(X), L = ["SYNTHETIC DATA, not real classrooms", "AI Class Log (PROPOSED v2) testing sandbox. Seed " + X.seed + ". Nothing here comes from a real teacher.", "",
+      "COUNTS", "Classrooms: " + X.classrooms + " (grades 6-8 and 9-12, all 9 subjects)", "Sessions: " + X.sessions + " (" + X.multi + " extra same-day sessions)",
+      "AI-use share: " + sbPct(X.ai, X.sessions) + " of sessions (" + X.stu + " with student use, " + sbPct(X.rated, X.stu) + " of those with an impression; " + X.tea + " with teacher use, " + sbPct(X.timed, X.tea) + " with minutes)",
+      "Testable cells (at least 5 entries): " + X.R.testable.length + " of 306", "", "WATCH LIST (" + X.flagged.length + " flagged cells)"];
+    X.R.flagged.forEach(function (c) { L.push("- " + sbName(c.key) + ": ticked in " + Math.round(100 * c.rHat) + "% of student-AI sessions, gap " + c.contrast.toFixed(2) + (X.pbSet[c.key] ? " [planted]" : " [FALSE FLAG, not planted]")); });
+    L.push("", "PRACTICE SHORTLIST (" + X.R.selected.length + " of " + X.R.testable.length + " testable cells)");
+    X.R.selected.slice().sort(function (a, b) { return b.roi - a.roi || a.idx - b.idx; }).forEach(function (c, i) { L.push((i + 1) + ". " + sbName(c.key) + (X.roiSet[c.key] ? " [planted high-ROI]" : "")); });
+    L.push("", "PLANTED VS RECOVERED, bleached cells");
+    rw.bleach.forEach(function (r) { L.push("- " + r[0] + ": " + r[1] + (r[2] ? " (" + r[2] + ")" : "")); });
+    L.push("", "PLANTED VS RECOVERED, high-ROI practices");
+    rw.roi.forEach(function (r) { L.push("- " + r[0] + ": " + r[1] + (r[2] ? " (" + r[2] + ")" : "")); });
+    L.push("", "HONEST READING"); sbHonest(X).forEach(function (s) { L.push("- " + s); });
+    return L.join("\n");
+  }
+  function sbCopy(text, label) {
+    S.sbText = text; S.sbLabel = label + " Select all and copy if the button did not copy it.";
+    try { navigator.clipboard.writeText(text).then(function () { toast("Copied to clipboard", false); }, function () { toast("Select the text below and copy it", false); }); }
+    catch (e) { toast("Select the text below and copy it", false); }
+    render();
+    setTimeout(function () { var b = document.getElementById("sbBox"); if (b) { b.focus(); b.select(); } }, 0);
+  }
+  function sbTable(title, rows) {
+    return '<table class="sbt"><caption>' + esc(title) + '</caption><thead><tr><th scope="col">Measure</th><th scope="col" class="num">Value</th></tr></thead><tbody>' + rows.map(function (r) {
+      return '<tr><th scope="row" style="font-weight:500">' + esc(r[0]) + (r[2] ? '<div class="small muted">' + esc(r[2]) + '</div>' : "") + '</th><td class="num"><b>' + esc(r[1]) + '</b></td></tr>';
+    }).join("") + '</tbody></table>';
+  }
+  function sbView() {
+    var h = ['<section class="card sbcard stack-sm" aria-labelledby="sbH"><div class="tags"><span class="tag warn">For testing only</span></div><h2 id="sbH">Testing sandbox</h2>' +
+      '<p class="small muted">Makes up 100 fake classrooms in memory, runs the same on-device Resilience computation on them and prints what it finds. For testing only: nothing is saved, your real classes and entries are not read or changed, and the result says nothing about real classrooms.</p>' +
+      '<div class="field"><label class="small muted" for="sbSeed">Seed (same seed, same fake data)</label><input type="number" id="sbSeed" inputmode="numeric" min="0" max="4294967295" step="1" data-i="sbSeed" value="' + esc(S.sbSeed) + '"></div>' +
+      '<button class="btn quiet" data-a="sbgen">Generate synthetic data for testing purposes</button></section>'];
+    if (!SB) return h.join("");
+    var X = SB, rw = sbRows(X), R = X.R;
+    var fl = R.flagged.map(function (c) { return '<div class="stack-sm" style="border-top:1px solid var(--line);padding-top:8px"><div class="row between"><b>' + esc(sbName(c.key)) + '</b><span class="tag ' + (X.pbSet[c.key] ? "good" : "bad") + '">' + (X.pbSet[c.key] ? "planted, found" : "false flag") + '</span></div><p class="small muted">Ticked in ' + Math.round(100 * c.rHat) + '% of student-AI sessions. Adjusted gap ' + f2(c.contrast) + '.</p></div>'; }).join("");
+    var sel = R.selected.slice().sort(function (a, b) { return b.roi - a.roi || a.idx - b.idx; }), SHOW = 15;
+    h.push('<section class="card stack-sm" aria-labelledby="sbR" style="border:2px solid var(--bad)"><div class="synbanner" role="note">SYNTHETIC DATA, not real classrooms</div><h2 id="sbR">Synthetic test results</h2>' +
+      '<p class="small muted">Seed ' + X.seed + '. Computed in ' + X.ms + ' ms on this device. Not saved anywhere.</p>' +
+      '<div class="stats"><div class="stat"><b>' + X.classrooms + '</b><span>Classrooms</span></div><div class="stat"><b>' + X.sessions + '</b><span>Sessions (' + X.multi + ' extra same-day)</span></div><div class="stat"><b>' + sbPct(X.ai, X.sessions) + '</b><span>AI-use share of sessions</span></div></div>' +
+      '<p class="small muted">' + X.stu + ' sessions with student AI use (' + sbPct(X.rated, X.stu) + ' with an impression), ' + X.tea + ' with teacher use (' + sbPct(X.timed, X.tea) + ' with minutes). ' + R.testable.length + ' of 306 cells are testable. Pooled as if a school or district shared its exports.</p>' +
+      '<h3>Watch list: ' + R.flagged.length + ' flagged cells</h3>' + (fl || '<p class="small muted">No cell was flagged.</p>') +
+      '<h3>Practice shortlist: ' + sel.length + ' of ' + R.testable.length + ' testable cells</h3><ol style="margin:0;padding-left:20px" class="small">' + sel.slice(0, SHOW).map(function (c) { return '<li>' + esc(sbName(c.key)) + (X.roiSet[c.key] ? ' <span class="tag good">planted high-ROI</span>' : "") + '</li>'; }).join("") + '</ol>' +
+      (sel.length > SHOW ? '<p class="small muted">Top ' + SHOW + ' shown. The copied text lists all ' + sel.length + '.</p>' : "") +
+      sbTable("Planted vs recovered: bleached cells", rw.bleach) + sbTable("Planted vs recovered: high-ROI practices", rw.roi) +
+      '<div class="hint stack-sm"><b>Honest reading</b>' + sbHonest(X).map(function (s) { return '<span class="small">' + esc(s) + '</span>'; }).join("") + '</div>' +
+      '<button class="btn quiet" data-a="sbcopytext">Copy results as text</button><button class="btn quiet" data-a="sbcopycsv">Copy synthetic data as CSV (extended format)</button><button class="btn danger" data-a="sbclear">Clear synthetic data</button>' +
+      (S.sbText ? '<div class="stack-sm"><div class="small muted">' + esc(S.sbLabel) + '</div><textarea id="sbBox" readonly aria-label="Synthetic output to copy">' + esc(S.sbText) + '</textarea></div>' : "") + '</section>');
+    return h.join("");
+  }
+
+
   /* ---------- Resilience view ---------- */
   function resLabel(p) { var side = p.charAt(0), c = p.slice(2); return labelOf(side === "t" ? T_PURPOSES : S_PURPOSES, c); }
   function f2(x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(2); }
@@ -891,6 +1165,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var out = ['<div class="stack">' + BANNER + '<div class="head"><div class="brand">AI Class Log</div><h1>Resilience</h1><p class="muted small">Two experimental views built from your own entries. Both only suggest where to look.</p></div>'];
     out.push('<div class="hint stack-sm" role="note"><b>Please read first</b><span>Based only on your own logs on this device. Not validated on real classrooms. Impressions, not measures of learning. Small samples are noisy.</span>' +
       '<span class="small">This is not an evaluation of you or your students and is never a reason to ban anything. Class labels and scores are not offered here because they did not pass our synthetic-data tests.</span></div>');
+    out.push(sbView());
     var sRows = R.rows.filter(function (r) { return r.use === "students" || r.use === "both"; }), scored = sRows.filter(function (r) { return r.und != null; }).length;
     var tRows = R.rows.filter(function (r) { return r.use === "teacher" || r.use === "both"; }), timed = tRows.filter(function (r) { return r.mins != null; }).length;
     out.push('<div class="card stack-sm"><div class="stats"><div class="stat"><b>' + R.rows.length + '</b><span>Entries used</span></div><div class="stat"><b>' + sRows.length + '</b><span>With student AI use (' + scored + ' with an impression)</span></div><div class="stat"><b>' + tRows.length + '</b><span>With teacher AI use (' + timed + ' with minutes)</span></div></div></div>');
@@ -975,6 +1250,10 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
         if (v === "new") { var mx = 0; sessionsFor(S.classId, S.date).forEach(function (x) { if (x.sid > mx) mx = x.sid; }); S.sid = mx + 1; S.prompt = false; form = blank(); }
         else loadForm(+v);
         break;
+      case "sbgen": sbGenerate(); break;
+      case "sbclear": SB = null; S.sbText = ""; toast("Synthetic data cleared. Your real data was not touched.", false); break;
+      case "sbcopytext": if (SB) sbCopy(sbText(SB), "Synthetic test results as text."); return;
+      case "sbcopycsv": if (SB) sbCopy(toCSV(SB.entries), "Synthetic data as extended CSV (original 11 columns plus the v2 columns). All class names start with SYNTH."); return;
       case "tog-arr": toggle(form.arr, v); break;
       case "task": form.task = form.task === v ? null : v; if (form.task !== "assessment") form.amode = null; break;
       case "amode": form.amode = form.amode === v ? null : v; break;
@@ -1031,6 +1310,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
     var t = ev.target;
     if (t.getAttribute("data-i") === "note") form.note = t.value;
     if (t.getAttribute("data-i") === "restore") S.restoreText = t.value;
+    if (t.getAttribute("data-i") === "sbSeed") S.sbSeed = t.value;
     var di = t.getAttribute("data-i"); if (di === "newName" || di === "newBand" || di === "newSubj") S[di] = t.value;
   });
   document.addEventListener("change", function (ev) {

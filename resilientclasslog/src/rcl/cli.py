@@ -16,6 +16,38 @@ FRESH_SEEDS = [3101, 3102, 3103, 3104, 3105]     # v2 evaluation seeds (never us
 FRESH_NULL = 3199
 
 
+def _gen_ext(a):
+    from .synth_ext import generate_all, GRID, PRIMARY
+    grid = GRID if a.grid == "all" else [PRIMARY]
+    generate_all(a.out, seeds=a.seed, null_seed=a.null_seed if a.null_seed >= 0 else None, grid=grid,
+                 n_classrooms=a.n_classrooms, weeks=a.weeks)
+    print(f"generated EXTENDED (v3) data: {len(a.seed)} structured + {int(a.null_seed >= 0)} null, {len(grid)} reporting cell(s), in {a.out}")
+    print(DISCLAIMER)
+
+
+def _analyze_ext(a):
+    from .pipeline_ext import analyze_extended
+    from .synth_ext import GRID, PRIMARY, cell_tag
+    if a.grid == "all":
+        grid = GRID
+    elif a.grid == "primary":
+        grid = [PRIMARY]
+    else:
+        by = {cell_tag(*g): g for g in GRID}
+        grid = [by[t] for t in a.grid.split(",")]
+    only = [str(s) for s in a.seed] + ([str(a.null_seed)] if a.null_seed >= 0 else []) if a.only_seeds else None
+    _, summ = analyze_extended(a.data, a.results, grid=grid, only=only, n_draws=a.draws, sens_draws=a.sens_draws,
+                               make_figs=not a.no_figs, with_context=a.with_context)
+    for tag, c in summ["cells"].items():
+        print(f"== {tag} ==  {c['verdict']}")
+        for k, v in c["paired"].items():
+            if v["passed"] is not None:
+                print(f"  paired {k}: mean diff {v['mean_diff']:+.3f}  CI {v['ci95'][0]:+.3f}..{v['ci95'][1]:+.3f}  {'PASS' if v['passed'] else 'FAIL'}")
+        print("  components:", c["component_status"])
+    print("robustness:", summ["robustness"], "| lowest rate with P1 passing:", summ["min_rate_P1_by_wrong"])
+    print(DISCLAIMER)
+
+
 def _gen(a):
     if a.legacy:
         from .generate import write_dataset
@@ -82,6 +114,11 @@ def main(argv=None):
         p.add_argument("--legacy", action="store_true", help="v1 pipeline on the original synthetic schema")
         p.add_argument("--no-context-run", action="store_true", help="skip the with-context secondary run")
         p.add_argument("--k5-extension", type=int, default=0, help="synthetic K-5 classes, written to a separate file")
+        p.add_argument("--extended", action="store_true",
+                       help="v3: extended-field generator / rules (data_v3, results_v3; docs/10_PREREGISTRATION_V3.md)")
+        p.add_argument("--grid", default="primary",
+                       help="--extended: reporting-grid cells: primary | all | comma list such as ext_r50_w10,ext_r00_w00")
+        p.add_argument("--with-context", action="store_true", help="--extended: also use the optional context file")
     v = sub.add_parser("validate", help="validate an AI Class Log CSV and print the load report")
     v.add_argument("file")
     v.add_argument("--allow-k5", action="store_true")
@@ -89,6 +126,19 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "validate":
         return _validate(a)
+    if getattr(a, "extended", False):
+        from .synth_ext import EVAL_SEEDS, EVAL_NULL
+        a.seed = a.seed or EVAL_SEEDS
+        a.out = a.out or "data_v3"
+        a.results = a.results or "results_v3"
+        a.n_classrooms = a.n_classrooms or 144
+        a.null_seed = EVAL_NULL if a.null_seed is None else a.null_seed
+        a.data = a.out
+        if a.cmd in ("generate", "all"):
+            _gen_ext(a)
+        if a.cmd in ("analyze", "all"):
+            _analyze_ext(a)
+        return
     leg = a.legacy
     a.seed = a.seed or (LEGACY_SEEDS if leg else FRESH_SEEDS)
     a.out = a.out or ("data" if leg else "data_v2")
