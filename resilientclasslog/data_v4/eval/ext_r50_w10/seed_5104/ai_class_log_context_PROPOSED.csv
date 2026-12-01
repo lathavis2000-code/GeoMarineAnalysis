@@ -1,0 +1,145 @@
+class,ctx_class_size,ctx_iep_share,ctx_district_policy,ctx_testing_pressure,ctx_prep_deficit,ctx_device_access
+SYNTH C000 Science,29,0.073,neutral,5,4,4
+SYNTH C001 Arts,32,0.149,neutral,2,2,2
+SYNTH C002 Math,29,0.033,ban,3,2,1
+SYNTH C003 CTE,26,0.252,neutral,1,2,3
+SYNTH C004 CTE,28,0.021,mandate,1,2,1
+SYNTH C005 CTE,28,0.185,ban,4,4,5
+SYNTH C006 Other,23,0.329,mandate,4,4,2
+SYNTH C007 Arts,25,0.271,mandate,5,5,1
+SYNTH C008 Science,31,0.074,neutral,1,2,3
+SYNTH C009 Arts,18,0.036,mandate,4,5,1
+SYNTH C010 CTE,24,0.161,neutral,5,4,4
+SYNTH C011 CTE,28,0.243,mandate,4,5,1
+SYNTH C012 Social studies,27,0.242,neutral,5,4,4
+SYNTH C013 Science,27,0.084,ban,3,2,1
+SYNTH C014 Other,19,0.079,mandate,4,5,1
+SYNTH C015 Other,28,0.166,mandate,5,5,1
+SYNTH C016 Arts,27,0.046,mandate,3,4,1
+SYNTH C017 Science,21,0.066,neutral,5,4,5
+SYNTH C018 Science,33,0.161,mandate,5,5,1
+SYNTH C019 World languages,28,0.143,ban,3,2,1
+SYNTH C020 Science,28,0.169,mandate,1,2,1
+SYNTH C021 World languages,29,0.106,ban,3,2,1
+SYNTH C022 Special ed,8,0.886,mandate,4,5,1
+SYNTH C023 Math,25,0.267,mandate,5,5,1
+SYNTH C024 ELA,22,0.3,mandate,3,4,3
+SYNTH C025 Math,30,0.199,mandate,5,5,1
+SYNTH C026 World languages,35,0.167,mandate,3,4,3
+SYNTH C027 Math,21,0.152,neutral,5,4,5
+SYNTH C028 Other,27,0.115,mandate,3,4,3
+SYNTH C029 ELA,33,0.119,neutral,1,2,3
+SYNTH C030 Other,31,0.087,mandate,4,4,2
+SYNTH C031 CTE,27,0.029,ban,3,2,1
+SYNTH C032 Other,24,0.211,ban,4,4,5
+SYNTH C033 Science,32,0.339,mandate,4,4,2
+SYNTH C034 Special ed,6,0.557,mandate,1,2,1
+SYNTH C035 ELA,20,0.188,neutral,5,4,5
+SYNTH C036 Social studies,28,0.47,mandate,1,2,1
+SYNTH C037 Other,19,0.184,ban,3,2,5
+SYNTH C038 Special ed,9,0.899,mandate,5,5,1
+SYNTH C039 ELA,28,0.041,ban,3,2,1
+SYNTH C040 Social studies,29,0.159,ban,4,4,5
+SYNTH C041 Arts,31,0.069,ban,3,2,5
+SYNTH C042 Other,36,0.588,mandate,5,5,5
+SYNTH C043 World languages,26,0.093,mandate,3,4,1
+SYNTH C044 Arts,29,0.283,neutral,1,2,3
+SYNTH C045 Arts,22,0.067,mandate,3,4,1
+SYNTH C046 Special ed,13,0.615,ban,4,4,5
+SYNTH C047 Special ed,7,0.515,neutral,2,2,2
+SYNTH C048 CTE,26,0.012,ban,3,2,5
+SYNTH C049 Arts,21,0.065,mandate,5,5,5
+SYNTH C050 Social studies,30,0.203,mandate,3,4,3
+SYNTH C051 Math,33,0.162,neutral,5,4,4
+SYNTH C052 Special ed,10,0.734,neutral,5,4,5
+SYNTH C053 Social studies,18,0.084,ban,3,2,5
+SYNTH C054 Special ed,15,0.756,neutral,2,2,2
+SYNTH C055 Math,31,0.287,ban,4,4,5
+SYNTH C056 Special ed,4,0.668,neutral,1,2,3
+SYNTH C057 Other,22,0.04,neutral,5,4,5
+SYNTH C058 CTE,27,0.121,neutral,2,2,2
+SYNTH C059 CTE,27,0.124,neutral,1,2,3
+SYNTH C060 Arts,30,0.141,ban,4,4,5
+SYNTH C061 Math,22,0.187,neutral,5,4,5
+SYNTH C062 Math,24,0.1,neutral,2,2,2
+SYNTH C063 ELA,27,0.15,mandate,3,4,1
+SYNTH C064 CTE,31,0.241,neutral,5,4,4
+SYNTH C065 CTE,30,0.348,mandate,5,5,5
+SYNTH C066 Social studies,27,0.07,mandate,5,5,5
+SYNTH C067 Special ed,9,0.709,mandate,3,4,3
+SYNTH C068 Special ed,10,0.903,neutral,5,4,5
+SYNTH C069 Other,25,0.27,ban,3,2,1
+SYNTH C070 Science,28,0.025,mandate,4,5,1
+SYNTH C071 CTE,35,0.57,neutral,5,4,5
+SYNTH C072 Science,25,0.238,neutral,5,4,5
+SYNTH C073 Social studies,26,0.223,mandate,5,5,1
+SYNTH C074 Special ed,9,0.984,ban,3,2,5
+SYNTH C075 Arts,22,0.015,ban,3,2,1
+SYNTH C076 Math,26,0.056,neutral,2,2,2
+SYNTH C077 Science,32,0.023,mandate,3,4,1
+SYNTH C078 Special ed,14,0.528,mandate,5,5,5
+SYNTH C079 Arts,27,0.054,ban,3,2,5
+SYNTH C080 Science,35,0.132,ban,3,2,5
+SYNTH C081 ELA,22,0.188,neutral,5,4,4
+SYNTH C082 World languages,24,0.139,neutral,5,4,5
+SYNTH C083 World languages,34,0.03,mandate,5,5,5
+SYNTH C084 Social studies,26,0.123,neutral,1,2,3
+SYNTH C085 Math,30,0.088,mandate,4,5,1
+SYNTH C086 ELA,29,0.083,ban,4,4,5
+SYNTH C087 ELA,15,0.152,neutral,2,2,2
+SYNTH C088 CTE,31,0.061,mandate,5,5,1
+SYNTH C089 World languages,21,0.141,ban,3,2,5
+SYNTH C090 CTE,28,0.149,neutral,5,4,5
+SYNTH C091 Other,36,0.208,mandate,5,5,5
+SYNTH C092 Math,32,0.15,mandate,1,2,1
+SYNTH C093 Social studies,27,0.319,mandate,5,5,5
+SYNTH C094 World languages,28,0.054,mandate,3,4,3
+SYNTH C095 Social studies,25,0.086,mandate,5,5,1
+SYNTH C096 CTE,24,0.072,mandate,4,5,1
+SYNTH C097 Other,31,0.039,mandate,4,5,1
+SYNTH C098 World languages,19,0.099,neutral,5,4,4
+SYNTH C099 Other,28,0.002,mandate,5,5,1
+SYNTH C100 Math,20,0.184,neutral,2,2,2
+SYNTH C101 CTE,21,0.194,neutral,5,4,5
+SYNTH C102 World languages,28,0.342,ban,4,4,5
+SYNTH C103 ELA,27,0.203,mandate,5,5,1
+SYNTH C104 ELA,27,0.078,mandate,4,5,1
+SYNTH C105 World languages,24,0.065,ban,3,2,1
+SYNTH C106 Social studies,31,0.237,mandate,3,4,1
+SYNTH C107 ELA,27,0.101,neutral,1,2,3
+SYNTH C108 Social studies,27,0.2,ban,3,2,1
+SYNTH C109 Arts,28,0.393,mandate,1,2,1
+SYNTH C110 Arts,25,0.191,mandate,1,2,1
+SYNTH C111 Social studies,29,0.058,neutral,5,4,4
+SYNTH C112 ELA,20,0.046,ban,3,2,1
+SYNTH C113 ELA,24,0.068,ban,4,4,5
+SYNTH C114 World languages,27,0.012,ban,3,2,5
+SYNTH C115 Social studies,21,0.084,neutral,5,4,5
+SYNTH C116 Special ed,8,0.675,mandate,1,2,1
+SYNTH C117 Science,28,0.212,ban,3,2,5
+SYNTH C118 Math,27,0.027,neutral,5,4,4
+SYNTH C119 Science,25,0.013,mandate,5,5,1
+SYNTH C120 Arts,23,0.053,neutral,2,2,2
+SYNTH C121 Science,23,0.041,mandate,4,4,2
+SYNTH C122 World languages,25,0.033,mandate,4,5,1
+SYNTH C123 Social studies,24,0.037,neutral,5,4,4
+SYNTH C124 Social studies,23,0.183,mandate,3,4,1
+SYNTH C125 Other,35,0.261,mandate,5,5,1
+SYNTH C126 Arts,26,0.094,mandate,1,2,1
+SYNTH C127 ELA,21,0.233,neutral,5,4,4
+SYNTH C128 Other,22,0.091,neutral,5,4,4
+SYNTH C129 Special ed,8,0.84,neutral,5,4,5
+SYNTH C130 Science,24,0.469,mandate,1,2,1
+SYNTH C131 Other,28,0.149,ban,3,2,1
+SYNTH C132 World languages,34,0.121,neutral,2,2,2
+SYNTH C133 Science,21,0.166,mandate,4,4,2
+SYNTH C134 World languages,26,0.103,ban,3,2,1
+SYNTH C135 World languages,25,0.327,mandate,5,5,5
+SYNTH C136 Special ed,7,0.919,ban,3,2,5
+SYNTH C137 Math,27,0.291,mandate,4,4,2
+SYNTH C138 Special ed,6,0.599,neutral,2,2,2
+SYNTH C139 Math,24,0.131,mandate,4,4,2
+SYNTH C140 ELA,25,0.09,mandate,3,4,1
+SYNTH C141 Arts,30,0.033,ban,3,2,1
+SYNTH C142 Math,22,0.115,mandate,4,5,1
+SYNTH C143 ELA,16,0.048,mandate,4,5,1

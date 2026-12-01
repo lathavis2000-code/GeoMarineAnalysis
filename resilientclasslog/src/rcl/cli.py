@@ -1,4 +1,4 @@
-"""CLI: python -m rcl.cli {generate,analyze,all,validate} [--seed ...] [--out ...] [--legacy]
+"""CLI: python -m rcl.cli {generate,analyze,all,validate} [--seed ...] [--out ...] [--legacy | --extended | --portfolio-v4]
 
 Default = v2: the pipeline reads the REAL AI Class Log CSV format (docs/00b). `--legacy` runs the v1
 pipeline on the original synthetic schema (kept so the original results remain reproducible).
@@ -45,6 +45,29 @@ def _analyze_ext(a):
                 print(f"  paired {k}: mean diff {v['mean_diff']:+.3f}  CI {v['ci95'][0]:+.3f}..{v['ci95'][1]:+.3f}  {'PASS' if v['passed'] else 'FAIL'}")
         print("  components:", c["component_status"])
     print("robustness:", summ["robustness"], "| lowest rate with P1 passing:", summ["min_rate_P1_by_wrong"])
+    print(DISCLAIMER)
+
+
+def _gen_v4(a):
+    from .pipeline_v4 import generate_v4
+    generate_v4(a.out, a.seed, a.null_seed if a.null_seed >= 0 else None, n_classrooms=a.n_classrooms, weeks=a.weeks)
+    print(f"generated v4 portfolio data: {len(a.seed)} structured + {int(a.null_seed >= 0)} null in {a.out}")
+    print(DISCLAIMER)
+
+
+def _analyze_v4(a):
+    from .pipeline_v4 import analyze_v4
+    only = [str(s) for s in a.seed] + ([str(a.null_seed)] if a.null_seed >= 0 else [])
+    _, summ = analyze_v4(a.out, a.results, only=only, final=a.final, n_random=min(a.draws, 200))
+    if "verdict" in summ:
+        for r in summ["paired"]:
+            print(f"  {r['id']} {r['metric']}: v4 {r['mean_v4']:.3f} vs v3 {r['mean_v3']:.3f}, mean diff {r['mean_diff']:+.3f} "
+                  f"CI {r['ci95_lo']:+.3f}..{r['ci95_hi']:+.3f}  {'PASS' if r['passed'] else 'FAIL'}")
+        v = summ["verdict"]
+        print("checks:", v["checks"], "| verdict:", v["verdict"], "| mean oracle Jaccard v4/v3:",
+              round(v["mean_oracle_jaccard_v4"], 3), round(v["mean_oracle_jaccard_v3"], 3))
+    if "null" in summ:
+        print("null false-select rate:", summ["null"]["v4_selected_frac"], "split-half:", summ["null"]["blocked"]["v4"]["stability"])
     print(DISCLAIMER)
 
 
@@ -119,6 +142,9 @@ def main(argv=None):
         p.add_argument("--grid", default="primary",
                        help="--extended: reporting-grid cells: primary | all | comma list such as ext_r50_w10,ext_r00_w00")
         p.add_argument("--with-context", action="store_true", help="--extended: also use the optional context file")
+        p.add_argument("--portfolio-v4", action="store_true",
+                       help="v4 practice portfolio (docs/11_PREREGISTRATION_V4.md); defaults to the DEV seeds 9201-9203 / 9299, data_v4/dev, results_v4/dev")
+        p.add_argument("--final", action="store_true", help="--portfolio-v4: allow the registered evaluation seeds 5101-5105 / 5199")
     v = sub.add_parser("validate", help="validate an AI Class Log CSV and print the load report")
     v.add_argument("file")
     v.add_argument("--allow-k5", action="store_true")
@@ -126,6 +152,18 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "validate":
         return _validate(a)
+    if getattr(a, "portfolio_v4", False):
+        from .pipeline_v4 import DEV_SEEDS, DEV_NULL
+        a.seed = a.seed or DEV_SEEDS
+        a.out = a.out or "data_v4/dev"
+        a.results = a.results or "results_v4/dev"
+        a.n_classrooms = a.n_classrooms or 144
+        a.null_seed = DEV_NULL if a.null_seed is None else a.null_seed
+        if a.cmd in ("generate", "all"):
+            _gen_v4(a)
+        if a.cmd in ("analyze", "all"):
+            _analyze_v4(a)
+        return
     if getattr(a, "extended", False):
         from .synth_ext import EVAL_SEEDS, EVAL_NULL
         a.seed = a.seed or EVAL_SEEDS
