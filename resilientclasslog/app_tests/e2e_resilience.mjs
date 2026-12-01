@@ -43,7 +43,7 @@ const BAD = /avoidance|resistance|recovery|resilience score|\bban\b.*(should|mus
   const boxes = await page.$$eval("#tabs button", bs => bs.map(b => { const r = b.getBoundingClientRect(); return [r.left, r.right, b.scrollWidth, b.clientWidth]; }));
   ok(boxes.every(b => b[0] >= 0 && b[1] <= 390 && b[2] <= b[3] + 1), "tab buttons inside 390px, labels not clipped");
   await tab(page, "Resilience"); const t = await page.innerText("#app");
-  ok(/Not enough data yet/.test(t) && /Based only on your own logs on this device\. Not validated on real classrooms\. Impressions, not measures of learning\. Small samples are noisy\./.test(t), "empty state + honest panel");
+  ok(/How AI is affecting learning/.test(t) && /Not enough data yet/.test(t) && /Based on your own logs: your impressions, not test scores\./.test(t), "empty state + one-line honest note");  /* CHANGED: header + one-line note replace the old 'Please read first' panel */
   ok(!BAD.test(t), "no ARR labels / resilience score text"); ok(await noHScroll(page), "no horizontal scroll (empty)");
   ok(errs.length === 0, "no console errors " + errs.join(";")); ok(net.length === 0, "no network " + net.join(",")); await ctx.close(); }
 
@@ -51,8 +51,8 @@ const BAD = /avoidance|resistance|recovery|resilience score|\bban\b.*(should|mus
 { const d = dataset(false); d.entries = d.entries.filter(e => e.classId === "c2").slice(0, 12); d.classes = [d.classes[1]];
   const { ctx, page, errs, net } = await fresh(`localStorage.setItem("aiclasslog.v2proposed", ${JSON.stringify(JSON.stringify(d))})`);
   await tab(page, "Resilience"); const t = await page.innerText("#app");
-  ok(/Not enough data yet/.test(t) && !/Nothing stands out/.test(t), "thin data: not-enough-data state for watch list and portfolio");
-  ok(/Closest/.test(t) || /No sessions with student AI/.test(t), "thin data: progress hint"); ok(await noHScroll(page), "no hscroll (thin)"); ok(errs.length === 0 && net.length === 0, "thin: clean console/network"); await page.screenshot({ path: path.join(here, "shot_thin.png"), fullPage: true }); await ctx.close(); }
+  ok(/Not enough data yet/.test(t) || /No student AI use logged yet/.test(t), "thin data: not-enough-data verdict");  /* CHANGED: no watch-list/portfolio sections any more */
+  ok(/more sessions?/.test(t) || /No student AI use logged yet/.test(t), "thin data: friendly 'about N more sessions' hint");  /* CHANGED: replaces the old Closest progress hint */ ok(await noHScroll(page), "no hscroll (thin)"); ok(errs.length === 0 && net.length === 0, "thin: clean console/network"); await page.screenshot({ path: path.join(here, "shot_thin.png"), fullPage: true }); await ctx.close(); }
 
 // 3. rich data with planted weak-understanding use
 { const d = dataset(true);
@@ -60,8 +60,8 @@ const BAD = /avoidance|resistance|recovery|resilience score|\bban\b.*(should|mus
   await tab(page, "Resilience"); const t = await page.innerText("#app");
   const js = await page.evaluate(() => { const r = window.RCLRes.compute(JSON.parse(localStorage.getItem("aiclasslog.v2proposed")).entries, {}); return { fl: r.flagged.map(c => c.key), sel: r.selected.length, K: r.K, nt: r.testable.length, ready: r.ready }; });
   ok(js.fl.some(k => k === "s:copied|Math|9-12"), "planted weak-understanding cell is flagged: " + js.fl.join(","));
-  ok(/Watch list/.test(t) && /extra support may help/i.test(t) && /Answers copied into work/.test(t), "watch list renders flagged use");
-  ok(js.ready && /Practices worth a closer look/.test(t) && new RegExp("Showing " + js.sel + " of " + js.nt).test(t), `portfolio renders ${js.sel} of ${js.nt} (K=${js.K})`);
+  ok(/Watch: may be getting in the way/.test(t) && /Needs care: Answers copied into work/.test(t), "Math 9-12 shows the Watch verdict and 'Needs care' line for the flagged use");  /* CHANGED: replaces 'Watch list' text check */
+  ok(js.ready && !/Practices worth a closer look|testable|contrast|shrunk|cells/i.test(t) && !/minutes saved/i.test(t), "no shortlist, counts or time-saved clutter on the tab");  /* CHANGED: shortlist section deliberately removed */
   ok(!BAD.test(t) && !/\bevaluat(e|ion) of (you|teachers?)\b.*is\b/i.test("") , "no forbidden labels"); ok(await noHScroll(page), "no hscroll (rich)");
   for (const n of ["Log", "History", "Insights", "Setup"]) { await tab(page, n); ok(await noHScroll(page), "no hscroll on " + n); }
   await page.screenshot({ path: path.join(here, "shot_rich_setup.png") }); await tab(page, "Resilience"); await page.screenshot({ path: path.join(here, "shot_rich.png"), fullPage: true });
@@ -70,7 +70,7 @@ const BAD = /avoidance|resistance|recovery|resilience score|\bban\b.*(should|mus
 // 4. older flows: v1 migration, v1 restore, two sessions/day, exports
 { const { ctx, page, errs, net } = await fresh(`if(!localStorage.getItem("aiclasslog.v2proposed")&&!sessionStorage.getItem("seeded")){localStorage.setItem("aiclasslog.v1", ${JSON.stringify(JSON.stringify(V1))});sessionStorage.setItem("seeded","1")}`);
   const before = await page.evaluate(() => localStorage.getItem("aiclasslog.v1"));
-  ok(/v1 data was copied/.test(await page.innerText("#app")), "v1 migrated"); await tab(page, "Resilience"); ok(/Not enough data yet/.test(await page.innerText("#app")), "v1 data in Resilience tab: low-data state");
+  ok(/v1 data was copied/.test(await page.innerText("#app")), "v1 migrated"); await tab(page, "Resilience"); ok(/No student AI use logged yet|Not enough data yet/.test(await page.innerText("#app")), "v1 data in Resilience tab: low-data state");  /* CHANGED: v1 row is teacher-only, so the new tab says no student AI use */
   // v1 backup restore
   await tab(page, "Setup"); await page.fill("#restoreBox", JSON.stringify({ ...V1, classes: [...V1.classes, { id: "a2", name: "Second", band: "9-12", subject: "Math" }] }));
   await page.click('[data-a="restore"]'); await page.click('[data-a="restore"]');
@@ -88,7 +88,7 @@ const BAD = /avoidance|resistance|recovery|resilience score|\bban\b.*(should|mus
   await page.click('[data-a="exportctx"]'); ok((await page.inputValue("#exportBox")).startsWith("class,ctx_class_size"), "context CSV");
   await page.click('[data-a="exportjson"]'); ok(JSON.parse(await page.inputValue("#exportBox")).entries.length === 3, "JSON backup");
   ok(await page.evaluate(() => localStorage.getItem("aiclasslog.v1")) === before, "v1 key untouched");
-  await tab(page, "Resilience"); ok(/Not enough data yet/.test(await page.innerText("#app")) && await noHScroll(page), "Resilience still fine after flows");
+  await tab(page, "Resilience"); ok(/No student AI use logged yet|Not enough data yet|Thin|AI is helping|Mixed|Watch/.test(await page.innerText("#app")) && await noHScroll(page), "Resilience still fine after flows");  /* CHANGED: new wording */
   ok(errs.length === 0, "flows: no console errors " + errs.join(";")); ok(net.length === 0, "flows: no network"); await ctx.close(); }
 
 await browser.close(); console.log(fails ? "FAILED " + fails : "ALL PASSED"); process.exit(fails ? 1 : 0);
