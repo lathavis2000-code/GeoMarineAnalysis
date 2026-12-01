@@ -1,0 +1,14 @@
+{
+  "seed": 4103,
+  "null": false,
+  "generator": "synth_ext v3 (v2-app extended export, SYNTHETIC)",
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "n_classrooms": 144,
+  "reporting_model": "ASSUMED (docs/10_PREREGISTRATION_V3.md section 4); results are conditional on it",
+  "context_file_status": "PROPOSED app additions; not collected by the real app",
+  "view": "extended export",
+  "chip_rate": 0.8,
+  "wrong_rate": 0.1,
+  "n_rows": 14082,
+  "primary_cell": false
+}
