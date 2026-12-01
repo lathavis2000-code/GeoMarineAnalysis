@@ -134,7 +134,7 @@ for (const [name, obj] of [["v2 backup", V2], ["v1 backup", V1]]) {
 }
 // ---------- 8. staleness / implausible dates (forecast "next weeks" relative to TODAY?)
 {
-  const { page, ctx } = await newPage(browser, { D: fx("stale") }); await tab(page, "Forecast"); await waitDone(page);
+  const { page, ctx } = await newPage(browser, { D: fx("stale"), today: "real" }); await tab(page, "Forecast"); await waitDone(page);
   const t = await page.evaluate(() => ({ h1: document.querySelector("h1.wc") ? document.querySelector("h1.wc").textContent : "", last: window.RCLApp.state().entries.map(e => e.date).sort().pop(), svgs: [...document.querySelectorAll("svg.vz-svg")].map(s => s.getAttribute("aria-label")).filter(Boolean).map(s => s.slice(0, 90)) }));
   R.stale = t; const stillForecast = /Next \d weeks/.test(t.h1);
   ok(!stillForecast, "log whose last entry is > 1 year old must not headline a 'Next N weeks' forecast", `headline: "${t.h1}"; last entry ${t.last}`); await ctx.close();

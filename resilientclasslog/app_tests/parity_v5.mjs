@@ -270,7 +270,8 @@ if (!args.includes("--no-mutation")) {
     ["G2 min training weeks 8 -> 9 (constructed table)", s => s.replace("min_train_weeks: 8", "min_train_weeks: 9")],
     ["effect drift cap 1.5 -> 1.4 (constructed table)", s => s.replace("cap: 1.5,", "cap: 1.4,")],
     ["G3 width 0.5 -> 0.55", s => s.replace("G3: { width80: 0.5 }", "G3: { width80: 0.55 }")],
-    ["G3 block width rule q90-q10 -> q85-q10", s => s.split("quantile(bl, 0.9) - quantile(bl, 0.1)").join("quantile(bl, 0.85) - quantile(bl, 0.1)")],
+    ["G3 effect block width rule q90-q10 -> q85-q10", s => s.split("quantile(hel, 0.9) - quantile(hel, 0.1)").join("quantile(hel, 0.85) - quantile(hel, 0.1)")],
+    ["G3 effect comparison >= -> > (g3Wide)", s => s.replace("function g3Wide(w80) { return w80 >= FC.G3.width80; }", "function g3Wide(w80) { return w80 > FC.G3.width80 + 0.03; }")],
     ["stale-gap restart 4 -> 5 weeks", s => s.replace("gap_restart: 4", "gap_restart: 5")],
     ["stale-gap restart disabled (D4)", s => s.replace("if (wl[i] - wl[i - 1] - 1 >= FC.G1.gap_restart) start = wl[i];", "")]
   ];

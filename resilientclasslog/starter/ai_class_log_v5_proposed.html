@@ -209,7 +209,8 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
 .vz-svg .vz-big { font-size: 26px; font-weight: 700; font-family: var(--font-display); }
 .vz-k-u0 { fill: var(--u0); } .vz-k-ut { fill: var(--ut); } .vz-k-u1 { fill: var(--u1); } .vz-k-u2 { fill: var(--u2); } .vz-k-u3 { fill: var(--u3); } .vz-k-un { fill: var(--u1); fill-opacity: .45; }
 .vz-k-eh, .vz-k-eb { fill: var(--eh); } .vz-k-es { fill: var(--es); } .vz-k-ex, .vz-k-ew { fill: var(--ex); }
-[class*="vz-k-"] { stroke: var(--muted); stroke-width: .8; stroke-opacity: .75; }
+[class*="vz-k-"] { stroke: var(--muted); stroke-width: 1; stroke-opacity: 1; }   /* D13: full-strength outline (5.6:1 light, 6.4:1 dark) carries the 3:1 non-text contrast; glyph + pattern stay */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .vz-sep { stroke: var(--surface); stroke-width: 1.2; stroke-opacity: 1; }
 .vz-ps-put { fill: var(--put); } .vz-ps-pu1 { stroke: var(--pu1); stroke-width: 1.3; fill: none; } .vz-ps-pu2 { stroke: var(--pu2); stroke-width: 1.3; fill: none; } .vz-ps-pu3 { stroke: var(--pu3); stroke-width: 1.3; fill: none; }
 .vz-ps-pes { stroke: var(--pes); stroke-width: 1.2; fill: none; } .vz-ps-pex { stroke: var(--pex); stroke-width: 1.2; fill: none; }
@@ -1206,6 +1207,7 @@ var RCLFore = (function () {
     // 2. bootstrap + forecasts + G2
     var wk = res.weeks, ubFc = null, ubOk = {}; cells.forEach(function (c) { ubOk[c] = res.stats[c].int_answers >= FC.G1.ub_answers; });
     var order = targets.slice().sort(function (a, b) { return (a === "U-B" ? -1 : 0) - (b === "U-B" ? -1 : 0); }); // U-B before effect targets (dose mix pairing)
+    function wantsG2(t) { return !opts.skipG2 && (!opts.g2Targets || opts.g2Targets.indexOf(t) > -1); }
     function pendState(st, pend, gOk, h, cap, t) { return pend && gOk && h <= cap && g4(t, null) ? "CHECKING" : st; }
     /* (re)build everything the screens read for ONE target from its ensemble `ens` and its G2 result `gain`.
        pending = G2 not computed yet: cells that pass G1 get the state "CHECKING" (nothing is drawn as a forecast). */
@@ -1300,7 +1302,7 @@ var RCLFore = (function () {
     }
     function* g2For(t) {
       var f = fits[t], d = f.data, usage = t === "U-A" || t === "U-B", gc = d.cells.filter(function (c) { return res.g1[c][t]; });
-      if (!gc.length || opts.skipG2) return null;
+      if (!gc.length || opts.skipG2 || (opts.g2Targets && opts.g2Targets.indexOf(t) < 0)) return null;
       if (cache.g2[t]) return cache.g2[t];
       var g2gen = ownHistoryGainGen(table, t, usage ? "HLC" : "HOD", tNow, gc, FC.B_INNER, FC.INFLATION[t]), rr = g2gen.next();
       while (!rr.done) { if (rr.value > 0) done += 10; yield prog("g2:" + t, null); rr = g2gen.next(); }
@@ -1336,7 +1338,8 @@ var RCLFore = (function () {
     // then the same stream is extended to B (the first B1 draws are identical, so the display only tightens)
     var B1 = Math.min(opts.firstB || 100, B), prio = (opts.priority || []).filter(function (t) { return live.indexOf(t) > -1; }), i2;
     live.forEach(function (t) { if (prio.indexOf(t) < 0) prio.push(t); });
-    for (i2 = 0; i2 < live.length; i2++) { var e1 = yield* ensFor(live[i2], B1); buildTarget(live[i2], e1, null, true); }
+    prio = prio.filter(wantsG2);
+    for (i2 = 0; i2 < live.length; i2++) { var e1 = yield* ensFor(live[i2], B1); buildTarget(live[i2], e1, null, wantsG2(live[i2])); }
     res.stage = "first"; res.refining = true; res.B_now = B1;
     yield prog("first", snapshot());
     for (i2 = 0; i2 < prio.length; i2++) {
@@ -1381,7 +1384,7 @@ var RCLFore = (function () {
 
   /* ---- shared pieces ---- */
   var KEYS = {
-    u0: "No AI", ut: "Teacher only", u1: "A little", u2: "About half", u3: "Most", un: "Students, size not rated",
+    u0: "No AI", ut: "Teacher", u1: "Little", u2: "Half", u3: "Most", un: "Unrated",
     eh: "Helped", es: "No difference", ex: "Got in the way", ew: "Worse", eb: "Better"
   };
   function svgOpen(h, title, desc, aria, extra) {
@@ -1460,8 +1463,8 @@ var RCLFore = (function () {
       case "bars100": return "How it seemed, by how much students used AI. " + (d.rows || []).map(function (r) { return r.label + ": " + (r.thin ? "not enough ratings yet" : r.help + " percent helped, " + r.same + " percent no difference, " + r.bad + " percent got in the way"); }).join("; ") + ". Teacher impressions, not test scores.";
       case "heat": return "Net effect by subject and grade band, helped minus got in the way. " + (d.cells || []).map(function (c) { return c.label + ": " + c.word; }).join("; ") + ". Teacher impressions, not test scores.";
       case "diverge": return "Quiz and project results compared with usual. " + (d.rows || []).map(function (r) { return r.label + ": " + (r.thin ? "not enough answers yet" : r.better + " percent better, " + r.same + " percent same, " + r.worse + " percent worse"); }).join("; ") + ". Self-reported.";
-      case "fan": return d.title + ": " + (d.state === "SHOWN" || d.state === "SHOWN-WIDE" ? "median " + d.med + ", 80 percent range " + d.lo + " to " + d.hi + (d.claim ? ", " + d.claim : "") + (d.state === "SHOWN-WIDE" ? ", very uncertain" : "") + "." : d.state === "DESCRIPTIVE ONLY" ? "history only, no forecast yet." : d.state === "NOT AVAILABLE" ? "not available." : "not enough data yet, " + d.have + " of " + d.need + ".") + (d.synth ? " Synthetic data." : "");
-      case "dose": return "Does more AI help more? " + (d.ok ? "Net effect at a little, about half and most: " + d.pts.map(function (p) { return p.label + " " + p.med + " (" + p.lo + " to " + p.hi + ")"; }).join("; ") + (d.claim ? ". " + d.claim : ". No shape claim.") : "not enough ratings at two or more amounts yet.") + " Teacher impressions, not test scores.";
+      case "fan": return d.title + ": " + (d.state === "SHOWN" || d.state === "SHOWN-WIDE" ? "median " + d.med + ", 80 percent range " + d.lo + " to " + d.hi + (d.claim ? ", " + d.claim : "") + (d.state === "SHOWN-WIDE" ? ", very uncertain" : "") + "." : d.state === "DESCRIPTIVE ONLY" ? "history only, no forecast yet." : d.state === "CHECKING" ? "checking, no forecast shown yet." : d.state === "NOT AVAILABLE" ? "not available." : "not enough data yet, " + d.have + " of " + d.need + ".") + (d.synth ? " Synthetic data." : "");
+      case "dose": return "Does more AI help more? " + (d.unavailable ? "Not available." : d.ok ? "Net effect at a little, about half and most: " + d.pts.map(function (p) { return p.label + " " + p.med + " (" + p.lo + " to " + p.hi + ")"; }).join("; ") + (d.claim ? ". " + d.claim : ". No shape claim.") : "not enough ratings at two or more amounts yet.") + " Teacher impressions, not test scores.";
       case "mix": return "Predicted mix for the next 4 weeks: " + d.help + " percent helped, " + d.same + " percent no difference, " + d.bad + " percent got in the way.";
       case "ring": return d.done + " of " + d.need + " " + (d.unit || "weeks") + " logged.";
       case "spark": return d.label + ": " + d.word;
@@ -1483,7 +1486,7 @@ var RCLFore = (function () {
       var a1 = a + 2 * Math.PI * s.v / tot;
       o += seg(id, s.k, arcPath(cx, cy, r0, R, a, a1), "vz-sep"); a = a1;
     });
-    o += '<text x="90" y="88" text-anchor="middle" class="vz-big">' + Math.round(100 * ai / tot) + '%</text><text x="90" y="106" text-anchor="middle" class="vz-m">AI in lessons</text></svg>';
+    o += '<text x="90" y="88" text-anchor="middle" class="vz-big">' + Math.round(100 * ai / tot) + '%</text></svg>';
     return o;
   }
 
@@ -1617,12 +1620,7 @@ var RCLFore = (function () {
     var xt = opt.xticks || [xmin, Math.round((xmin + xmax) / 2), xmax];
     xt.forEach(function (t) { o += '<text x="' + r1(X(t)) + '" y="' + (h - 8) + '" text-anchor="middle" class="vz-m vz-num">' + t + '</text>'; });
     o += '<text x="' + (ml + iw / 2) + '" y="' + (h - 0) + '" text-anchor="middle" class="vz-m" style="font-size:10px"></text>';
-    if (opt.ghost || opt.ghostCurve) {
-      // ghost: dashed example S-curve
-      var gp = []; for (var gi = 0; gi <= 10; gi++) { var gx = xmin + (xmax - xmin) * gi / 10; gp.push([X(gx), Y(yMin + (yMax - yMin) * (0.15 + 0.5 / (1 + Math.exp(-(gi - 5) * 0.8))))]); }
-      o += '<path d="' + monoPath(gp) + '" class="vz-ghostline"/>';
-      if (opt.ghost) return o + "</svg>";
-    }
+    if (opt.ghost) return o + "</svg>";                    // D10: empty states draw axes only (no example curve that could be read as a forecast)
     if (opt.unavailable) { o += '<circle cx="' + (W / 2) + '" cy="' + (h / 2 - 6) + '" r="16" class="vz-ghostring"/><path d="M' + (W / 2 - 11) + " " + (h / 2 + 5) + "L" + (W / 2 + 11) + " " + (h / 2 - 17) + '" class="vz-ghostring"/>'; return o + "</svg>"; }
     // forecast region
     if (opt.now != null && fan.length) o += '<rect x="' + r1(X(opt.now)) + '" y="' + mt + '" width="' + r1(W - mr - X(opt.now)) + '" height="' + ih + '" fill="url(#' + id + 'hf)"/>';
@@ -1638,7 +1636,7 @@ var RCLFore = (function () {
     if (opt.line && opt.line.length > 1) o += '<path d="' + monoPath(opt.line.map(function (p) { return [X(p[0]), Y(p[1])]; })) + '" class="vz-line vz-obsline"/>';
     obs.forEach(function (p) { o += '<circle cx="' + r1(X(p.x)) + '" cy="' + r1(Y(p.y)) + '" r="' + r1(clamp(1.8 + 0.7 * Math.sqrt(p.n || 1), 2.4, 6)) + '" class="vz-dot"/>'; });
     if (opt.now != null) o += '<path d="M' + r1(X(opt.now)) + " " + mt + "V" + (mt + ih) + '" class="vz-now"/><text x="' + r1(X(opt.now) - 3) + '" y="' + (mt + 10) + '" text-anchor="end" class="vz-m">now</text>';
-    if (opt.lock) o += '<g class="vz-lock" transform="translate(' + (ml + 6) + " " + (mt + 4) + ')"><rect x="0" y="6" width="11" height="8" rx="2"/><path d="M2.5 6V4a3 3 0 0 1 6 0v2" fill="none"/><text x="16" y="14" class="vz-m">no forecast yet</text></g>';
+    if (opt.lock) o += '<g class="vz-lock" transform="translate(' + (ml + 6) + " " + (mt + 4) + ')"><rect x="0" y="6" width="11" height="8" rx="2"/><path d="M2.5 6V4a3 3 0 0 1 6 0v2" fill="none"/><text x="16" y="14" class="vz-m">' + esc(opt.lockText || "no forecast yet") + '</text></g>';
     if (opt.wide) o += '<g transform="translate(' + (ml + 6) + " " + (mt + 4) + ')"><circle cx="8" cy="8" r="8" class="vz-qbg"/><text x="8" y="12.5" text-anchor="middle" class="vz-qt">?</text><text x="22" y="12" class="vz-m">very uncertain</text></g>';
     // hit targets (>= 44 px): observed dots and forecast points; first is tabbable, arrows move
     var hits = [];
@@ -1656,10 +1654,8 @@ var RCLFore = (function () {
     var o = svgOpen(h, "Dose curve: net effect by amount of student AI use", aria, aria) + defs(id);
     [-1, 0, 1].forEach(function (t) { o += '<path d="M' + ml + " " + r1(Y(t)) + "H" + (W - mr) + '" class="vz-grid' + (t === 0 ? " vz-zero" : "") + '"/><text x="' + (ml - 5) + '" y="' + r1(Y(t) + 4) + '" text-anchor="end" class="vz-m vz-num">' + (t > 0 ? "+" : "") + t + '</text>'; });
     [[0.15, "a little"], [0.5, "about half"], [0.85, "most"]].forEach(function (t) { o += '<text x="' + r1(X(t[0])) + '" y="' + (h - 18) + '" text-anchor="middle" class="vz-t">' + t[1] + '</text><path d="M' + r1(X(t[0])) + " " + (mt + ih) + "v4" + '" class="vz-grid"/>'; });
-    if (opt.ghost || !d.pts) {
-      var gp = [0, 1, 2, 3, 4, 5].map(function (i) { return [X(0.05 + i * 0.18), Y(0.1 + 0.35 * Math.sin(i * 0.7))]; });
-      return o + '<path d="' + monoPath(gp) + '" class="vz-ghostline"/></svg>';
-    }
+    if (opt.unavailable) return o + '<circle cx="' + (W / 2) + '" cy="' + (h / 2 - 6) + '" r="16" class="vz-ghostring"/><path d="M' + (W / 2 - 11) + " " + (h / 2 + 5) + "L" + (W / 2 + 11) + " " + (h / 2 - 17) + '" class="vz-ghostring"/></svg>';
+    if (opt.ghost || !d.pts) return o + "</svg>";            // D10: axes only, no example arch ("best in the middle" is a claim)
     if (d.curve) o += '<path d="' + monoPath(d.curve.map(function (p) { return [X(p[0]), Y(p[1])]; })) + '" class="vz-line vz-hill"/>';
     d.pts.forEach(function (p) {
       var x = X(p.x), g = p.med > 0.1 ? "eh" : p.med < -0.1 ? "ex" : "es";
@@ -1736,8 +1732,35 @@ var RCLFore = (function () {
 
   /* ---------- storage (falls back to memory if the browser blocks it) ---------- */
   var storageOK = true;
-  function writeStore() {
-    try { localStorage.setItem(KEY, JSON.stringify(D)); storageOK = true; } catch (e) { storageOK = false; }
+  /* D5 (two tabs): every write is a three-way merge by id against what is stored now. SYNC remembers the ids this tab last read or wrote
+     (the common base) and the revision stamp of that state. If another tab wrote in between (stamp differs), classes, entries and
+     rule changes that exist only there are kept, and anything this tab deleted stays deleted. force = deliberate replace (wipe, restore). */
+  var TAB = Math.random().toString(36).slice(2, 8), revN = 0, SYNC = { rev: "", c: {}, e: {}, v: {} }, notice = "";
+  function idSet(list) { var o = {}; (list || []).forEach(function (x) { o[x.id] = true; }); return o; }
+  function snapSync(doc) { SYNC = { rev: doc.rev || "", c: idSet(doc.classes), e: idSet(doc.entries), v: idSet(doc.events) }; }
+  function mergeList(base, local, remote, newer) {
+    var L = {}, R = {}, out = [], seen = {};
+    local.forEach(function (x) { L[x.id] = x; }); remote.forEach(function (x) { R[x.id] = x; });
+    local.forEach(function (x) { if (R[x.id]) { out.push(newer && R[x.id].ts > x.ts ? R[x.id] : x); } else if (!base[x.id]) out.push(x); /* added here */ /* else deleted in the other tab */ seen[x.id] = true; });
+    remote.forEach(function (x) { if (!seen[x.id] && !base[x.id]) out.push(x); /* added in the other tab; if it is in base we deleted it here */ });
+    return out;
+  }
+  function mergeDocs(local, remote) {
+    return { v: 5, rev: local.rev, classes: mergeList(SYNC.c, local.classes, remote.classes, false), entries: mergeList(SYNC.e, local.entries, remote.entries, true),
+      events: mergeList(SYNC.v, local.events || [], remote.events || [], false), hintSeen: !!(local.hintSeen || remote.hintSeen) };
+  }
+  function readStored() {
+    try { var raw = localStorage.getItem(KEY); if (!raw) return null; return clean(JSON.parse(raw)); } catch (e) { return null; }
+  }
+  function writeStore(force) {
+    try {
+      if (!force) {
+        var R = readStored();
+        if (R && R.rev !== SYNC.rev) { D = mergeDocs(D, R); notice = "Combined with changes from another tab."; }
+      }
+      D.rev = TAB + ":" + Date.now().toString(36) + ":" + (++revN);
+      localStorage.setItem(KEY, JSON.stringify(D)); storageOK = true; snapSync(D);
+    } catch (e) { storageOK = false; }
   }
   function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 
@@ -1788,24 +1811,47 @@ var RCLFore = (function () {
       if (!isObj(ev) || typeof ev.date !== "string" || !DATE_RE.test(ev.date) || ds(parse(ev.date)) !== ev.date || RULE_KEYS.indexOf(ev.rule) < 0 || evSeen[ev.date]) return;
       evSeen[ev.date] = true; events.push({ id: typeof ev.id === "string" && ID_RE.test(ev.id) ? ev.id : uid(), date: ev.date, rule: ev.rule });
     });
-    return { v: 5, classes: classes, entries: entries, events: events, hintSeen: !!o.hintSeen };
+    return { v: 5, rev: typeof o.rev === "string" && o.rev.length < 80 ? o.rev : "", classes: classes, entries: entries, events: events, hintSeen: !!o.hintSeen };
   }
 
-  var D = null, firstRun = false, migrated = false;
+  var D = null, firstRun = false, migrated = false, lostNote = "";
+  /* D6: unreadable stored text is kept, never overwritten: the first copy under KEY.corrupt, later ones under KEY.corrupt.2 ... .5
+     (when all five are used the newest slot is replaced, the first four stay). The v2 then v1 data is tried before giving up, and the
+     unreadable v5 key itself is left in place until the person changes something (the first save replaces it). */
+  var KEEP_N = 5;
+  function corruptKeys() { var k = [KEY + ".corrupt"], i; for (i = 2; i <= KEEP_N; i++) k.push(KEY + ".corrupt." + i); return k; }
+  function keepCorrupt(raw) {
+    try {
+      var ks = corruptKeys(), i, slot = ks[ks.length - 1];
+      for (i = 0; i < ks.length; i++) { var cur = localStorage.getItem(ks[i]); if (cur === raw) return; if (cur === null) { slot = ks[i]; break; } }
+      localStorage.setItem(slot, raw);
+    } catch (ce) { /* ignore */ }
+  }
+  function keptCopies() { var o = []; try { corruptKeys().forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) o.push({ key: k, text: v }); }); } catch (e) { /* ignore */ } return o; }
   try {
-    var raw = localStorage.getItem(KEY);
+    var raw = localStorage.getItem(KEY), unreadable = false;
     if (raw) {
       try { D = clean(JSON.parse(raw)); } catch (pe) { D = null; }
-      if (!D) { try { localStorage.setItem(KEY + ".corrupt", raw); } catch (ce) { /* ignore */ } }
-    } else {
-      // first run of v5: COPY the v2 data (else the v1 data) into the v5 key. The old keys are only ever read, never written or removed.
+      if (!D) { unreadable = true; keepCorrupt(raw); }
+    }
+    if (!D) {
+      // first run of v5, or unreadable v5 data: COPY the v2 data (else the v1 data). The old keys are only ever read, never written or removed.
       var raw2 = localStorage.getItem(V2KEY);
       if (raw2) { try { D = clean(JSON.parse(raw2)); if (D) migrated = "v2"; } catch (pe2) { D = null; } }
       if (!D) { var raw1 = localStorage.getItem(V1KEY); if (raw1) { try { D = clean(JSON.parse(raw1)); if (D) migrated = "v1"; } catch (pe1) { D = null; } } }
     }
+    if (unreadable) lostNote = migrated ? "Saved data could not be read. Your " + migrated + " log was loaded instead. A copy of the unreadable data was kept (Setup)." : "Saved data could not be read. A copy was kept (Setup). It is replaced when you save something new.";
   } catch (e) { storageOK = false; }
+  var unreadableKept = !!lostNote && !migrated;
   if (!D) { firstRun = true; D = { v: 5, classes: [], entries: [], events: [], hintSeen: false }; }
-  writeStore();
+  if (unreadableKept) snapSync({ rev: "", classes: [], entries: [], events: [] });
+  else if (!raw || migrated) writeStore(true);
+  else snapSync(D);
+  window.addEventListener("storage", function (ev) {
+    if (ev.key !== KEY && ev.key !== null) return;
+    var R = readStored(); if (!R) return;
+    D = R; snapSync(D); notice = "Updated from another tab."; try { render(); } catch (e) { /* page not ready */ }
+  });
 
   /* ---------- dates ---------- */
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -1868,6 +1914,7 @@ var RCLFore = (function () {
 
   /* ---------- LOG view ---------- */
   var BANNER = '<div class="vbanner" role="note">PROPOSED v5, untested with teachers, research prototype</div>';
+  var BANNER_S = '<div class="vbanner" role="note">Research prototype</div>';       // D11: the two visual screens carry the long form in their info sheet
   function chipBtn(action, v, label, on, extra) {
     return '<button class="chip' + (extra || "") + '" data-a="' + action + '" data-v="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(label) + '</button>';
   }
@@ -1886,7 +1933,9 @@ var RCLFore = (function () {
     var h = '<div class="head"><div class="brand">AI Class Log</div><div class="datebar"><div class="d">' + (S.date === TODAY ? "Today, " : "") + esc(niceDate(S.date)) + '</div></div></div>';
 
     var out = ['<div class="stack">', BANNER, h];
-    if (migrated) out.push('<div class="hint">Your ' + migrated + ' data was copied into this proposed v5 app. The ' + migrated + ' app data was not changed.</div>');
+    if (lostNote) out.push('<div class="banner" role="alert">' + esc(lostNote) + ' <button class="btn sm quiet" data-a="tab" data-v="setup">Setup</button></div>');
+    if (notice) { out.push('<div class="hint" role="status">' + esc(notice) + '</div>'); notice = ""; }
+    if (migrated && !lostNote) out.push('<div class="hint">Your ' + migrated + ' data was copied into this proposed v5 app. The ' + migrated + ' app data was not changed.</div>');
     if (S.date !== TODAY) out.push('<div class="hint row between"><span>Editing an earlier day (' + esc(shortDate(S.date)) + ').</span><button class="btn sm quiet" data-a="today">Back to today</button></div>');
     if (!storageOK) out.push('<div class="banner">This browser is blocking saving, so entries will be lost when you close it. Use Copy backup in Setup before you leave.</div>');
     if (!D.classes.length) {
@@ -2202,7 +2251,8 @@ var RCLFore = (function () {
       (S.issues ? issuesHtml(S.issues) : "") +
       (S.exportText ? '<div class="stack-sm"><div class="small muted">' + esc(S.exportLabel) + '</div><textarea id="exportBox" readonly>' + esc(S.exportText) + '</textarea></div>' : "") +
       '<div class="field"><label class="small muted" for="restoreBox">Restore from a backup: paste it here</label><textarea id="restoreBox" data-i="restore" placeholder="Paste backup text">' + esc(S.restoreText) + '</textarea></div>' +
-      '<button class="btn quiet" data-a="restore">' + (S.confirm === "restore" ? "Tap again to restore" : "Restore backup (replaces current data)") + '</button></div>');
+      '<button class="btn quiet" data-a="restore">' + (S.confirm === "restore" ? "Tap again to restore" : "Restore backup (replaces current data)") + '</button>' +
+      keptCopies().map(function (k, i) { return '<button class="btn quiet" data-a="showkept" data-v="' + esc(k.key) + '">Show unreadable data kept (copy ' + (i + 1) + ')</button>'; }).join("") + '</div>');
 
     out.push('<div class="stack-sm"><h2>Clear all data</h2><p class="small muted">Removes every class and entry stored on this device, including any test data. This cannot be undone.</p>' + confirmBtn("wipe", "Clear all data") + '</div>');
     out.push('<div class="stack-sm"><h2>Testing (for developers and researchers)</h2><p class="small muted">Not part of normal use. Everything here is made-up data kept in memory only.</p>' + sbView() + '</div>');
@@ -2213,7 +2263,7 @@ var RCLFore = (function () {
   /* ---------- export ---------- */
   function csvCell(v, raw) {
     v = v == null ? "" : String(v);
-    if (!raw && /^[=+\-@\t\r]/.test(v)) v = "'" + v;  // stop spreadsheet formula injection in text cells
+    if (!raw && /^'*[=+\-@\t\r]/.test(v)) v = "'" + v;  // stop spreadsheet formula injection in text cells; ONE apostrophe is added (D14), the loader strips exactly one
     return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   }
   var HEAD11 = ["date", "class", "grades", "subject", "ai_use", "teacher_purposes", "student_purposes", "teacher_minutes_saved", "student_understanding", "flag", "note"];
@@ -2266,6 +2316,8 @@ var RCLFore = (function () {
 
   /* ---------- validate before export (mirrors the rules of rcl.ingest.read_ai_class_log and read_context) ---------- */
   var MINSET = [5, 10, 15, 30, 45, 60];
+  var DATE_MIN = "2015-01-01", DATE_FUTURE_DAYS = 400;            // same window as rcl.ingest (D7): before DATE_MIN = error, beyond today + 400 days = warning
+  function futureLimit() { return addDays(TODAY, DATE_FUTURE_DAYS); }
   function validate() {
     var er = [], wa = [], inf = [];
     var T = T_PURPOSES.map(function (p) { return p[0]; }), SP = S_PURPOSES.map(function (p) { return p[0]; });
@@ -2273,6 +2325,8 @@ var RCLFore = (function () {
     sortedEntries().forEach(function (e) {
       var w = e.date + " " + e.cname + " (session " + e.sid + "): ";
       if (!DATE_RE.test(e.date) || ds(parse(e.date)) !== e.date) er.push(w + "date is not a valid YYYY-MM-DD");
+      else if (e.date < DATE_MIN) er.push(w + "date is before " + DATE_MIN + " (the research loader rejects the row)");
+      else if (e.date > futureLimit()) wa.push(w + "date is more than " + DATE_FUTURE_DAYS + " days in the future (kept; check it)");
       if (!e.cname.trim()) er.push(w + "class name is blank");
       else if (e.cname.length > 40) wa.push(w + "class name longer than 40 characters");
       if (BANDS.indexOf(e.band) < 0) er.push(w + "grades must be 6-8 or 9-12 (got " + (e.band || "blank") + "). Re-save after fixing the class in Setup.");
@@ -2286,7 +2340,7 @@ var RCLFore = (function () {
       var tOn = e.use === "teacher" || e.use === "both", sOn = e.use === "students" || e.use === "both";
       if (e.mins != null && MINSET.indexOf(e.mins) < 0) wa.push(w + "minutes " + e.mins + " not in 5, 10, 15, 30, 45, 60");
       if (e.comp && ["helped", "same", "hindered", "unsure"].indexOf(e.comp) < 0) wa.push(w + "understanding value not allowed");
-      if (e.task && TASK_KEYS.indexOf(e.task) < 0) wa.push(w + "task type not allowed");
+      if (e.task && TASK_KEYS.indexOf(e.task) < 0) wa.push(w + "task type " + e.task + " is not one of " + TASK_KEYS.join(", ") + " (the loader blanks it)");
       if (e.int && INT_KEYS.indexOf(e.int) < 0) wa.push(w + "ai_intensity " + e.int + " not in little, half, most (the loader blanks it)");
       if (e.int && !sOn) wa.push(w + "ai_intensity present without student AI use (the loader drops it)");
       if (e.res && RES_KEYS.indexOf(e.res) < 0) wa.push(w + "result_vs_usual " + e.res + " not in worse, same, better (the loader blanks it)");
@@ -2305,6 +2359,8 @@ var RCLFore = (function () {
     evs.forEach(function (ev) {
       if (RULE_KEYS.indexOf(ev.rule) < 0) er.push("School rule change on " + ev.date + ": rule must be ban, neutral or mandate");
       if (!DATE_RE.test(ev.date) || ds(parse(ev.date)) !== ev.date) er.push("School rule change has an invalid date");
+      else if (ev.date < DATE_MIN) er.push("School rule change on " + ev.date + " is before " + DATE_MIN);
+      else if (ev.date > futureLimit()) wa.push("School rule change on " + ev.date + " is more than " + DATE_FUTURE_DAYS + " days in the future (kept; check it)");
     });
     if (pl5.noLater) inf.push(pl5.noLater + " school rule change(s) are after your last logged session, so no row carries them yet (policy_change is written on the first session of each class on or after the date).");
     if (pl5.dup) wa.push(pl5.dup + " school rule change(s) land on a class and day that already carries another one (only one policy_change per class and day: the later change is kept).");
@@ -2969,7 +3025,7 @@ var RCLFore = (function () {
     entry.progress = p;
     var el = document.getElementById("fcProg");
     if (el) { el.innerHTML = Viz.svgRing(Math.round(100 * p), 100, { label: Math.round(100 * p) + "%", size: 56, unit: "percent" }); }
-    var st = document.getElementById("fcStatus"); if (st) st.textContent = p >= 1 ? "Forecast ready" : "Computing " + Math.round(100 * p) + " percent";
+    var st = document.getElementById("fcStatus"); if (st) { if (p >= 1) st.innerHTML = '<span class="sr">Forecast ready</span>'; else st.textContent = (entry.partial && entry.partial.refining ? "Refining " : "Computing ") + Math.round(100 * p) + " percent"; }
   }
   function ensureAnalysis(table) {
     var key = (V5.src === "synth" ? "S" : "R") + ":" + hashTable(table);
@@ -2978,7 +3034,7 @@ var RCLFore = (function () {
     stopRun();
     var entry = AN.cache[key] = { status: "running", progress: 0, partial: null, result: null, mode: "worker", t0: performance.now(), ms: null, error: null };
     AN.order.push(key); while (AN.order.length > 4) { delete AN.cache[AN.order.shift()]; }
-    var id = ++AN.job, opts = { targets: ["U-A", "U-B", "E-IMP"], B: FCV.B, horizonWeeks: 8, verdict: JSON.parse(JSON.stringify(FCV.VERDICT)) };
+    var id = ++AN.job, opts = { targets: ["U-A", "U-B", "E-IMP"], B: FCV.B, firstB: 100, progressive: true, g2Targets: ["U-A", "E-IMP"], priority: ["U-A", "E-IMP"], horizonWeeks: 8, verdict: JSON.parse(JSON.stringify(FCV.VERDICT)) };
     AN.run = { key: key, id: id, timer: null };
     function finish(res) { clearTimeout(entry.wd); if (entry.url) { try { URL.revokeObjectURL(entry.url); } catch (e) { /* ignore */ } } entry.status = "done"; entry.result = res; entry.partial = null; entry.progress = 1; entry.ms = Math.round(performance.now() - entry.t0); AN.run = null; if (AN.worker) { AN.worker.terminate(); AN.worker = null; } if (shown(key)) render(); }
     function fail(msg) { entry.status = "error"; entry.error = msg; AN.run = null; if (shown(key)) render(); }
@@ -3029,10 +3085,12 @@ var RCLFore = (function () {
   function impCounts(rows, doses) {                      // [hindered, same, helped] over the given doses ("nodose" = ratings without an intensity answer)
     var o = [0, 0, 0]; rows.forEach(function (r) { doses.forEach(function (d) { IMPC.forEach(function (k, j) { o[j] += r["imp_" + d + "_" + k] || 0; }); }); }); return o;
   }
+  var STALE_DAYS = 21;
   var HONEST = '<div class="vz-honest" role="note"><span class="vz-hi wc"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 4h14v9H9l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Impressions</span>' +
     '<span class="vz-hi wc"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 2h8l3 3v13H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 17L17 3" stroke="currentColor" stroke-width="1.6"/></svg>Not test scores</span>' +
     '<span class="vz-hi wc"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="6" y="2" width="8" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 15h2" stroke="currentColor" stroke-width="1.6"/></svg>This device only</span></div>' +
-    '<p class="small muted vz-note wc">Forecasts need real data.</p>';
+    '';
+  var HONEST_NOTE = '<p class="small muted vz-note wc">Forecasts need real data.</p>';
   function ribbon(sd) { return sd.synth ? '<div class="synbanner" role="note">SYNTHETIC</div>' : ""; }
   function srcChips(sd) {
     if (!SB5) return "";
@@ -3052,13 +3110,13 @@ var RCLFore = (function () {
 
   /* ---------- NOW screen (Resilience tab) ---------- */
   function viewNow() {
-    var sd = srcData(), table = tableOf(sd), out = ['<div class="stack">' + BANNER + ribbon(sd) + '<div class="head"><div class="brand">AI Class Log</div><div class="row between"><h1 class="wc" id="vzHead"></h1>' + '</div></div>'];
-    out.push(srcChips(sd));
+    var sd = srcData(), table = tableOf(sd), out = ['<div class="stack">' + BANNER_S + ribbon(sd) + '<div class="head"><div class="row between"><h1 class="wc" id="vzHead"></h1>' + '</div></div>'];
+    out.push(HONEST); out.push(srcChips(sd));
     if (!table.length) {
       out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">Log a lesson to see this.</h1>');
       out.push(vzCard("donut", "AI in lessons", Viz.svgDonut([], { ghost: true }), "") + vzCard("stack", "By subject", Viz.svgStack([{ label: "Math 6-8", segs: [] }, { label: "ELA 9-12", segs: [] }, { label: "Science", segs: [] }], {}), "") +
         vzCard("bars", "How it seemed", Viz.svgBars100([{ label: "all", thin: true, note: "" }, { label: "little", thin: true }, { label: "half", thin: true }, { label: "most", thin: true }]), ""));
-      out.push('<button class="btn" data-a="tab" data-v="log">' + ICON.log + ' Log a lesson</button>' + HONEST + '</div>');
+      out.push('<button class="btn" data-a="tab" data-v="log">' + ICON.log + ' Log a lesson</button></div>');
       return out.join("");
     }
     var tNow = Fore.tableWeeks(table), rows = V5.range === "all" ? table : table.filter(function (r) { return r.week > tNow - 8; });
@@ -3066,7 +3124,7 @@ var RCLFore = (function () {
     var segs = [{ k: "u0", v: none }, { k: "ut", v: tot.n_teacher }, { k: "u1", v: tot.int_little }, { k: "u2", v: tot.int_half }, { k: "u3", v: tot.int_most }, { k: "un", v: unr }];
     var share = tot.n ? tot.y / tot.n : 0, ten = Math.round(10 * share);
     var head = tot.n === 0 ? "Log a lesson to see this." : tot.y === 0 ? "No student AI use in your logged lessons." : "Students used AI in about " + (ten === 0 ? "1" : ten) + " of 10 lessons.";
-    out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">' + esc(head) + '</h1>' + infoSheet(["Based on your own logs.", "Impressions, not test scores.", "Association, not cause.", "Hatched means too little data.", "Everything stays on this device.", "Weights: little 0.15, half 0.5, most 0.85."]));
+    out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">' + esc(head) + '</h1>' + infoSheet(["Proposed v5, untested with teachers.", "Based on your own logs.", "Impressions, not test scores.", "Association, not cause.", "Hatched means too little data.", "Everything stays on this device.", "Weights: little 0.15, half 0.5, most 0.85."]));
     out.push('<div class="chips" role="group" aria-label="Time range">' + chipBtn("vrange", "8", "8 wk", V5.range === "8") + chipBtn("vrange", "all", "All", V5.range === "all") + '</div>');
     // donut
     var dkeys = ["u0", "ut", "u1", "u2", "u3"].concat(unr > 0 ? ["un"] : []);
@@ -3082,7 +3140,7 @@ var RCLFore = (function () {
     // how it seemed (100% bars per dose)
     var GATE = FCV.G1.dose_n, bar = function (label, doses, note) {
       var c = impCounts(rows, doses), n = c[0] + c[1] + c[2];
-      if (n < GATE) return { label: label, n: n, thin: true, note: n + " of " + GATE + " ratings" };
+      if (n < GATE) return { label: label, n: n, thin: true, note: n + "/" + GATE };
       var w = wilson(c[2], n, 1.2816);
       return { label: label, n: n, h: c[2] / n, s: c[1] / n, b: c[0] / n, lo: w[0], hi: w[1] };
     };
@@ -3107,14 +3165,14 @@ var RCLFore = (function () {
     function resRow(label, doses) {
       var c = [0, 0, 0]; rows.forEach(function (r) { doses.forEach(function (d) { ["usual", "ai_free"].forEach(function (b) { ["worse", "same", "better"].forEach(function (k, j) { c[j] += r["res_" + b + "_" + d + "_" + k] || 0; }); }); }); });
       var n = c[0] + c[1] + c[2];
-      return n < FCV.G1.res_dose_n ? { label: label, n: n, thin: true, note: n + " of " + FCV.G1.res_dose_n + " answers" } : { label: label, n: n, worse: c[0] / n, same: c[1] / n, better: c[2] / n };
+      return n < FCV.G1.res_dose_n ? { label: label, n: n, thin: true, note: n + "/" + FCV.G1.res_dose_n } : { label: label, n: n, worse: c[0] / n, same: c[1] / n, better: c[2] / n };
     }
     var drows = [resRow("AI used", ["little", "half", "most"]), resRow("AI-free", ["free"])];
     out.push(vzCard("div", "Quizzes & projects", Viz.svgDiverge(drows, {}), Viz.tableFor("diverge", { rows: drows })));
     // written summary (v2 verdict cards, kept)
     var R = resCompute(sd.entries, { firstPerDay: false });
     out.push('<details class="card" data-did="res-how"' + (S.open["res-how"] ? " open" : "") + '><summary style="min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer">Written summary</summary><div class="stack-sm">' + resCardsHtml(sd.entries, R) + '</div></details>');
-    out.push(HONEST + '</div>');
+    out.push('</div>');
     S.curKey = null;
     return out.join("");
   }
@@ -3125,23 +3183,27 @@ var RCLFore = (function () {
     var out = []; obs.forEach(function (o, i) { var y = 0, n = 0; for (var j = Math.max(0, i - 2); j <= i; j++) { y += obs[j].y; n += obs[j].n; } if (n > 0) out.push([o.week, y / n]); }); return out;
   }
   function viewForecast() {
-    var sd = srcData(), table = tableOf(sd), out = ['<div class="stack">' + BANNER + ribbon(sd) + '<div class="head"><div class="brand">AI Class Log</div><div class="row between"><h1 class="wc" id="vzHead"></h1></div></div>'];
-    out.push(srcChips(sd));
-    var infoLines = ["Usage: S-curve per class, pooled.", "Effect: ordinal model with a dose curve.", "Shown only after a data and backtest gate.", "Bands: 50% dark, 80% light.", "Not validated on real data.", "No causal claims."];
+    var sd = srcData(), table = tableOf(sd), out = ['<div class="stack">' + BANNER_S + ribbon(sd) + '<div class="head"><div class="row between"><h1 class="wc" id="vzHead"></h1></div></div>'];
+    out.push(HONEST + HONEST_NOTE); out.push(srcChips(sd));
+    var infoLines = ["Proposed v5, untested with teachers.", "Usage: S-curve per class, pooled.", "Effect: ordinal model with a dose curve.", "Shown only after a data and backtest gate.", "Bands: 50% dark, 80% light.", "Not validated on real data.", "No causal claims."];
     if (!table.length) {
       out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">Not enough data to forecast yet.</h1>' + infoSheet(infoLines));
       out.push(vzCard("fu", "Usage", Viz.svgFan(null, { ghost: true, pct: true, title: "Usage forecast", state: "HIDDEN-THIN", summary: { title: "Usage forecast", state: "HIDDEN-THIN", have: 0, need: 12 } }), "") + '<div class="row">' + Viz.svgRing(0, 12, { unit: "weeks" }) + '</div>');
-      out.push('<button class="btn" data-a="tab" data-v="log">' + ICON.log + ' Log a lesson</button>' + HONEST + '</div>');
+      out.push('<button class="btn" data-a="tab" data-v="log">' + ICON.log + ' Log a lesson</button></div>');
       return out.join("");
     }
     var tNow = Fore.tableWeeks(table), key = ensureAnalysis(table), entry = key ? AN.cache[key] : null; S.curKey = key;
-    var res = entry && (entry.result || entry.partial), running = entry && entry.status === "running";
+    var res = entry && (entry.result || entry.partial), running = entry && entry.status === "running", failed = !!entry && entry.status === "error";
+    // D4: a log whose last entry is more than STALE_DAYS before today gets no forward-looking claim (real data only; the demo has made-up dates)
+    var lastDate = ""; sd.entries.forEach(function (e) { if (e.date > lastDate) lastDate = e.date; });
+    var stale = !sd.synth && !!lastDate && Math.round((parse(TODAY) - parse(lastDate)) / 864e5) > STALE_DAYS;
     var cells = res ? res.cells : [], h = V5.hor, cellSel = V5.cell === "all" || cells.indexOf(V5.cell) > -1 ? V5.cell : "all";
     var chips = '<div class="chips" role="group" aria-label="Horizon">' + chipBtn("hor", 4, "4 wk", h === 4) + chipBtn("hor", 8, "8 wk", h === 8) + '</div>';
     chips += '<div class="chips" role="group" aria-label="Class focus">' + chipBtn("fcell", "all", "All", cellSel === "all") + cells.map(function (c) { return chipBtn("fcell", c, cellLabel(c), cellSel === c); }).join("") + '</div>';
     var weeksAll = table.length ? Fore.tableWeeks(table) + 1 : 0;
+    var refining = !!res && res.refining === true && !failed;           // D3: first result (B = 100) shown, the same draws are being extended to B = 200
     var statusLine = '<div class="row"><div id="fcProg">' + (running ? Viz.svgRing(Math.round(100 * entry.progress), 100, { label: Math.round(100 * entry.progress) + "%", size: 56, unit: "percent" }) : "") + '</div><div id="fcStatus" class="small muted" role="status" aria-live="polite">' +
-      (!entry ? "" : running ? "Computing " + Math.round(100 * entry.progress) + " percent" : entry.status === "error" ? "Forecast could not run" : "Forecast ready") + '</div></div>';
+      (!entry ? "" : running ? (refining ? "Refining " : "Computing ") + Math.round(100 * entry.progress) + " percent" : failed ? "" : '<span class="sr">Forecast ready</span>') + '</div></div>';
 
     // ---- usage chart ----
     var T = res && res.targets["U-A"], per = T && T.ready ? (cellSel === "all" ? T.pool : T.per[cellSel]) : null;
@@ -3151,12 +3213,13 @@ var RCLFore = (function () {
     var xmin = Math.max(0, tNow - 23), xmax = tNow + h;
     function stateOf(P, tgt) {                             // state for usage/effect at horizon h
       if (!Fore.g4(tgt, null)) return "NOT AVAILABLE";
+      if (stale && res && res.targets[tgt] && res.targets[tgt].ready) return "DESCRIPTIVE ONLY";
       if (!res || !res.targets[tgt] || !res.targets[tgt].ready) return running ? "PENDING" : "HIDDEN-THIN";
       var TT = res.targets[tgt];
       if (cellSel === "all") {
         if (TT.pool && TT.pool.cells && TT.pool.cells.length) { var b = h === 4 ? TT.pool.block4 : TT.pool.block8; return Fore.gateState(true, h, TT.pool.cap, true, b.w80 >= FCV.G3.width80, Fore.g4(tgt, null)); }
         var anyG1 = res.cells.some(function (c) { return res.g1[c][tgt]; });
-        return anyG1 ? "DESCRIPTIVE ONLY" : "HIDDEN-THIN";
+        return anyG1 ? (TT.g2_pending ? "CHECKING" : "DESCRIPTIVE ONLY") : "HIDDEN-THIN";
       }
       var inf = TT.per[cellSel]; return inf ? (h === 4 ? inf.state4 : inf.state8) : "HIDDEN-THIN";
     }
@@ -3174,12 +3237,12 @@ var RCLFore = (function () {
       uTable = Viz.tableFor("fan", { caption: "Usage forecast, share of lessons with student AI", rows: fanRows(wk, q, true) });
     } else {
       uOpt.summary = { title: "Usage forecast", state: uState === "PENDING" ? "HIDDEN-THIN" : uState, have: maxWeeks(), need: FCV.G1.ua_weeks };
-      if (uState === "HIDDEN-THIN" || uState === "PENDING") { uOpt.ghost = !hasObs; uOpt.ghostCurve = true; } if (uState === "DESCRIPTIVE ONLY") uOpt.lock = true;
+      if (uState === "HIDDEN-THIN" || uState === "PENDING") { uOpt.ghost = !hasObs; uOpt.ghostCurve = true; } if (uState === "DESCRIPTIVE ONLY" || uState === "CHECKING") { uOpt.lock = true; if (uState === "CHECKING") uOpt.lockText = "checking"; }
       if (uState === "NOT AVAILABLE") uOpt.unavailable = true;
       uTable = Viz.tableFor("fan", { caption: "Observed weekly share of lessons with student AI", rows: obsU.map(function (o) { var v = o.n ? o.y / o.n : 0; return ["wk " + o.week, Math.round(100 * v) + "%", o.n + " lessons", ""]; }) });
     }
     if (V5.src === "synth" && SB5 && (allowed || true)) uOpt.truth = SB5.truth.usage.map(function (v, i) { return [i, v]; }).filter(function (p) { return p[0] >= xmin && p[0] <= xmax; });
-    var ringU = (uState === "HIDDEN-THIN" || uState === "PENDING") && !running ? Viz.svgRing(Math.min(maxWeeks(), FCV.G1.ua_weeks - 1), FCV.G1.ua_weeks, { unit: "weeks" }) : "";
+    var ringU = (uState === "HIDDEN-THIN" || uState === "PENDING") && !running && !failed ? Viz.svgRing(Math.min(maxWeeks(), FCV.G1.ua_weeks - 1), FCV.G1.ua_weeks, { unit: "weeks" }) : "";
 
     // ---- effect chart ----
     var TE = res && res.targets["E-IMP"], perE = TE && TE.ready ? (cellSel === "all" ? TE.pool : TE.per[cellSel]) : null;
@@ -3198,15 +3261,16 @@ var RCLFore = (function () {
       eOpt.summary = { title: "Effect forecast for the next " + h + " weeks", state: eState, med: eb.net_q[2].toFixed(2), lo: eb.net_q[0].toFixed(2), hi: eb.net_q[4].toFixed(2), claim: eb.claim === "steady" ? eb.label : eb.claim + ", " + eb.label };
       eTable = Viz.tableFor("fan", { caption: "Net effect forecast (helped minus got in the way)", rows: fanRows(wkE, qE, false) });
       var mx = eb.mix, mrow = [{ label: "next " + h, n: "", h: mx[2], s: mx[1], b: mx[0], lo: eb.help_q[0], hi: eb.help_q[4] }];
-      mixHtml = effLegend() + Viz.svgBars100(mrow, { title: "Predicted mix" }).replace("</svg>", "</svg>");
+      mixHtml = "";                                                    // D11: the predicted-mix bar and its legend (8 words) moved into the table view
+      eTable += Viz.tableFor("bars100", { rows: mrow });
       eHead = eb;
     } else {
       eOpt.summary = { title: "Effect forecast", state: eState === "PENDING" ? "HIDDEN-THIN" : eState, have: ratedHere, need: FCV.G1.imp_rated };
-      if (eState === "HIDDEN-THIN" || eState === "PENDING") { eOpt.ghost = obsE.length === 0; eOpt.ghostCurve = true; } if (eState === "DESCRIPTIVE ONLY") eOpt.lock = true; if (eState === "NOT AVAILABLE") eOpt.unavailable = true;
+      if (eState === "HIDDEN-THIN" || eState === "PENDING") { eOpt.ghost = obsE.length === 0; eOpt.ghostCurve = true; } if (eState === "DESCRIPTIVE ONLY" || eState === "CHECKING") { eOpt.lock = true; if (eState === "CHECKING") eOpt.lockText = "checking"; } if (eState === "NOT AVAILABLE") eOpt.unavailable = true;
       eTable = Viz.tableFor("fan", { caption: "Observed weekly net effect (helped minus got in the way)", rows: obsE.map(function (o) { return ["wk " + o.week, (o.y / o.n).toFixed(2), o.n + " ratings", ""]; }) });
     }
     if (V5.src === "synth" && SB5) eOpt.truth = SB5.truth.net.map(function (v, i) { return [i, v]; }).filter(function (p) { return p[0] >= xmin && p[0] <= xmax; });
-    var ringE = (eState === "HIDDEN-THIN" || eState === "PENDING") && !running ? Viz.svgRing(Math.min(FCV.G1.imp_rated - 1, Math.round(FCV.G1.imp_rated * Math.min(1, ratedHere / FCV.G1.imp_rated, ratedRowsHere / FCV.G1.imp_weeks))), FCV.G1.imp_rated, { unit: "ratings" }) : "";
+    var ringE = (eState === "HIDDEN-THIN" || eState === "PENDING") && !running && !failed ? Viz.svgRing(Math.min(FCV.G1.imp_rated - 1, Math.round(FCV.G1.imp_rated * Math.min(1, ratedHere / FCV.G1.imp_rated, ratedRowsHere / FCV.G1.imp_weeks))), FCV.G1.imp_rated, { unit: "ratings" }) : "";
 
     // ---- dose chart ----
     var doseHtml, doseTable = "", pooled = [0, 0, 0];
@@ -3220,22 +3284,28 @@ var RCLFore = (function () {
         summary: { ok: true, pts: pts.map(function (p) { return { label: p.label, med: p.med.toFixed(2), lo: p.lo.toFixed(2), hi: p.hi.toFixed(2) }; }), claim: shape && Dd.claim ? "Pattern: " + Dd.claim : "" } };
       doseTable = Viz.tableFor("dose", { rows: pts.map(function (p) { return [p.label, p.lo.toFixed(2), p.med.toFixed(2), p.hi.toFixed(2)]; }) });
     } else doseTable = Viz.tableFor("dose", { rows: [["a little", "-", "-", "-"], ["about half", "-", "-", "-"], ["most", "-", "-", "-"]] });
-    var ringD = !dOk && !running ? Viz.svgRing(Math.min(1, pooled.filter(function (v) { return v >= FCV.G1.dose_n; }).length), 2, { unit: "amounts" }) : "";
+    var dDropped = !Fore.g4("E-IMP", null);                // D9: a dropped target shows the slashed circle on every card, no ring that promises an unlock
+    if (dDropped) doseData = { ghost: true, summary: { ok: false, unavailable: true } };
+    var ringD = !dOk && !running && !failed && !dDropped ? Viz.svgRing(Math.min(1, pooled.filter(function (v) { return v >= FCV.G1.dose_n; }).length), 2, { unit: "amounts" }) : "";
 
     // ---- headline ----
     var headline;
-    if (running && !res) headline = "Working it out.";
+    var retryBtn = "";
+    if (failed) { headline = "The forecast could not be computed. Your data is safe."; retryBtn = '<button class="btn sm quiet" data-a="retry">Try again</button>'; }
+    else if (stale) headline = "Last log: " + shortDate(lastDate) + ". Forecasts pause until you log again.";
+    else if (running && !res) headline = "Working it out.";
     else if (uState === "SHOWN" || uState === "SHOWN-WIDE") headline = uState === "SHOWN-WIDE" ? "Next " + h + " weeks: very uncertain." : "Next " + h + " weeks: AI use " + (uClaim === "rising" ? "likely rises." : uClaim === "falling" ? "likely falls." : "looks steady.");
     else if (uState === "DESCRIPTIVE ONLY") headline = "History only. No forecast yet.";
+    else if (uState === "CHECKING") headline = "Checking the forecast.";
     else if (uState === "NOT AVAILABLE") headline = "Usage forecast not available.";
     else headline = "Not enough data to forecast yet.";
     out[0] = out[0].replace('<h1 class="wc" id="vzHead"></h1>', '<h1 class="wc">' + esc(headline) + '</h1>' + infoSheet(infoLines));
-    out.push(chips, statusLine);
+    out.push(chips, statusLine + retryBtn);
     var noteU = uState === "DESCRIPTIVE ONLY" ? '' : '';
     out.push(vzCard("fu", "Usage", Viz.svgFan(null, uOpt) + (ringU ? '<div class="row vz-ringrow">' + ringU + '</div>' : ""), uTable));
     out.push(vzCard("fe", "Effect", Viz.svgFan(null, eOpt) + (ringE ? '<div class="row vz-ringrow">' + ringE + '</div>' : "") + mixHtml, eTable + (eHead ? "" : "")));
-    out.push(vzCard("fd", "More AI?", Viz.svgDose(doseData, { ghost: !dOk }) + (ringD ? '<div class="row vz-ringrow">' + ringD + '</div>' : "") + (doseData.claim ? '<p class="small wc"><b>' + esc(doseData.claim) + '</b></p>' : ""), doseTable));
-    out.push('<div id="vzTipHost"></div>', HONEST, '</div>');
+    out.push(vzCard("fd", "More AI?", Viz.svgDose(doseData, { ghost: !dOk, unavailable: dDropped }) + (ringD ? '<div class="row vz-ringrow">' + ringD + '</div>' : "") + (doseData.claim ? '<p class="small wc"><b>' + esc(doseData.claim) + '</b></p>' : ""), doseTable));
+    out.push('<div id="vzTipHost"></div>', '</div>');
     return out.join("");
   }
 
@@ -3331,6 +3401,8 @@ var RCLFore = (function () {
       case "tp": form.tp = form.tp === v ? "" : v; break;
       case "resolved": form.resolved = v === "skip" ? "" : v; S.prompt = false; saveEntry(false, true); return;
       case "today": setDate(TODAY); break;
+      case "showkept": var kc = keptCopies().filter(function (x) { return x.key === v; })[0]; if (kc) { S.exportText = kc.text; S.exportLabel = "Unreadable data kept from an earlier problem. Select all and copy it if you need help recovering it."; } break;
+      case "retry": AN.cache = {}; AN.order = []; stopRun(); break;
       case "class": S.classId = v; loadForm(); break;
       case "use":
         if (v === "none") { var keepArr = form.arr, was = form.use === "none" ? { task: form.task, res: form.res, rb: form.rb } : null; form = blank(); form.arr = keepArr; form.use = "none"; if (was && RESULT_TASKS.indexOf(was.task) > -1) { form.task = was.task; form.res = was.res; form.rb = was.rb; } saveEntry(true); return; }
@@ -3352,7 +3424,7 @@ var RCLFore = (function () {
       case "confirm":
         if (S.confirm === v) {
           S.confirm = null;
-          if (v === "wipe") { D = { v: 5, classes: [], entries: [], events: [], hintSeen: true }; writeStore(); try { localStorage.removeItem(KEY + ".corrupt"); } catch (ce) { /* ignore */ } S.classId = null; S.exportText = ""; S.restoreText = ""; S.newName = ""; S.undo = null; loadForm(); toast("All data cleared", false); }
+          if (v === "wipe") { D = { v: 5, classes: [], entries: [], events: [], hintSeen: true }; writeStore(true); try { corruptKeys().forEach(function (k) { localStorage.removeItem(k); }); } catch (ce) { /* ignore */ } lostNote = ""; S.classId = null; S.exportText = ""; S.restoreText = ""; S.newName = ""; S.undo = null; loadForm(); toast("All data cleared", false); }
           else if (v.indexOf("delc:") === 0) { var id = v.slice(5); D.classes = D.classes.filter(function (c) { return c.id !== id; }); writeStore(); if (S.classId === id) S.classId = null; pickDefaultClass(); toast("Class removed. Past entries are kept.", false); }
         } else armConfirm(v);
         break;
@@ -3370,7 +3442,7 @@ var RCLFore = (function () {
         var obj = null;
         try { obj = clean(JSON.parse(S.restoreText)); } catch (err) { obj = null; }
         if (!obj) { S.confirm = null; toast("That does not look like a backup from this app", false); }
-        else if (S.confirm === "restore") { D = obj; D.hintSeen = true; writeStore(); S.confirm = null; S.restoreText = ""; S.exportText = ""; S.undo = null; S.classId = null; pickDefaultClass(); toast("Backup restored", false); }
+        else if (S.confirm === "restore") { D = obj; D.hintSeen = true; writeStore(true); S.confirm = null; S.restoreText = ""; S.exportText = ""; S.undo = null; S.classId = null; pickDefaultClass(); toast("Backup restored", false); }
         else { armConfirm("restore"); toast("Tap Restore again to replace your current data", false); }
         break;
     }
