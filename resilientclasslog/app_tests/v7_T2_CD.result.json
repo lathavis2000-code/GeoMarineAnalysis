@@ -1,25 +1,27 @@
 {
- "pass": 1948,
- "fail": 0,
- "fails": [],
+ "pass": 2563,
+ "fail": 1,
+ "fails": [
+  "CD mine thin 3 weeks Resilience: levels table lists the Unknown group once ([\"No AI\",\"Teacher\",\"A little\",\"Half\",\"Most\",\"Unknown\",\"Unknown (student AI, amount not recorded)\"])"
+ ],
  "notes": [
   "mine thin 3 weeks: 42 entries -> Forecast F-MIN, Resilience R-RICH",
   "mine 12 weeks: 235 entries -> Forecast F-RICH, Resilience R-RICH",
   "mine 30 weeks: 526 entries -> Forecast F-RICH, Resilience R-RICH",
   "mine one entry: 1 entries -> Forecast F-MIN, Resilience R-EMPTY",
   "mine stale 4 months old: 223 entries -> Forecast F-MIN, Resilience R-RICH",
-  "CD demo 6x40 seed 7050 rising: 989 sessions, 6 distinct class names, generated in 231 ms",
-  "CD demo 6x40 seed 7051 rising: 993 sessions, 6 distinct class names, generated in 216 ms",
-  "CD demo 6x40 seed 7050 falling: 993 sessions, 6 distinct class names, generated in 256 ms",
-  "CD demo 6x40 seed 7050 flat: 997 sessions, 6 distinct class names, generated in 254 ms",
-  "CD demo 1x12 seed 1 rising: 52 sessions, 1 distinct class names, generated in 242 ms",
-  "CD demo 2x12 seed 5 falling: 104 sessions, 2 distinct class names, generated in 240 ms",
-  "CD demo 3x13 seed 0 flat: 156 sessions, 3 distinct class names, generated in 248 ms",
-  "CD demo 12x24 seed 99 rising: 1157 sessions, 12 distinct class names, generated in 255 ms",
-  "CD demo 13x30 seed 100 falling: 1619 sessions, 13 distinct class names, generated in 251 ms",
+  "CD demo 6x40 seed 7050 rising: 989 sessions, 6 distinct class names, generated in 243 ms",
+  "CD demo 6x40 seed 7051 rising: 993 sessions, 6 distinct class names, generated in 212 ms",
+  "CD demo 6x40 seed 7050 falling: 993 sessions, 6 distinct class names, generated in 250 ms",
+  "CD demo 6x40 seed 7050 flat: 997 sessions, 6 distinct class names, generated in 205 ms",
+  "CD demo 1x12 seed 1 rising: 52 sessions, 1 distinct class names, generated in 193 ms",
+  "CD demo 2x12 seed 5 falling: 104 sessions, 2 distinct class names, generated in 243 ms",
+  "CD demo 3x13 seed 0 flat: 156 sessions, 3 distinct class names, generated in 245 ms",
+  "CD demo 12x24 seed 99 rising: 1157 sessions, 12 distinct class names, generated in 253 ms",
+  "CD demo 13x30 seed 100 falling: 1619 sessions, 13 distinct class names, generated in 253 ms",
   "CD demo 20x40 seed 3 rising: 3356 sessions, 20 distinct class names, generated in 251 ms",
-  "CD demo 60x24 seed 11 flat: 5867 sessions, 60 distinct class names, generated in 255 ms",
-  "CD demo 200x60 seed 400 rising: 51099 sessions, 200 distinct class names, generated in 398 ms",
-  "CD demo 400x60 seed 4294967295 falling: 102228 sessions, 400 distinct class names, generated in 560 ms"
+  "CD demo 60x24 seed 11 flat: 5867 sessions, 60 distinct class names, generated in 261 ms",
+  "CD demo 200x60 seed 400 rising: 51099 sessions, 200 distinct class names, generated in 356 ms",
+  "CD demo 400x60 seed 4294967295 falling: 102228 sessions, 400 distinct class names, generated in 513 ms"
  ]
 }

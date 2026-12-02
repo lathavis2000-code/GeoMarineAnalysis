@@ -1,7 +1,8 @@
 {
- "pass": 1724,
- "fail": 1,
+ "pass": 2177,
+ "fail": 2,
  "fails": [
+  "E0 start Resilience: levels table lists the Unknown group once ([\"No AI\",\"Teacher\",\"A little\",\"Half\",\"Most\",\"Unknown\",\"Unknown (student AI, amount not recorded)\"])",
   "E9 counts agree across tabs with unclassified entries: 174/174/162/162"
  ],
  "notes": [

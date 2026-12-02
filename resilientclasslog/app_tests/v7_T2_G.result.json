@@ -1,7 +1,9 @@
 {
- "pass": 176,
- "fail": 0,
- "fails": [],
+ "pass": 219,
+ "fail": 1,
+ "fails": [
+  "G3 double tap Resilience: levels table lists the Unknown group once ([\"No AI\",\"Teacher\",\"A little\",\"Half\",\"Most\",\"Unknown\",\"Unknown (student AI, amount not recorded)\"])"
+ ],
  "notes": [
   "G4 pager rows after switching to My data: 196 of 196 (was 600 in demo)",
   "G4 pager rows after switching back to demo: 200 of 10041",

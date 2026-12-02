@@ -1,0 +1,11 @@
+{
+ "pass": 120,
+ "fail": 0,
+ "fails": [],
+ "notes": [
+  "F ribbon colours 390l: rgb(255, 255, 255),rgb(174, 56, 44),104.359375",
+  "F ribbon colours 390d: rgb(21, 34, 42),rgb(240, 140, 128),104.359375",
+  "F ribbon colours 1280l: rgb(255, 255, 255),rgb(174, 56, 44),104.359375",
+  "F ribbon colours 1280d: rgb(21, 34, 42),rgb(240, 140, 128),104.359375"
+ ]
+}
