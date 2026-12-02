@@ -4,7 +4,7 @@ const R = mk("ui_v6_words (T01-T04)");
 const browser = await launch();
 const BANNED = ["dose", "intensity", "cell", "band", "net", "pooled", "posterior", "interval", "gate", "ensemble", "calibrated", "hindered", "effect", "cause", "because", "improves", "proves", "works", "significant", "%CI"];
 // the design's word tables (3.2), as the list of exact visible texts per state; headline variants are matched by pattern
-const HEAD = { R: /^(AI in \d+ of 10 lessons|No AI in lessons)$/, F: /^(Next 4 weeks: AI use may (rise|fall)\.|Next 4 weeks: about the same\.|No clear change expected\.)$/ };
+const HEAD = { R: /^(AI in \d+ of 10 lessons|No AI in lessons)$/, F: /^(Next 4 weeks: AI use may (rise|fall)\.|Next 4 weeks: about the same\.|No clear change expected\.|Simple recent-average forecast)$/ };
 const SEEM = ["Impressions, not test scores", "Helped", "Same", "Got in the way"];
 const DESIGN = {
   "R-RICH": ["No AI", "Teacher only", "A little", "About half", "Most", "By subject", "How it seemed", ...SEEM, "All", "A little AI", "About half", "Most of the lesson", "Subject and grade", "Need # more lessons"],
@@ -26,7 +26,7 @@ for (const vp of VIEWPORTS) for (const th of THEMES) {
     const hv = st.startsWith("F-") && !["F-MIN", "F-HISTORY"].includes(st) ? tok([wc.lines.find(t => HEAD.F.test(t)) || ""]).length : 6;   // headline variants are 4-6 words (design 3.2: 37-40 for F-RICH)
     const want = st.startsWith("F-") && !["F-MIN", "F-HISTORY"].includes(st) ? EXPECT_WORDS[st] - 6 + hv : EXPECT_WORDS[st];
     R.ok(wc.count === want, `${tag}: T01 ${wc.count} words, expected ${want}`);
-    if (st === "F-RICH") R.ok(wc.count >= 37 && wc.count <= 40, `${tag}: T01 headline variant range 37-40`);
+    if (st === "F-RICH") R.ok(wc.count >= 35 && wc.count <= 40, `${tag}: T01 headline variant range 35-40`);
     R.ok(wc.count <= 50, `${tag}: T01 over 50`);
     if (st === "R-RICH" || st === "R-DEMO" || st === "F-RICH" || st === "F-DEMO") R.ok(wc.count >= 35, `${tag}: T01 rich state under 35`);
     // T02: the headline is matched by pattern, every other counted text is compared with the design table
@@ -52,7 +52,7 @@ for (const vp of VIEWPORTS) for (const th of THEMES) {
   const { ctx, page } = await open(browser, { w: 390 });
   await gotoState(page, "F-RICH");
   await page.evaluate(() => RCLApp.setVerdict("KEEP-EXPERIMENTAL")); await page.waitForTimeout(60);
-  const wc = await wordCount(page); R.ok(wc.count === 40, `F-RICH KEEP-EXPERIMENTAL: ${wc.count} words, expected 40 (39 plus the tag Experimental)`);
+  const wc = await wordCount(page); R.ok(wc.count === 37, `F-RICH KEEP-EXPERIMENTAL: ${wc.count} words, expected 37 (36 with the 3-word headline "Simple recent-average forecast", plus the tag Experimental)`);
   await ctx.close();
 }
 await browser.close();

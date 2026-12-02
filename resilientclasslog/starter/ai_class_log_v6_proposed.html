@@ -1399,81 +1399,575 @@ var RCLFore = (function () {
 </script>
 <!--END RCLFORE-->
 <!--BEGIN RCL6-->
-<script id="rcl6-constants">
-/* ONE constants block for the v6 screens (docs/21 sections 6 and 11; docs/20_V6_PLAN section 2).
-   MIN_WEEKS, MIN_LESSONS, MIN_RATED are PLACEHOLDERS until Amendment M of docs/20b freezes the numbers from the development seeds; replace them HERE only.
-   VERDICT: registered verdict per target (docs/20b section 14). null = not registered yet, treated like DROP-FORECAST on real data (history only, demo carries the illustration tag).
-   Possible values: "ADOPT", "KEEP-EXPERIMENTAL", "DROP-FORECAST". */
-window.RCL6_CONSTANTS = {
-  MIN_WEEKS: 12,        // weeks with at least one logged lesson (all history)                       [placeholder, 20 section 2]
-  MIN_LESSONS: 40,      // logged lessons in the last 8 weeks                                        [placeholder, 20 section 2]
-  MIN_RATED: 25,        // lessons with a Helped / Same / Got in the way rating, last 12 weeks       [placeholder, 20 section 2]
-  LESSON_WINDOW: 8, RATED_WINDOW: 12,
-  NOW_MIN_LESSONS: 5,   // Resilience: a row or bar is drawn only from 5 lessons (design constant DD9)
-  NOW_MIN_RATED: 8,     // Resilience: a Helped/Same/Got in the way bar is drawn only from 8 rated lessons (DD9)
-  DEMO_SEED: 7050,      // display seed (DD10); never one of the registered seeds
-  VERDICT: { use: null, imp: null }
+<script id="rcl6-registered">
+/* ===== REGISTERED RUN RESULTS: the ONLY block to edit when the registered run (docs/20b section 14, docs/26) has been analysed. =====
+   VERDICT per target: "ADOPT" | "KEEP-EXPERIMENTAL" | "DROP-FORECAST"; null = not registered yet (REAL data shows history only; the demo carries the tag "Illustration, model not validated").
+   use = V-USE (chart A), imp = V-IMP (chart B), heavy = V-HEAVY (not drawn by the screens). One verdict per target applies to both horizons (the registered verdicts are per target and horizon; set the weaker one).
+   CLAIMS_ENABLED: claim words (trend, level, dose) per target; stay false unless the registered run enabled them AND the verdict is ADOPT (a baseline product such as F6 can never be ADOPT). */
+window.RCL6_REGISTERED = {
+  VERDICT: { use: null, imp: null, heavy: null },
+  CLAIMS_ENABLED: { "V-USE|trend": false, "V-IMP|level": false, "V-IMP|dose": false }
 };
+</script>
+<script id="rcl6-constants">
+/* ONE constants block for the v6 screens (docs/21 sections 6 and 11; docs/20b 15.6). The frozen numbers below are copied from results_v6/dev/selection.json
+   (sha256 abc35b7305c1e9cf11c8dce48a6bc65375ac9bdaf9698e20305c4488e6435212) and results_v6/dev/mindata_rule.json (sha256 cb1606c158d46051fbbe688aedaf0c983fa970d11e6efa4ae0e50cf520c5c816), Amendment A5 (20b 15.6).
+   MIN_WEEKS, MIN_LESSONS, MIN_RATED are DERIVED from RCL6_FROZEN.rule (the largest threshold over the shown targets and both horizons); nothing else defines them. */
+window.RCL6_FROZEN = {
+  source: "results_v6/dev/selection.json + mindata_rule.json (docs/20b 15.6, Amendment A5)",
+  F_weeks: 2,                                          // freshness: a lesson in the last 2 weeks (school-break weeks skipped)
+  dose_claim: { min_each: 12 },
+  rule: { "V-USE": { "4": { W: 10, S8: 15 }, "8": { W: 10, S8: 15 } },
+          "V-IMP": { "4": { W: 10, S8: 15, R12: 15 }, "8": { W: 10, S8: 15, R12: 15 } },
+          "V-HEAVY": { "4": { W: 10, S8: 15, R12: 15 }, "8": { W: 10, S8: 15, R12: 15 } } },
+  targets: { "V-USE": { model: "F6", params: { phi4: 32, phi8: 16 } },
+             "V-IMP": { model: "M2b", params: { H: 12, base: "M1", kappa: 20, kappa_s: 40, phi4: 64, phi8: 64 } },
+             "V-HEAVY": { model: "F6", params: { phi4: 64, phi8: 16 } } }
+};
+window.RCL6_CONSTANTS = (function () {
+  var R = window.RCL6_REGISTERED, Z = window.RCL6_FROZEN;
+  function top(targets, key) { var m = 0; targets.forEach(function (t) { ["4", "8"].forEach(function (h) { var r = Z.rule[t][h]; if (r && r[key] != null && r[key] > m) m = r[key]; }); }); return m; }
+  return {
+    MIN_WEEKS: top(["V-USE", "V-IMP"], "W"),       // weeks with at least one logged lesson (all history)         [frozen: 10]
+    MIN_LESSONS: top(["V-USE", "V-IMP"], "S8"),    // logged lessons in the last 8 weeks                           [frozen: 15]
+    MIN_RATED: top(["V-IMP"], "R12"),              // lessons with a Helped / Same / Got in the way rating, last 12 weeks [frozen: 15]
+    LESSON_WINDOW: 8, RATED_WINDOW: 12,
+    NOW_MIN_LESSONS: 5,   // Resilience: a row or bar is drawn only from 5 lessons (design constant DD9)
+    NOW_MIN_RATED: 8,     // Resilience: a Helped/Same/Got in the way bar is drawn only from 8 rated lessons (DD9)
+    DEMO_SEED: 7050,      // display seed (DD10); never one of the registered seeds
+    VERDICT: { use: R.VERDICT.use, imp: R.VERDICT.imp, heavy: R.VERDICT.heavy },
+    CLAIMS_ENABLED: R.CLAIMS_ENABLED
+  };
+})();
 window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS + 12);
 </script>
 <script id="rclfore6-src">
-/* window.RCLFore6: the interface the v6 Forecast screen draws from. THIS FILE'S MODEL IS A STUB (trailing share, damped trend, binomial band) so the UI can be built and tested.
-   The Python coder's v6 model (src/rcl/forecast_v6.py) is ported into forecast() later; the shape of the result is the contract (docs/22b_V6_APP_NOTES.md).
-   forecast(table, opts): table = weekly table rows from RCLFore.tableFromEntries (columns week, n, y, imp_<dose>_<hindered|same|helped>); opts.mins overrides the constants (tests). SYNTHETIC-data prototype. */
+/* window.RCLFore6: the v6 forecast port (docs/22_V6_BUILD_NOTES.md section 6, src/rcl/forecast_v6.py). SYNTHETIC-data research prototype, not validated.
+   Frozen per-target product (docs/20b 15.6; numbers from results_v6/dev/{selection,mindata_rule}.json, embedded in RCL6_FROZEN):
+     V-USE   F6 = flat recent-average forecast (Beta(1,1) + last 6 weekly counts), own concentration cap phi4 / phi8      -> "simple recent-average forecast"
+     V-HEAVY F6, same form                                                                                               -> "simple recent-average forecast"
+     V-IMP   M2b on M1 (H 12, kappa 20, kappa_s 40, phi 64 / 64); with no school aggregate it is M1 with the same numbers -> "recent weeks, carried forward"
+   Baselines Persist3 / Trail6 / AllMean / LinTrend12 are ported for parity. M3 (ordinal ensemble) is not selected and not ported.
+   No libraries, no eval, no network. forecast(table, opts): table = weekly rows from RCLFore.tableFromEntries; see docs/22b for the result shape. */
 (function () {
   "use strict";
-  var C = window.RCL6_CONSTANTS, Z80 = 1.2815515655446004, DOSES = ["little", "half", "most", "nodose"], CATS = ["helped", "same", "hindered"];
-  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
-  function weekly(table) {
-    var by = {}, tNow = -1;
-    table.forEach(function (r) {
-      var a = by[r.week] || (by[r.week] = { n: 0, y: 0, r: [0, 0, 0] });
-      a.n += r.n; a.y += r.y;
-      DOSES.forEach(function (d) { CATS.forEach(function (c, j) { a.r[j] += r["imp_" + d + "_" + c] || 0; }); });
-      if (r.week > tNow) tNow = r.week;
-    });
-    return { by: by, tNow: tNow };
-  }
-  function wilson(k, n) { if (!n) return [0, 1]; var p = k / n, z = Z80, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, c - h), Math.min(1, c + h)]; }
-  function shares(c) { var t = c[0] + c[1] + c[2] + 3, a = [(c[0] + 1) / t, (c[1] + 1) / t, (c[2] + 1) / t]; return a; }   // helped, same, got in the way (add-one smoothing)
-  function norm(a) { var s = a[0] + a[1] + a[2]; return [a[0] / s, a[1] / s, a[2] / s]; }
+  var C = window.RCL6_CONSTANTS, FZ = window.RCL6_FROZEN;
+  var INF = Infinity, BIG = 1e7;
+  var IMP3 = ["hindered", "same", "helped"], DOSES3 = ["little", "half", "most"], TARGETS = ["V-USE", "V-IMP", "V-HEAVY"], WIN6 = "win6";
+  var CH = ["n", "y", "int_little", "int_half", "int_most"];
+  IMP3.forEach(function (k) { CH.push("imp_" + k); });
+  DOSES3.forEach(function (d) { IMP3.forEach(function (k) { CH.push("imp_" + d + "_" + k); }); });
+  var CI = {}; CH.forEach(function (c, i) { CI[c] = i; });
+  var K = CH.length;
+  /* constants of the registered procedure (one block, mirrors FC6 in forecast_v6.py) */
+  var FC6 = {
+    H_GRID_A4_WINDOW: 6, F_WEEKS: FZ.F_weeks, SIZE: { omega_weeks: 8, size_weeks: 6, block: 4 },
+    BASE: { persist: 3, trail: 6, lin: 12, ridge: 0.1, floor: 0.02, conc_min: 1.0 }, A5_WINDOW: 6, PERMS: 4999,
+    TREND: { p: 0.02, d_use: 0.05, d_net: 0.10, move: 0.03, half: 6 }, LEVEL: { p: 0.02, n: 0.10, shrink: 10.0, weeks: 12 }, DOSE: { p: 0.01, diff: 0.15, min_each: FZ.dose_claim.min_each, block: 4 },
+    LABEL_F6: "simple recent-average forecast", LABEL_OTHER: "recent weeks, carried forward", SUFFIX: "(baseline product)", INTERVAL: [0.1, 0.5, 0.9]
+  };
 
-  function forecast(table, opts) {
-    opts = opts || {};
-    var need = { weeks: C.MIN_WEEKS, lessons: C.MIN_LESSONS, rated: C.MIN_RATED };
-    if (opts.mins) ["weeks", "lessons", "rated"].forEach(function (k) { if (opts.mins[k] != null) need[k] = opts.mins[k]; });
-    var W = weekly(table || []), by = W.by, tNow = W.tNow, haveWeeks = 0, haveL = 0, haveR = 0, w;
-    for (w = 0; w <= tNow; w++) { var a = by[w]; if (!a || !a.n) continue; haveWeeks++; if (w > tNow - C.LESSON_WINDOW) haveL += a.n; if (w > tNow - C.RATED_WINDOW) haveR += a.r[0] + a.r[1] + a.r[2]; }
-    var gate = { weeks: { have: haveWeeks, need: need.weeks }, lessons: { have: haveL, need: need.lessons, window: C.LESSON_WINDOW }, rated: { have: haveR, need: need.rated, window: C.RATED_WINDOW },
-      usageOk: haveWeeks >= need.weeks && haveL >= need.lessons, mixOk: haveR >= need.rated, fresh: true };
-    var missing = { weeks: Math.max(0, need.weeks - haveWeeks), lessons: Math.max(0, need.lessons - haveL), rated: Math.max(0, need.rated - haveR) };
-    var out = { version: "v6-ui-stub-0", model: "UI stub: trailing share, damped trend, binomial band (not the registered v6 model)", tNow: tNow, gate: gate, missing: missing, usage: null, mix: null };
-    if (tNow < 0) return out;
-    // ---- usage: weighted least squares of the weekly share on the week offset, last 8 logged weeks (slope shrunk and damped) ----
-    var sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, np = 0, tn = 0, ty = 0;
-    for (w = Math.max(0, tNow - 7); w <= tNow; w++) { var b = by[w]; if (!b || !b.n) continue; var x = w - tNow, p = b.y / b.n; sw += b.n; sx += b.n * x; sy += b.n * p; sxx += b.n * x * x; sxy += b.n * x * p; np++; tn += b.n; ty += b.y; }
-    var pooled = tn ? ty / tn : 0, slope = 0, level = pooled;
-    if (np >= 3) { var den = sw * sxx - sx * sx; if (den > 1e-9) { slope = (sw * sxy - sx * sy) / den; level = (sy - slope * sx) / sw; } }
-    slope = clamp(0.75 * slope, -0.04, 0.04); level = clamp(level, 0.02, 0.98);
-    var nbar = Math.max(1, tn / Math.max(1, np)), q10 = [], q50 = [], q90 = [], damp = 0, h;
-    for (h = 0; h <= 8; h++) {
-      if (h > 0) damp += Math.pow(0.88, h);
-      var m = clamp(level + slope * damp, 0.02, 0.98), sd = Math.sqrt(m * (1 - m) / (nbar * 4) + Math.pow(0.015 * h, 2));
-      q50.push(m); q10.push(clamp(m - Z80 * sd, 0, 1)); q90.push(clamp(m + Z80 * sd, 0, 1));
+  /* ------------------------------------------------------------------ numerics */
+  function lgamma(x) {                                   // shift to x >= 10, then Stirling series (error < 1e-15 relative)
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+    var sh = 0;
+    while (x < 10) { sh += Math.log(x); x += 1; }
+    var x2 = x * x, s = 1 / (12 * x) - 1 / (360 * x * x2) + 1 / (1260 * x2 * x2 * x) - 1 / (1680 * x2 * x2 * x2 * x) + 1 / (1188 * x2 * x2 * x2 * x2 * x);
+    return (x - 0.5) * Math.log(x) - x + 0.9189385332046727 + s - sh;
+  }
+  function sigmoid(x) { var e = Math.exp(-Math.abs(x)); return x >= 0 ? 1 / (1 + e) : e / (1 + e); }
+  function sum(a) { var s = 0, i; for (i = 0; i < a.length; i++) s += a[i]; return s; }
+  function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }), n = b.length; return n ? (n % 2 ? b[(n - 1) >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2) : NaN; }
+  function dec(o) {                                      // JSON -> numbers: the string "inf" becomes Infinity
+    if (o === "inf") return INF;
+    if (Array.isArray(o)) return o.map(dec);
+    if (o && typeof o === "object") { var r = {}; Object.keys(o).forEach(function (k) { r[k] = dec(o[k]); }); return r; }
+    return o;
+  }
+
+  /* ------------------------------------------------------------------ RNG: Mulberry32, FNV-1a (exactly as v5) */
+  function Mulberry32(seed) { this.a = seed >>> 0; }
+  Mulberry32.prototype.nextU32 = function () {
+    var a = (this.a + 0x6D2B79F5) | 0; this.a = a >>> 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+  Mulberry32.prototype.random = function () { return this.nextU32() / 4294967296; };
+  function utf8(s) {
+    var out = [], i, c, c2;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c >= 0xD800 && c < 0xDC00 && i + 1 < s.length) { c2 = s.charCodeAt(i + 1); if (c2 >= 0xDC00 && c2 < 0xE000) { c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i++; } }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
     }
-    var d4 = q50[4] - q50[0], dir = d4 >= 0.04 ? "rise" : d4 <= -0.04 ? "fall" : Math.abs(d4) < 0.02 ? "same" : "unclear";
-    out.usage = { latest: np ? by[tNow] && by[tNow].n ? by[tNow].y / by[tNow].n : pooled : pooled, level: level, slope: slope, weeks: [0, 1, 2, 3, 4, 5, 6, 7, 8], q10: q10, q50: q50, q90: q90, direction: dir,
-      h4: { q10: q10[4], q50: q50[4], q90: q90[4] }, h8: { q10: q10[8], q50: q50[8], q90: q90[8] } };
-    // ---- mix: shares of Helped / Same / Got in the way among rated lessons ----
-    var c8 = [0, 0, 0], c6 = [0, 0, 0], p6 = [0, 0, 0];
-    for (w = Math.max(0, tNow - 11); w <= tNow; w++) { var r = by[w]; if (!r) continue; for (var j = 0; j < 3; j++) { if (w > tNow - 8) c8[j] += r.r[j]; if (w > tNow - 6) c6[j] += r.r[j]; else p6[j] += r.r[j]; } }
-    var logged = shares(c8), s6 = shares(c6), q6 = shares(p6), n6 = c6[0] + c6[1] + c6[2], nTot = n6 + p6[0] + p6[1] + p6[2];
-    function proj(f) { return norm(s6.map(function (v, j) { return clamp(v + f * (v - q6[j]), 0.02, 0.96); })); }
-    function pack(sh, nEff) { var wl = wilson(sh[0] * nEff, nEff); return { h: sh[0], s: sh[1], x: sh[2], help_q10: wl[0], help_q90: wl[1] }; }
-    out.mix = { logged: { h: logged[0], s: logged[1], x: logged[2], n: c8[0] + c8[1] + c8[2] }, h4: pack(proj(0.35), Math.max(1, nTot)), h8: pack(proj(0.6), Math.max(1, Math.round(nTot / 2))) };
     return out;
   }
-  window.RCLFore6 = { version: "v6-ui-stub-0", CONST: C, forecast: forecast };
+  function fnv1a32(s) {
+    var h = 0x811C9DC5, b = utf8(s), i;
+    for (i = 0; i < b.length; i++) { h = (h ^ b[i]) >>> 0; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  function stream(seed, n) { var r = new Mulberry32(seed), u = new Float64Array(n), i; for (i = 0; i < n; i++) u[i] = r.random(); return u; }
+  /* Fisher-Yates of 0..n-1 with uniforms u[off + k], k = 0..n-2: step i = n-1..1 uses u[off + n-1-i]; j = min(floor(u (i+1)), i) */
+  function fyPerm(u, off, n) {
+    var idx = new Int32Array(n), i, j, t;
+    for (i = 0; i < n; i++) idx[i] = i;
+    for (i = n - 1; i > 0; i--) { j = Math.min(Math.floor(u[off + n - 1 - i] * (i + 1)), i); t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+    return idx;
+  }
+
+  /* ------------------------------------------------------------------ series from the weekly table */
+  /* returns {cells (sorted by plain string order), A: one Float64Array(T*K) per cell, T}. imp_<cat> pools dose-answered and no-dose impressions. */
+  function seriesFromTable(table, T0) {
+    var seen = {}, maxW = -1, i, j;
+    (table || []).forEach(function (r) { seen[r.cell] = 1; if (r.week > maxW) maxW = r.week; });
+    var cells = Object.keys(seen).sort(), T = Math.max(T0 || 0, maxW + 1, 1), ci = {};
+    cells.forEach(function (c, k) { ci[c] = k; });
+    var A = cells.map(function () { return new Float64Array(T * K); });
+    (table || []).forEach(function (r) {
+      var a = A[ci[r.cell]], b = r.week * K;
+      if (r.week < 0) return;
+      for (j = 0; j < K; j++) {
+        var name = CH[j], v;
+        if (name === "n" || name === "y" || name.indexOf("int_") === 0 || name.split("_").length === 3) v = r[name] || 0;
+        else { var cat = name.slice(4); v = (r["imp_nodose_" + cat] || 0); for (i = 0; i < 3; i++) v += r["imp_" + DOSES3[i] + "_" + cat] || 0; }
+        a[b + j] += v;
+      }
+    });
+    return { cells: cells, A: A, T: T };
+  }
+  function pooled(A, T) { var P = new Float64Array(T * K), c, i; for (c = 0; c < A.length; c++) for (i = 0; i < T * K; i++) P[i] += A[c][i]; return P; }
+  function targetCounts(P, T, target) {                  // (T) arrays of J counts: V-USE [y, n-y]; V-HEAVY [most, little+half]; V-IMP [hindered, same, helped]
+    var out = new Array(T), t, b;
+    for (t = 0; t < T; t++) {
+      b = t * K;
+      out[t] = target === "V-USE" ? [P[b + CI.y], P[b + CI.n] - P[b + CI.y]]
+        : target === "V-HEAVY" ? [P[b + CI.int_most], P[b + CI.int_little] + P[b + CI.int_half]]
+        : [P[b + CI.imp_hindered], P[b + CI.imp_same], P[b + CI.imp_helped]];
+    }
+    return out;
+  }
+  function eventIndex(target) { return target === "V-IMP" ? 2 : 0; }
+  function blockWeeks(o, h) { var w = [], i; for (i = o + h - 4; i < o + h; i++) w.push(i); return w; }
+  function blockCounts(cnt, o, h) {
+    var J = cnt[0].length, out = [], j; for (j = 0; j < J; j++) out.push(0);
+    blockWeeks(o, h).forEach(function (w) { if (w < cnt.length) for (j = 0; j < J; j++) out[j] += cnt[w][j]; });
+    return out;
+  }
+  function winSum(cnt, tNow, nw) {                       // sum of rows over the last nw weeks (null = all history) up to tNow
+    var J = cnt[0].length, out = [], j, t, lo = nw == null ? 0 : Math.max(0, tNow - nw + 1);
+    for (j = 0; j < J; j++) out.push(0);
+    for (t = lo; t <= tNow && t < cnt.length; t++) for (j = 0; j < J; j++) out[j] += cnt[t][j];
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ data volume and the minimum-data rule */
+  function freshFlag(n, fWeeks) {
+    fWeeks = fWeeks == null ? FC6.F_WEEKS : fWeeks;
+    var L = n.length, later = new Array(L), run = 0, t, eff = [];
+    for (t = L - 1; t >= 0; t--) { if (n[t] > 0) run++; later[t] = run; }
+    for (t = 0; t < L; t++) { var after = t + 1 < L ? later[t + 1] : 0; if (!(n[t] === 0 && after > 0)) eff.push(t); }
+    return eff.slice(Math.max(0, eff.length - fWeeks)).some(function (x) { return n[x] > 0; });
+  }
+  function doseRatingCounts(P, o) {
+    return DOSES3.map(function (d) { var s = 0, t; for (t = 0; t < o; t++) IMP3.forEach(function (k) { s += P[t * K + CI["imp_" + d + "_" + k]]; }); return s; });
+  }
+  function dataVolume(P, T, o, target) {
+    var tNow = o - 1, n = [], t, W = 0, S8 = 0, R12 = 0;
+    for (t = 0; t < o; t++) n.push(t < T ? P[t * K + CI.n] : 0);
+    for (t = 0; t < o; t++) if (n[t] > 0) W++;
+    for (t = Math.max(0, tNow - 7); t <= tNow; t++) S8 += n[t];
+    var cols = target === "V-IMP" ? ["imp_hindered", "imp_same", "imp_helped"] : target === "V-HEAVY" ? ["int_little", "int_half", "int_most"] : null;
+    if (cols) for (t = Math.max(0, tNow - 11); t <= tNow && t < T; t++) cols.forEach(function (c) { R12 += P[t * K + CI[c]]; });
+    return { W: W, S8: S8, R12: R12, F: freshFlag(n), by_dose: doseRatingCounts(P, Math.min(o, T)) };
+  }
+  function ruleFor(rule, target, h) { var r = (rule || {})[target]; return r ? (r[String(h)] || null) : null; }
+  function unlocked(P, T, o, target, h, rule) {
+    rule = rule || FZ.rule;
+    var r = ruleFor(rule, target, h), v = dataVolume(P, T, o, target);
+    if (!r) return { ok: false, progress: { weeks: [v.W, null], sessions: [v.S8, null], ratings: null, fresh: v.F, reason: "never" } };
+    var needR = target !== "V-USE" ? (r.R12 == null ? null : r.R12) : null;
+    var prog = { weeks: [v.W, r.W], sessions: [v.S8, r.S8], ratings: needR != null ? [v.R12, needR] : null, fresh: v.F };
+    var ok = v.W >= r.W && v.S8 >= r.S8 && (needR == null || v.R12 >= needR) && v.F;
+    prog.reason = ok ? "ok" : (v.W >= r.W && !v.F ? "stale" : "thin");
+    return { ok: ok, progress: prog };
+  }
+
+  /* ------------------------------------------------------------------ closed-form models */
+  function decayWeights(tNow, H) {
+    var w = new Array(tNow + 1), t, lag;
+    for (t = 0; t <= tNow; t++) {
+      lag = tNow - t;
+      w[t] = H === WIN6 ? (lag < FC6.H_GRID_A4_WINDOW ? 1 : 0) : (H === INF ? 1 : Math.pow(0.5, lag / H));
+    }
+    return w;
+  }
+  function capAlpha(alpha, phi) { var s = sum(alpha); return (phi !== INF && s > phi) ? alpha.map(function (a) { return a * (phi / s); }) : alpha; }
+  function piAll(cnt, tNow) { var tot = winSum(cnt, tNow, null), N = sum(tot), J = tot.length; return tot.map(function (c) { return (c + 1) / (N + J); }); }
+  function piRefSchool(cnt, tNow, kappaS, piSchool) {
+    if (!piSchool || kappaS === 0) return piAll(cnt, tNow);
+    var tot = winSum(cnt, tNow, null), N = sum(tot), J = tot.length;
+    return tot.map(function (c, j) { return (c + 1 + kappaS * piSchool[j]) / (N + J + kappaS); });
+  }
+  function m1Alpha(cnt, tNow, H, kappa, piRef) {
+    var w = decayWeights(tNow, H), ref = piRef || piAll(cnt, tNow), J = cnt[0].length, out = [], j, t;
+    for (j = 0; j < J; j++) { var a = kappa * ref[j]; for (t = 0; t <= tNow; t++) a += w[t] * cnt[t][j]; out.push(a); }
+    return out;
+  }
+  function f6Alpha(cnt, tNow) { return winSum(cnt, tNow, FC6.A5_WINDOW).map(function (c) { return 1 + c; }); }
+  function m2aAlpha(cells, tNow, H, kappa, kappaP, piRef) {
+    var Cn = cells.length, J = cells[0][0].length, w = decayWeights(tNow, H), j, c, t, pooledCnt = [];
+    for (t = 0; t < cells[0].length; t++) { var row = []; for (j = 0; j < J; j++) { var s = 0; for (c = 0; c < Cn; c++) s += cells[c][t][j]; row.push(s); } pooledCnt.push(row); }
+    var aC = cells.map(function (cc) { var o = []; for (j = 0; j < J; j++) { var s = 0; for (t = 0; t <= tNow; t++) s += w[t] * cc[t][j]; o.push(s); } return o; });
+    var ref = piRef || piAll(pooledCnt, tNow), alphaT = [];
+    for (j = 0; j < J; j++) { var s2 = kappa * ref[j]; for (c = 0; c < Cn; c++) s2 += aC[c][j]; alphaT.push(s2); }
+    var aS = sum(alphaT), piT = alphaT.map(function (a) { return a / aS; }), nC = aC.map(sum);
+    var piC = aC.map(function (a, ci) { return a.map(function (v, jj) { return (v + kappaP * piT[jj]) / (nC[ci] + kappaP); }); });
+    var lo = Math.max(0, tNow - FC6.SIZE.omega_weeks + 1);
+    var u = cells.map(function (cc) { var s = 0, tt, jj; for (tt = lo; tt <= tNow; tt++) for (jj = 0; jj < J; jj++) s += cc[tt][jj]; return s; });
+    if (sum(u) <= 0) u = cells.map(function (cc) { var s = 0, tt, jj; for (tt = 0; tt <= tNow; tt++) for (jj = 0; jj < J; jj++) s += cc[tt][jj]; return s; });
+    var su = sum(u), omega = su > 0 ? u.map(function (v) { return v / su; }) : u.map(function () { return 1 / Cn; });
+    var mean = [];
+    for (j = 0; j < J; j++) { var m = 0; for (c = 0; c < Cn; c++) m += omega[c] * piC[c][j]; mean.push(m); }
+    var sm = sum(mean), tot = kappa + sum(nC);
+    return mean.map(function (v) { return tot * v / sm; });
+  }
+
+  /* ------------------------------------------------------------------ predictive pmfs and scores */
+  function binomMix(n, p) {                              // Binomial(n, p) pmf over 0..n (p clipped as in the reference)
+    p = Math.min(1 - 1e-12, Math.max(1e-12, p));
+    var out = new Array(n + 1), k, s = 0, lp = Math.log(p), lq = Math.log1p(-p), ln1 = lgamma(n + 1);
+    for (k = 0; k <= n; k++) { out[k] = Math.exp(ln1 - lgamma(k + 1) - lgamma(n - k + 1) + k * lp + (n - k) * lq); s += out[k]; }
+    return out.map(function (v) { return v / s; });
+  }
+  function bbPmf(n, a, b) {                              // beta-binomial pmf over 0..n (binomial limit when a + b is huge)
+    n = Math.round(n);
+    if (a + b > BIG || n === 0) return binomMix(n, a / (a + b));
+    var lp = new Array(n + 1), k, mx;
+    lp[0] = lgamma(b + n) + lgamma(a + b) - lgamma(a + b + n) - lgamma(b);
+    for (k = 0; k < n; k++) lp[k + 1] = lp[k] + (Math.log(n - k) - Math.log(k + 1.0) + Math.log(a + k) - Math.log(b + n - k - 1.0));
+    mx = Math.max.apply(null, lp);
+    var p = lp.map(function (v) { return Math.exp(v - mx); }), s = sum(p);
+    return p.map(function (v) { return v / s; });
+  }
+  function marginalPmf(alpha, n, j) { var a = alpha[j]; return bbPmf(n, a, sum(alpha) - a); }
+  function logSeq(alpha, c) {                            // log probability of one sequence with counts c
+    var A = sum(alpha), j, s;
+    if (A > BIG) { s = 0; for (j = 0; j < alpha.length; j++) s += c[j] * Math.log(alpha[j] / A); return s; }
+    s = lgamma(A) - lgamma(A + sum(c));
+    for (j = 0; j < alpha.length; j++) s += lgamma(alpha[j] + c[j]) - lgamma(alpha[j]);
+    return s;
+  }
+  function logscore(alpha, c, target) {
+    if (target === "V-IMP") return logSeq(alpha, c) / sum(c);
+    var n = Math.round(sum(c)), pm = marginalPmf(alpha, n, 0);
+    return Math.log(Math.max(pm[Math.round(c[0])], 1e-300));
+  }
+  function shareQuantiles(pmf, qs) {                     // smallest k with F(k) >= q - 1e-12, as a share k / n
+    qs = qs || FC6.INTERVAL;
+    var n = pmf.length - 1, cdf = [], s = 0, i;
+    for (i = 0; i <= n; i++) { s += pmf[i]; cdf.push(s); }
+    return qs.map(function (q) {
+      if (n <= 0) return 0;
+      var v = q - 1e-12, k = 0; while (k < cdf.length && cdf[k] < v) k++;
+      return k / n;
+    });
+  }
+  function expectedBlockSize(units, tNow) {              // median weekly units of the last 6 weeks x 4, at least 1
+    var lo = Math.max(0, tNow - FC6.SIZE.size_weeks + 1), wk = units.slice(lo, tNow + 1);
+    return wk.length ? Math.max(1, Math.round(median(wk) * 4)) : 1;
+  }
+
+  /* ------------------------------------------------------------------ baselines */
+  function linBinary(cnt, tNow, o, h, phi) {
+    var B = FC6.BASE, lo = Math.max(0, tNow - B.lin + 1), xs = [], ys = [], ns = [], t;
+    for (t = lo; t <= tNow; t++) { xs.push(t - tNow); ys.push(cnt[t][0]); ns.push(cnt[t][0] + cnt[t][1]); }
+    var b0 = 0, b1 = 0, it, i;
+    function hess(be0, be1) {
+      var h00 = B.ridge, h01 = 0, h11 = B.ridge;
+      for (i = 0; i < xs.length; i++) { var p = sigmoid(be0 + be1 * xs[i]), w = ns[i] * p * (1 - p); h00 += w; h01 += w * xs[i]; h11 += w * xs[i] * xs[i]; }
+      return [h00, h01, h11];
+    }
+    for (it = 0; it < 25; it++) {
+      var g0 = -B.ridge * b0, g1 = -B.ridge * b1;
+      for (i = 0; i < xs.length; i++) { var pp = sigmoid(b0 + b1 * xs[i]), r = ys[i] - ns[i] * pp; g0 += r; g1 += r * xs[i]; }
+      var H = hess(b0, b1), det = H[0] * H[2] - H[1] * H[1];
+      var s0 = (H[2] * g0 - H[1] * g1) / det, s1 = (-H[1] * g0 + H[0] * g1) / det;
+      b0 += s0; b1 += s1;
+      if (Math.max(Math.abs(s0), Math.abs(s1)) < 1e-10) break;
+    }
+    var Hf = hess(b0, b1), dt = Hf[0] * Hf[2] - Hf[1] * Hf[1], c00 = Hf[2] / dt, c01 = -Hf[1] / dt, c11 = Hf[0] / dt;
+    var bw = blockWeeks(o, h), pl = bw.map(function (w) { return sigmoid(b0 + b1 * (w - tNow)); });
+    var mu = Math.min(1 - 1e-6, Math.max(1e-6, sum(pl) / 4)), gr0 = 0, gr1 = 0;
+    bw.forEach(function (w, k) { var d = pl[k] * (1 - pl[k]); gr0 += d; gr1 += d * (w - tNow); });
+    gr0 /= 4; gr1 /= 4;
+    var vr = gr0 * (c00 * gr0 + c01 * gr1) + gr1 * (c01 * gr0 + c11 * gr1);
+    var conc = vr > 0 ? mu * (1 - mu) / vr - 1 : INF;
+    conc = Math.min(Math.max(conc, B.conc_min), phi); conc = Math.min(conc, 1e9);
+    return [mu * conc, (1 - mu) * conc];
+  }
+  function linImp(cnt, tNow, o, h, phi) {
+    var B = FC6.BASE, lo = Math.max(0, tNow - B.lin + 1), t, tot = [0, 0, 0], xf = sum(blockWeeks(o, h)) / 4 - tNow;
+    for (t = lo; t <= tNow; t++) for (var j = 0; j < 3; j++) tot[j] += cnt[t][j];
+    var n = sum(tot), mu = 0;
+    if (n > 0) {
+      var xm = 0, ym = 0, sxx = 0, sxy = 0;
+      for (t = lo; t <= tNow; t++) { var wt = sum(cnt[t]); xm += wt * (t - tNow); ym += cnt[t][2] - cnt[t][0]; }
+      xm /= n; ym /= n;
+      for (t = lo; t <= tNow; t++) { var w2 = sum(cnt[t]), tt = t - tNow, code = cnt[t][2] - cnt[t][0]; sxx += w2 * (tt - xm) * (tt - xm); sxy += (tt - xm) * (code - ym * w2); }
+      var slope = sxx > 1e-12 ? sxy / sxx : 0;
+      mu = ym + slope * (xf - xm);
+    }
+    var same = (tot[1] + 1) / (n + 3), fl = B.floor, lim = 1 - same - 2 * fl;
+    mu = Math.min(lim, Math.max(-lim, mu));
+    var p = [(1 - same - mu) / 2, same, (1 - same + mu) / 2].map(function (v) { return Math.max(v, fl); }), sp = sum(p);
+    return p.map(function (v) { return v / sp * Math.min(phi, 1e9); });
+  }
+  var BASELINES = ["Persist3", "Trail6", "AllMean", "LinTrend12"];
+  function baselineAlpha(name, cnt, o, h, phi, target) {
+    var tNow = o - 1, B = FC6.BASE;
+    if (name === "LinTrend12") return target === "V-IMP" ? linImp(cnt, tNow, o, h, phi) : linBinary(cnt, tNow, o, h, phi);
+    var nw = name === "Persist3" ? B.persist : name === "Trail6" ? B.trail : null;
+    return capAlpha(winSum(cnt, tNow, nw).map(function (c) { return 1 + c; }), phi);
+  }
+
+  /* ------------------------------------------------------------------ model dispatch (capped predictive Dirichlet parameters) */
+  function modelAlpha(model, ctx, par, piSchool) {      // ctx = {cnt, cells, o}; uncapped parameters
+    var tNow = ctx.o - 1;
+    if (model === "F6") return f6Alpha(ctx.cnt, tNow);
+    if (model === "M1") return m1Alpha(ctx.cnt, tNow, par.H, par.kappa);
+    if (model === "M2a") return m2aAlpha(ctx.cells, tNow, par.H, par.kappa, par.kappa_p);
+    if (model === "M2b") {
+      var ref = piRefSchool(ctx.cnt, tNow, par.kappa_s, piSchool);
+      return par.base === "M2a" ? m2aAlpha(ctx.cells, tNow, par.H, par.kappa, par.kappa_p, ref) : m1Alpha(ctx.cnt, tNow, par.H, par.kappa, ref);
+    }
+    throw new Error("unknown model " + model);
+  }
+  function predictAlpha(model, ctx, o, h, target, par, phi, piSchool) {
+    if (BASELINES.indexOf(model) > -1) return baselineAlpha(model, ctx.cnt, o, h, phi, target);
+    if (model === "F6") return baselineAlpha("Trail6", ctx.cnt, o, h, phi, target);
+    return capAlpha(modelAlpha(model, ctx, par, piSchool), phi);
+  }
+  function makeCtx(S, o, target) {                       // per-target count arrays from a series
+    var T = S.T, P = pooled(S.A, T);
+    return { P: P, T: T, o: o, cnt: targetCounts(P, T, target), cells: S.A.map(function (a) { return targetCounts(a, T, target); }) };
+  }
+  function productLabel(params, model) { return model === "F6" || (params && params.H === WIN6) ? FC6.LABEL_F6 : FC6.LABEL_OTHER; }
+  function isBaselineProduct(model, params) { return model === "F6" || !!(params && params.H === WIN6); }
+  function verdictLabel(v, model) { return v === "KEEP-EXPERIMENTAL" && model === "F6" ? v + " " + FC6.SUFFIX : v; }
+  function allowed(v) { return v === "ADOPT" || v === "KEEP-EXPERIMENTAL"; }
+  /* what the app may draw (docs/20b section 14; forecast_v6.app_permission) */
+  function permission(verdict, claimsEnabled, synthetic) {
+    claimsEnabled = claimsEnabled || {};
+    var ok = allowed(verdict), claims = {};
+    ["trend", "level", "dose"].forEach(function (k) { claims[k] = !synthetic && verdict === "ADOPT" && !!claimsEnabled[k]; });
+    if (synthetic) return { show_band: true, ribbon: "SYNTHETIC", experimental: verdict === "KEEP-EXPERIMENTAL", tag: ok ? "" : "illustration, model not validated", claims: { trend: false, level: false, dose: false } };
+    return { show_band: ok, ribbon: verdict === "KEEP-EXPERIMENTAL" ? "EXPERIMENTAL" : "", experimental: verdict === "KEEP-EXPERIMENTAL", tag: "", claims: claims };
+  }
+  /* the single band entry (display_forecast): null whenever the screen must not show a forecast */
+  function displayForecast(S, o, target, h, verdict, o2) {
+    o2 = o2 || {};
+    var perm = permission(verdict, o2.claimsEnabled, !!o2.synthetic);
+    if (!perm.show_band) return null;
+    var ctx = makeCtx(S, o, target), rule = o2.rule || FZ.rule, u = unlocked(ctx.P, ctx.T, o, target, h, rule);
+    if (!u.ok && !o2.synthetic) return null;
+    var sel = o2.selection || FZ.targets[target];
+    if (!sel || sel.model === "M3") return null;
+    var par = sel.params, phi = par["phi" + h];
+    var alpha = predictAlpha(sel.model, ctx, o, h, target, par, phi, o2.piSchool);
+    var units = ctx.cnt.map(sum), nExp = expectedBlockSize(units, o - 1), j = eventIndex(target);
+    var band = shareQuantiles(marginalPmf(alpha, nExp, j)), s = sum(alpha);
+    return { band: band, n_exp: nExp, permission: perm, progress: u.progress, mean: alpha[j] / s, alpha: alpha, share: alpha.map(function (a) { return a / s; }), label: productLabel(par, sel.model),
+      baseline_product: isBaselineProduct(sel.model, par), verdict_label: verdictLabel(verdict, sel.model) };
+  }
+
+  /* ------------------------------------------------------------------ claims (docs/20b section 9); computed only when the registered run enables them */
+  function pValue(count) { return (1 + count) / (FC6.PERMS + 1); }
+  function trendStat(c12, idx, target) {
+    var half = FC6.TREND.half, J = c12[0].length, a = [], b = [], j, p;
+    for (j = 0; j < J; j++) { a.push(0); b.push(0); }
+    for (p = 0; p < 12; p++) for (j = 0; j < J; j++) { if (p >= half) a[j] += c12[idx[p]][j]; else b[j] += c12[idx[p]][j]; }
+    if (!(sum(a) > 0 && sum(b) > 0)) return 0;
+    function f(s) { return target === "V-IMP" ? (sum(s) > 0 ? (s[2] - s[0]) / Math.max(sum(s), 1e-12) : 0) : s[0] / Math.max(sum(s), 1e-12); }
+    return f(a) - f(b);
+  }
+  function trendClaim(cnt, o, target, fcValue) {
+    var tNow = o - 1, Cc = FC6.TREND, J = cnt[0].length, lo = tNow - 11, c12 = [], i, z = [];
+    for (i = 0; i < J; i++) z.push(0);
+    for (i = 0; i < 12; i++) { var t = lo + i; c12.push(t >= 0 ? cnt[t].slice() : z.slice()); }
+    var rows = c12.map(function (r) { return r.map(function (v) { return String(Math.trunc(v)); }).join(","); }).join(";");
+    var np = FC6.PERMS, u = stream(fnv1a32("v6|" + target + "|trend|" + rows), np * 11), id = []; for (i = 0; i < 12; i++) id.push(i);
+    var obs = trendStat(c12, id, target), cntx = 0, r;
+    for (r = 0; r < np; r++) if (Math.abs(trendStat(c12, fyPerm(u, r * 11, 12), target)) >= Math.abs(obs) - 1e-12) cntx++;
+    var p = pValue(cntx), last = [0, 0, 0].slice(0, J).map(function () { return 0; });
+    for (i = Cc.half; i < 12; i++) for (var j = 0; j < J; j++) last[j] += c12[i][j];
+    var now = sum(last) > 0 ? (target === "V-IMP" ? (last[2] - last[0]) / sum(last) : last[0] / sum(last)) : NaN;
+    var delta = target === "V-IMP" ? Cc.d_net : Cc.d_use, move = (fcValue == null || now !== now) ? null : fcValue - now, label = "steady";
+    if (p <= Cc.p && Math.abs(obs) >= delta && move !== null && Math.abs(move) >= Cc.move && Math.sign(move) === Math.sign(obs)) label = obs > 0 ? "up" : "down";
+    return { label: label, T: obs, p: p, now: now === now ? now : null, move: move };
+  }
+  function levelClaim(cnt, o) {
+    var Cc = FC6.LEVEL, tNow = o - 1, c = winSum(cnt, tNow, Cc.weeks), hi = Math.trunc(c[0]), sa = Math.trunc(c[1]), he = Math.trunc(c[2]), R = hi + sa + he, N = (he - hi) / (R + Cc.shrink), Kn = hi + he;
+    if (Kn === 0) return { label: "unclear", N: N, p: 1.0, R: R };
+    var np = FC6.PERMS, u = stream(fnv1a32("v6|V-IMP|level|" + hi + "," + sa + "," + he), np * Kn), cntx = 0, r, k, sg = N >= 0 ? 1 : -1;
+    for (r = 0; r < np; r++) {
+      var s = 0;
+      for (k = 0; k < Kn; k++) s += (u[r * Kn + k] < 0.5 ? -1 : 1) * (k < he ? 1 : -1);
+      if (sg * (s / (R + Cc.shrink)) >= sg * N - 1e-12) cntx++;
+    }
+    var p = pValue(cntx), label = "unclear";
+    if (p <= Cc.p && Math.abs(N) >= Cc.n) label = N > 0 ? "helpful" : "in_the_way";
+    return { label: label, N: N, p: p, R: R };
+  }
+  function doseStrata(A, o) {
+    var out = [], blk = FC6.DOSE.block, ci, b0, w, di, ki;
+    for (ci = 0; ci < A.length; ci++) for (b0 = 0; b0 < o; b0 += blk) {
+      var sc = [], dl = [];
+      for (w = b0; w < Math.min(o, b0 + blk); w++) for (di = 0; di < 3; di++) for (ki = 0; ki < 3; ki++) {
+        var n = Math.trunc(A[ci][w * K + CI["imp_" + DOSES3[di] + "_" + IMP3[ki]]]), q;
+        for (q = 0; q < n; q++) { sc.push(ki); dl.push(di); }
+      }
+      if (sc.length >= 2) out.push({ ci: ci, b: b0 / blk, sc: sc, dl: dl });
+    }
+    return out;
+  }
+  function stratStat(sc, lab) {                          // returns [weight, difference] or null
+    var nl = 0, nm = 0, sl = 0, sm = 0, i;
+    for (i = 0; i < lab.length; i++) { if (lab[i] === 0) { nl++; sl += sc[i]; } else if (lab[i] === 2) { nm++; sm += sc[i]; } }
+    if (!(nl > 0 && nm > 0)) return null;
+    return [nl * nm / (nl + nm), sm / nm - sl / nl];
+  }
+  function doseClaim(A, T, o) {
+    var Cc = FC6.DOSE, P = pooled(A, T), by = doseRatingCounts(P, Math.min(o, T)), elig = by[0] >= Cc.min_each && by[2] >= Cc.min_each, strata = doseStrata(A, o);
+    if (!elig || !strata.length) return { label: "none", diff: null, p: 1.0, eligible: elig, by_dose: by };
+    function stat(labOf) { var num = 0, den = 0; strata.forEach(function (s, si) { var r = stratStat(s.sc, labOf(s, si)); if (r) { num += r[0] * r[1]; den += r[0]; } }); return den > 0 ? num / den : 0; }
+    var obs = stat(function (s) { return s.dl; }), np = FC6.PERMS;
+    var rows = strata.map(function (s) { return s.ci + ":" + s.b + ":" + s.sc.join("") + ":" + s.dl.join(""); }).join(";");
+    var total = 0; strata.forEach(function (s) { total += (s.sc.length - 1) * np; });
+    var u = stream(fnv1a32("v6|V-IMP|dose|" + rows), total), pos = [], at = 0, r, si;
+    strata.forEach(function (s) { pos.push(at); at += (s.sc.length - 1) * np; });
+    var num = new Float64Array(np), den = new Float64Array(np);
+    strata.forEach(function (s, si2) {
+      var m = s.sc.length, lab = new Array(m);
+      for (r = 0; r < np; r++) {
+        var idx = fyPerm(u, pos[si2] + r * (m - 1), m), i;
+        for (i = 0; i < m; i++) lab[i] = s.dl[idx[i]];
+        var q = stratStat(s.sc, lab);
+        if (q) { num[r] += q[0] * q[1]; den[r] += q[0]; }
+      }
+    });
+    var cntx = 0;
+    for (r = 0; r < np; r++) { var v = den[r] > 0 ? num[r] / den[r] : 0; if (Math.abs(v) >= Math.abs(obs) - 1e-12) cntx++; }
+    var p = pValue(cntx), label = "none";
+    if (p <= Cc.p && Math.abs(obs) >= Cc.diff) label = obs > 0 ? "more_better" : "more_worse";
+    return { label: label, diff: obs, p: p, eligible: true, by_dose: by };
+  }
+
+  /* ------------------------------------------------------------------ plain words for what is missing */
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function missingText(m) {
+    var parts = [];
+    if (m.weeks > 0) parts.push(plural(m.weeks, "more week", "more weeks"));
+    if (m.lessons > 0) parts.push(plural(m.lessons, "more lesson", "more lessons"));
+    if (m.rated > 0) parts.push(plural(m.rated, "more rating", "more ratings"));
+    return parts.join(", ");
+  }
+  function ruleText(target, h) {                         // the plain-words rule (the template of docs/20c)
+    var r = ruleFor(FZ.rule, target, h); if (!r) return "not available";
+    var t = r.W + " weeks logged, " + r.S8 + " lessons in the last 8 weeks";
+    if (r.R12 != null) t += ", " + r.R12 + " ratings in the last 12 weeks";
+    return t + ", and you logged this week or last week";
+  }
+
+  /* ------------------------------------------------------------------ the entry point the Forecast screen draws from */
+  function forecast(table, opts) {
+    opts = opts || {};
+    var V = opts.verdict || C.VERDICT, verdict = { use: V.use == null ? null : V.use, imp: V.imp == null ? null : V.imp, heavy: V.heavy == null ? null : V.heavy };
+    var synthetic = !!opts.synthetic, mins = opts.mins || null, rule = FZ.rule;
+    var maxW = -1; (table || []).forEach(function (r) { if (r.week > maxW) maxW = r.week; });
+    var tNow = Math.max(maxW, opts.nowWeek != null ? opts.nowWeek : -1), o = tNow + 1;
+    var S = seriesFromTable(table || [], Math.max(o, 1)), out = { version: "v6-port-1", model: "frozen v6 products (docs/20b 15.6): F6 flat recent average for usage, M2b on M1 for ratings", tNow: tNow, o: o, synthetic: synthetic };
+    function need(target, h) {
+      var r = ruleFor(rule, target, h); if (!r) return null;
+      r = { W: r.W, S8: r.S8, R12: r.R12 };
+      if (mins) { if (mins.weeks != null) r.W = mins.weeks; if (mins.lessons != null) r.S8 = mins.lessons; if (mins.rated != null && r.R12 != null) r.R12 = mins.rated; }
+      return r;
+    }
+    var rules = {}; TARGETS.forEach(function (t) { rules[t] = {}; [4, 8].forEach(function (h) { var r = need(t, h); if (r) rules[t][h] = r; }); });
+    var P = pooled(S.A, S.T), vU = dataVolume(P, S.T, Math.max(o, 0), "V-USE"), vI = dataVolume(P, S.T, Math.max(o, 0), "V-IMP");
+    function gateOf(target) {
+      var okAll = true, never = false, prog = null;
+      [4, 8].forEach(function (h) {
+        var r = rules[target][h]; if (!r) { never = true; okAll = false; return; }
+        var u = unlocked(P, S.T, o, target, h, rules); okAll = okAll && u.ok; prog = prog || u.progress;
+      });
+      return { ok: okAll, never: never };
+    }
+    function maxNeed(target, key) { var m = null; [4, 8].forEach(function (h) { var r = rules[target][h]; if (r && r[key] != null) m = m == null ? r[key] : Math.max(m, r[key]); }); return m; }
+    var gU = o > 0 ? gateOf("V-USE") : { ok: false }, gI = o > 0 ? gateOf("V-IMP") : { ok: false };
+    var needW = Math.max(maxNeed("V-USE", "W") || 0, maxNeed("V-IMP", "W") || 0), needL = Math.max(maxNeed("V-USE", "S8") || 0, maxNeed("V-IMP", "S8") || 0), needR = maxNeed("V-IMP", "R12") || 0;
+    out.gate = { weeks: { have: vU.W, need: needW }, lessons: { have: vU.S8, need: needL, window: C.LESSON_WINDOW }, rated: { have: vI.R12, need: needR, window: C.RATED_WINDOW },
+      usageOk: !!gU.ok, mixOk: !!gI.ok, fresh: vU.F, stale: !vU.F, neverUse: !!gU.never, neverImp: !!gI.never };
+    out.missing = { weeks: Math.max(0, needW - vU.W), lessons: Math.max(0, needL - vU.S8), rated: Math.max(0, needR - vI.R12), stale: !vU.F };
+    out.missing.text = missingText(out.missing) + (!vU.F ? (missingText(out.missing) ? "; " : "") + "log a lesson this week or last week" : "");
+    out.rule = { use: ruleText("V-USE", 4), imp: ruleText("V-IMP", 4) };
+    out.labels = { use: productLabel(FZ.targets["V-USE"].params, FZ.targets["V-USE"].model), imp: productLabel(FZ.targets["V-IMP"].params, FZ.targets["V-IMP"].model) };
+    out.verdict = verdict;
+    var show = { use: o > 0 && (synthetic ? true : allowed(verdict.use) && out.gate.usageOk), imp: o > 0 && (synthetic ? true : allowed(verdict.imp) && out.gate.mixOk) };
+    if (synthetic && o <= 0) show.use = show.imp = false;
+    out.show = show;
+    var tag = "";
+    if (synthetic) tag = !allowed(verdict.use) || !allowed(verdict.imp) ? "illustration, model not validated" : (verdict.use === "KEEP-EXPERIMENTAL" || verdict.imp === "KEEP-EXPERIMENTAL" ? "experimental" : "");
+    else tag = (show.use && verdict.use === "KEEP-EXPERIMENTAL") || (show.imp && verdict.imp === "KEEP-EXPERIMENTAL") ? "experimental" : "";
+    out.tag = tag;
+    out.verdictLabel = { use: verdictLabel(verdict.use, FZ.targets["V-USE"].model), imp: verdictLabel(verdict.imp, FZ.targets["V-IMP"].model) };
+    out.usage = null; out.mix = null; out.claims = { use: null, imp: null, level: null, dose: null };
+    if (show.use) {
+      var d4 = displayForecast(S, o, "V-USE", 4, synthetic ? verdict.use : verdict.use, { synthetic: synthetic, rule: rules }), d8 = displayForecast(S, o, "V-USE", 8, verdict.use, { synthetic: synthetic, rule: rules });
+      if (d4 && d8) {
+        var q10 = [], q50 = [], q90 = [], k;
+        for (k = 0; k <= 8; k++) { var d = k <= 4 ? d4 : d8; q10.push(d.band[0]); q50.push(d.band[1]); q90.push(d.band[2]); }
+        out.usage = { weeks: [0, 1, 2, 3, 4, 5, 6, 7, 8], q10: q10, q50: q50, q90: q90, step: true, label: d4.label, baselineProduct: d4.baseline_product,
+          h4: { q10: d4.band[0], q50: d4.band[1], q90: d4.band[2], mean: d4.mean, n_exp: d4.n_exp }, h8: { q10: d8.band[0], q50: d8.band[1], q90: d8.band[2], mean: d8.mean, n_exp: d8.n_exp }, direction: null };
+      }
+    }
+    if (show.imp) {
+      var m4 = displayForecast(S, o, "V-IMP", 4, verdict.imp, { synthetic: synthetic, rule: rules }), m8 = displayForecast(S, o, "V-IMP", 8, verdict.imp, { synthetic: synthetic, rule: rules });
+      if (m4 && m8) {
+        var c8 = [0, 0, 0], tt;
+        for (tt = Math.max(0, tNow - 7); tt <= tNow; tt++) { c8[0] += P[tt * K + CI.imp_helped]; c8[1] += P[tt * K + CI.imp_same]; c8[2] += P[tt * K + CI.imp_hindered]; }
+        var n8 = sum(c8) || 1;
+        var pack = function (m) { return { h: m.share[2], s: m.share[1], x: m.share[0], help_q10: m.band[0], help_q90: m.band[2], n_exp: m.n_exp }; };
+        out.mix = { logged: { h: c8[0] / n8, s: c8[1] / n8, x: c8[2] / n8, n: sum(c8) }, h4: pack(m4), h8: pack(m8), label: m4.label, baselineProduct: m4.baseline_product };
+      }
+    }
+    /* claim words: real data, verdict ADOPT, claim type enabled by the registered run (none can be enabled for a baseline product) */
+    var CE = opts.claimsEnabled || C.CLAIMS_ENABLED || {};
+    if (!synthetic && out.usage && verdict.use === "ADOPT" && CE["V-USE|trend"] && !isBaselineProduct(FZ.targets["V-USE"].model, FZ.targets["V-USE"].params)) {
+      var cu = trendClaim(targetCounts(P, S.T, "V-USE"), o, "V-USE", out.usage.h4.q50);
+      out.claims.use = cu; out.usage.direction = cu.label === "up" ? "rise" : cu.label === "down" ? "fall" : "same";
+    }
+    if (!synthetic && out.mix && verdict.imp === "ADOPT") {
+      var cI = targetCounts(P, S.T, "V-IMP");
+      if (CE["V-IMP|level"]) out.claims.level = levelClaim(cI, o);
+      if (CE["V-IMP|dose"]) out.claims.dose = doseClaim(S.A, S.T, o);
+    }
+    return out;
+  }
+
+  /* the numerics are exposed for the parity tests (app_tests/parity_v6.mjs) */
+  var core = {
+    CH: CH, CI: CI, FC6: FC6, FZ: FZ, dec: dec, lgamma: lgamma, Mulberry32: Mulberry32, fnv1a32: fnv1a32, stream: stream, fyPerm: fyPerm, seriesFromTable: seriesFromTable, pooled: pooled, targetCounts: targetCounts,
+    blockCounts: blockCounts, dataVolume: dataVolume, freshFlag: freshFlag, unlocked: unlocked, decayWeights: decayWeights, m1Alpha: m1Alpha, m2aAlpha: m2aAlpha, f6Alpha: f6Alpha, capAlpha: capAlpha, piAll: piAll, piRefSchool: piRefSchool,
+    modelAlpha: modelAlpha, predictAlpha: predictAlpha, makeCtx: makeCtx, bbPmf: bbPmf, marginalPmf: marginalPmf, logSeq: logSeq, logscore: logscore, shareQuantiles: shareQuantiles, expectedBlockSize: expectedBlockSize,
+    baselineAlpha: baselineAlpha, trendClaim: trendClaim, levelClaim: levelClaim, doseClaim: doseClaim, displayForecast: displayForecast, permission: permission, productLabel: productLabel, isBaselineProduct: isBaselineProduct,
+    verdictLabel: verdictLabel, eventIndex: eventIndex, ruleFor: ruleFor, ruleText: ruleText, missingText: missingText
+  };
+  window.RCLFore6 = { version: "v6-port-1", CONST: C, FROZEN: FZ, forecast: forecast, core: core };
 })();
 </script>
 <!--END RCL6-->
@@ -1651,8 +2145,10 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
       L.forEach(function (p) { out += '<circle cx="' + r1(X(p.off)) + '" cy="' + r1(Y(p.share)) + '" r="3.5" class="m-ldot" data-mark="logged"/>'; });
     }
     if (F) {
-      var sx = X(0) + 5, pts = F.q50.map(function (v, j) { return [j === 0 ? sx : X(j), Y(v)]; });
-      var up = F.q90.map(function (v, j) { return [j === 0 ? sx : X(j), Y(v)]; }), dn = F.q10.map(function (v, j) { return [j === 0 ? sx : X(j), Y(v)]; }).reverse();
+      var sx = X(0) + 5, mid = X(4.5);
+      /* F.step: the model forecasts two 4-week blocks (weeks 1-4 and 5-8), so each is drawn flat across its weeks with one step at the block boundary; otherwise a value per week */
+      function path(a) { return F.step ? [[sx, Y(a[4])], [mid, Y(a[4])], [mid, Y(a[8])], [X(8), Y(a[8])]] : a.map(function (v, j) { return [j === 0 ? sx : X(j), Y(v)]; }); }
+      var pts = path(F.q50), up = path(F.q90), dn = path(F.q10).reverse();
       out += '<path d="' + up.concat(dn).map(function (p, j) { return (j ? "L" : "M") + r1(p[0]) + " " + r1(p[1]); }).join("") + 'Z" class="m-range" data-mark="range"/>';
       out += '<path d="' + pts.map(function (p, j) { return (j ? "L" : "M") + r1(p[0]) + " " + r1(p[1]); }).join("") + '" class="m-fline" data-mark="forecast"/>';
       out += txt(X(8) + 6, Y(F.q50[8]) + 4.5, pct(F.q50[8]) + "%", "val acc");
@@ -2886,7 +3382,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   window.RCLFore = Fore;
   var Viz = window.RCLViz, F6 = window.RCLFore6, C6 = window.RCL6_CONSTANTS;
   var NOW_MIN_LESSONS = C6.NOW_MIN_LESSONS, NOW_MIN_RATED = C6.NOW_MIN_RATED;
-  var V6 = { src: "real", demo: null, world: "rising", fix: null, cls: "all", vz: {}, mins: null, tipTimer: null, wkey: "" };
+  var V6 = { src: "real", demo: null, world: "rising", fix: null, cls: "all", vz: {}, mins: null, today: null, tipTimer: null, wkey: "" };
 
   /* ---------- school-rule events attach to the first session of each class on or after the event date (unchanged from v5) ---------- */
   function attachPol(entries, events) {
@@ -2934,20 +3430,29 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   }
   /* the demo must show a complete, readable forecast: every minimum met, every effect row and at least four subject-grade lines drawn, one subject short of lessons, and (rising world) a rising forecast */
   function demoChecks(entries, world) {
-    var M = lessonModel(entries), st = nowStats(M), f = F6.forecast(Fore.tableFromEntries(attachPol(entries, [])), {}), why = [];
-    if (!f.gate.usageOk) why.push("usage minimum"); if (!f.gate.mixOk) why.push("ratings minimum");
+    var M = lessonModel(entries), st = nowStats(M), f = F6.forecast(Fore.tableFromEntries(attachPol(entries, [])), { synthetic: true }), why = [];
+    if (!f.gate.usageOk) why.push("usage minimum (" + f.missing.text + ")"); if (!f.gate.mixOk) why.push("ratings minimum (" + f.missing.text + ")");
+    if (!f.usage || !f.mix) why.push("no forecast drawn");
     if (st.eff.some(function (r) { return r.need > 0; })) why.push("an effect row is short");
     if (st.groups.reduce(function (a, g) { return a + g.lines.filter(function (l) { return !l.need; }).length; }, 0) < 4) why.push("fewer than 4 subject-grade lines");
     if (!st.subjects.some(function (s) { return s.need > 0 && s.n > 0; })) why.push("no subject below the lesson minimum");
-    if (world === "rising" && !(f.usage && f.usage.direction === "rise")) why.push("forecast does not rise");
+    if (world === "rising" && !(M.tNow >= 0 && risingUse(M))) why.push("logged use does not rise");
     return why;
   }
+  /* the rising world must show a rising LOGGED series (the frozen forecast is a flat recent average, so the check is on the history it is drawn against) */
+  function risingUse(M) {
+    var a = [0, 0], b = [0, 0];
+    M.list.forEach(function (l) { var k = l.wk < 12 ? a : l.wk > M.tNow - 12 ? b : null; if (k) { k[0]++; if (l.stu) k[1]++; } });
+    return a[0] > 0 && b[0] > 0 && b[1] / b[0] - a[1] / a[0] >= 0.15;
+  }
   function genDemo(seed, world) {
+    var last = [];
     for (var i = 0; i < 40; i++) {
       var entries = genDemoOnce(seed + i, world), why = demoChecks(entries, world);
       if (!why.length) return { seed: seed + i, world: world, entries: entries, events: [] };
+      last = why;
     }
-    throw new Error("Demo generator could not meet its checks (seed " + seed + ", " + world + ")");
+    throw new Error("Demo generator could not meet its checks (seed " + seed + ", " + world + "): " + last.join("; "));
   }
   function makeDemo() { var t0 = performance.now(); V6.demo = genDemo(C6.DEMO_SEED, V6.world); V6.demo.ms = Math.round(performance.now() - t0); V6.cls = "all"; }
 
@@ -2958,7 +3463,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     var cats = ["helped", "same", "hindered", "helped"], k, w, d;
     if (name === "rich") return genDemo(C6.DEMO_SEED, "rising").entries;
     if (name === "empty") { add(0, 0, "Fix A", "Science", "9-12", "none"); add(0, 1, "Fix A", "Science", "9-12", "students", "half", "helped"); }
-    else if (name === "min") { for (w = 0; w < 4; w++) { for (d = 0; d < 5; d++) add(w, d, "Fix A", "Science", "9-12", "students", d % 2 ? "little" : "half", cats[(w + d) % 4]); add(w, 0, "Fix B", "Math", "6-8", "none"); add(w, 1, "Fix B", "Math", "6-8", "none"); } }
+    else if (name === "min") { for (w = 0; w < 4; w++) { for (d = 0; d < 2; d++) add(w, d, "Fix A", "Science", "9-12", "students", d % 2 ? "little" : "half", cats[(w + d) % 4]); add(w, 0, "Fix B", "Math", "6-8", "none"); } }   /* 4 weeks, 12 lessons, 8 ratings: all three frozen minimums (10 weeks, 15 lessons, 15 ratings) unmet */
     else if (name === "partial") { for (w = 0; w < 16; w++) { for (d = 0; d < 4; d++) { var ai = d === 0 || (w >= 8 && d < 3); add(w, d, "Fix A", "Science", "9-12", ai ? "students" : "none", ai ? (d === 0 ? "half" : "little") : null, d === 0 ? cats[w % 4] : null); } add(w, 4, "Fix A", "Science", "9-12", "students", "little", null); add(w, 0, "Fix B", "Math", "6-8", "none"); } }
     else if (name === "thresh") {
       var want = { little: 12, half: 10, most: 5 }, got = { little: 0, half: 0, most: 0 };
@@ -2985,7 +3490,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
       if (wk > tNow) tNow = wk;
       return { wk: wk, subject: e.subject, band: e.band, cname: e.cname, lv: lv, stu: stu, cat: cat };
     });
-    return { list: list, tNow: tNow };
+    return { list: list, tNow: tNow, ref: ref };
   }
   function ten(a, b) { return b ? Math.round(10 * a / b) : 0; }
   function nowStats(M) {
@@ -3088,50 +3593,56 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
 
   /* ---------- FORECAST screen ---------- */
   function allowed(v) { return v === "ADOPT" || v === "KEEP-EXPERIMENTAL"; }
-  function demoTag(vu, vi) {
-    if (!allowed(vu) || !allowed(vi)) return '<span class="tag warn illus">Illustration, model not validated</span>';
-    if (vu === "KEEP-EXPERIMENTAL" || vi === "KEEP-EXPERIMENTAL") return '<span class="tag warn illus">Experimental</span>';
-    return "";
+  function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
+  function tagHtml(t) { return t ? '<span class="tag warn illus">' + esc(capFirst(t)) + '</span>' : ""; }   // t comes from RCLFore6.forecast(...).tag
+  /* "today" for the staleness rule: the real date, except for canned fixtures (their own last lesson) and the RCLApp.setToday test hook */
+  function todayFor(sd) {
+    if (sd.synth) return null;
+    if (V6.today) return V6.today;
+    if (V6.fix) { var m = ""; V6.fix.forEach(function (e) { if (e.date > m) m = e.date; }); return m || TODAY; }
+    return TODAY;
   }
+  function nowWeekFor(sd, M) { var t = todayFor(sd); if (!t || !isFinite(M.ref)) return undefined; return Math.floor((mon(dn(t)) - M.ref) / 7); }
   function classList(entries) { var o = {}; entries.forEach(function (e) { if (e.cname) o[e.cname] = 1; }); return Object.keys(o).sort(); }
   function weekTag(off) { return off === 0 ? "Now" : String(off); }
   function viewForecast() {
     var sd = srcData(), classes = classList(sd.entries), V = C6.VERDICT, vu = V.use, vi = V.imp, cls = classes.indexOf(V6.cls) > -1 ? V6.cls : "all";
     var ents = cls === "all" ? sd.entries : sd.entries.filter(function (e) { return e.cname === cls; });
-    var M = lessonModel(ents), tNow = M.tNow, f = F6.forecast(Fore.tableFromEntries(attachPol(ents, sd.events)), { mins: V6.mins }), gate = f.gate;
+    var M = lessonModel(ents), tNow = M.tNow, f = F6.forecast(Fore.tableFromEntries(attachPol(ents, sd.events)), { mins: V6.mins, synthetic: sd.synth, nowWeek: nowWeekFor(sd, M), verdict: V }), gate = f.gate;
     var cwA = cardW("fa"), cwB = cardW("fb"); V6.wkey = [cardW("r"), cwA, cwB].join();
-    var allowU = sd.synth || allowed(vu), allowI = sd.synth || allowed(vi), state;
+    var allowU = f.show.use, allowI = f.show.imp, state;      /* RCLFore6 is the single gate: real data draws a forecast only for ADOPT / KEEP-EXPERIMENTAL with the minimum met and fresh */
     if (!sd.synth && !allowed(vu)) state = "F-HISTORY";
     else if (!gate.usageOk) state = "F-MIN";
-    else if (!gate.mixOk) state = "F-PARTIAL";
+    else if (!gate.mixOk && (sd.synth || allowed(vi))) state = "F-PARTIAL";
     else state = sd.synth ? "F-DEMO" : "F-RICH";
-    var tag = sd.synth ? demoTag(vu, vi) : (state === "F-RICH" || state === "F-PARTIAL") && (vu === "KEEP-EXPERIMENTAL" || vi === "KEEP-EXPERIMENTAL") ? '<span class="tag warn illus">Experimental</span>' : "";
+    var tag = tagHtml(f.tag);
     var sel = classes.length > 1 ? '<select class="vsel" id="v6cls" aria-label="Class" data-v6="cls"><option value="all"' + (cls === "all" ? " selected" : "") + '>All classes</option>' + classes.map(function (c) { return '<option value="' + esc(c) + '"' + (cls === c ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select>' : "";
     if (state === "F-MIN") {
       var g = gate, items = [{ key: "weeks", have: g.weeks.have, need: g.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: g.lessons.have, need: g.lessons.need, unit: "lessons", doneWord: "Lessons done" }, { key: "rated", have: g.rated.have, need: g.rated.need, unit: "ratings", doneWord: "Ratings done" }];
       var ghosts = '<div class="vgrid f">' + vzCard("ghost-a", "AI use", Viz.frameUse(cwA), "", { cls: "ghostcard" }) + vzCard("ghost-b", "How it may seem", HONEST_LINE + Viz.frameSeemed(cwB), "", { cls: "ghostcard" }) + '</div>';
-      return '<div class="stack" data-state="F-MIN">' + header(sd, tag, "Not enough data yet") + '<div class="vgrid mid"><section class="card stack-sm" data-chart="progress" aria-label="Data needed for a forecast"><p>Log lessons each week. Bars fill up.</p>' + Viz.progressRows(items) + (sd.synth ? "" : demoBtn()) + '</section></div>' + ghosts + '</div>';
+      var staleOnly = gate.stale && !f.missing.weeks && !f.missing.lessons;
+      return '<div class="stack" data-state="F-MIN">' + header(sd, tag, "Not enough data yet") + '<div class="vgrid mid"><section class="card stack-sm" data-chart="progress" data-reason="' + (staleOnly ? "stale" : "thin") + '" aria-label="Data needed for a forecast"><p>' + (staleOnly ? "Log a lesson this week or last week." : "Log lessons each week. Bars fill up.") + '</p>' + Viz.progressRows(items) + (sd.synth ? "" : demoBtn()) + (staleOnly && !sd.synth ? '<button class="btn quiet" data-a="tab" data-v="log">Log a lesson</button>' : "") + '</section></div>' + ghosts + '</div>';
     }
     // ---- chart A ----
     var by = {}; M.list.forEach(function (l) { var a = by[l.wk] || (by[l.wk] = { n: 0, y: 0 }); a.n++; if (l.stu) a.y++; });
     var logged = []; for (var w = Math.max(0, tNow - 11); w <= tNow; w++) if (by[w]) logged.push({ off: w - tNow, share: by[w].y / by[w].n, n: by[w].n, tip: (w === tNow ? "Now" : "Week " + (w - tNow)) + ": " + Math.round(100 * by[w].y / by[w].n) + "% of " + by[w].n + " lessons" });
     var fc = null, U = f.usage;
-    if (allowU && U) {
-      fc = { q10: U.q10, q50: U.q50, q90: U.q90, tips: {} };
-      [4, 8].forEach(function (k) { fc.tips[k] = "In " + k + " weeks: " + Math.round(100 * U.q50[k]) + "%, likely range " + Math.round(100 * U.q10[k]) + " to " + Math.round(100 * U.q90[k]) + "%"; });
+    if (allowU && U) {       /* two 4-week blocks, each drawn flat across its weeks: weeks 1 to 4 (h = 4) and weeks 5 to 8 (h = 8) */
+      fc = { q10: U.q10, q50: U.q50, q90: U.q90, step: true, tips: {} };
+      [[4, "Next 4 weeks", U.h4], [8, "Weeks 5 to 8", U.h8]].forEach(function (b) { fc.tips[b[0]] = b[1] + ": " + Math.round(100 * b[2].q50) + "%, likely range " + Math.round(100 * b[2].q10) + " to " + Math.round(100 * b[2].q90) + "%"; });
     }
     var latest = logged.length ? Math.round(100 * logged[logged.length - 1].share) : 0;
-    var aA = "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " Forecast: " + Math.round(100 * U.q50[8]) + " percent in 8 weeks, likely range " + Math.round(100 * U.q10[8]) + " to " + Math.round(100 * U.q90[8]) + " percent." : "") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
+    var aA = "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " " + capFirst(U.label) + ": " + Math.round(100 * U.h4.q50) + " percent over the next 4 weeks, likely range " + Math.round(100 * U.h4.q10) + " to " + Math.round(100 * U.h4.q90) + "; " + Math.round(100 * U.h8.q50) + " percent in weeks 5 to 8, likely range " + Math.round(100 * U.h8.q10) + " to " + Math.round(100 * U.h8.q90) + " percent." : "") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
     var svgA = Viz.svgUseForecast({ cw: cwA, logged: logged, fc: fc, aria: aA });
     var legA = Viz.legendFor(drawnKeys(svgA, "logged|forecast|range|now"), ["logged", "forecast", "range", "now"]);
     var rowsA = logged.map(function (p) { return [weekTag(p.off), Math.round(100 * p.share) + "%", "", "", ""]; });
-    if (fc) { if (rowsA.length) { var lr = rowsA[rowsA.length - 1]; lr[2] = Math.round(100 * fc.q50[0]) + "%"; lr[3] = Math.round(100 * fc.q10[0]) + "%"; lr[4] = Math.round(100 * fc.q90[0]) + "%"; } for (var k = 1; k <= 8; k++) rowsA.push(["+" + k, "", Math.round(100 * fc.q50[k]) + "%", Math.round(100 * fc.q10[k]) + "%", Math.round(100 * fc.q90[k]) + "%"]); }
-    var tA = Viz.tbl("AI use, share of lessons each week", ["Week", "Logged", "Forecast", "Range low", "Range high"], rowsA);
+    if (fc) for (var k = 1; k <= 8; k++) rowsA.push(["+" + k, "", Math.round(100 * fc.q50[k]) + "%", Math.round(100 * fc.q10[k]) + "%", Math.round(100 * fc.q90[k]) + "%"]);
+    var tA = Viz.tbl("AI use, share of lessons each week" + (fc ? ". Forecast: " + U.label + ", one value for weeks +1 to +4 and one for +5 to +8" : ""), ["Week", "Logged", "Forecast", "Range low", "Range high"], rowsA);
     var cardA = vzCard("use", "AI use", '<p class="vz-sub">Share of lessons each week</p>' + svgA + legA, tA);
     // ---- chart B ----
     var c8 = [0, 0, 0]; M.list.forEach(function (l) { if (l.wk > tNow - C6.LESSON_WINDOW && l.cat > -1) c8[l.cat]++; });
     var rated8 = c8[0] + c8[1] + c8[2], loggedLabel = "Logged", rowsB = [], tipsB = [];
-    var histOnly = !(allowI && f.mix && gate.mixOk);
+    var histOnly = !(allowI && f.mix);
     rowsB.push(rated8 >= NOW_MIN_RATED ? { label: loggedLabel, c: c8, tip: effTip(loggedLabel, c8) } : { label: loggedLabel, need: NOW_MIN_RATED - rated8 });
     if (!histOnly) {
       [["Next 4 weeks", f.mix.h4], ["Next 8 weeks", f.mix.h8]].forEach(function (r) { var m = r[1], c = [m.h, m.s, m.x]; rowsB.push({ label: r[0], c: c, tip: r[0] + ": " + Math.round(100 * m.h) + "% helped (likely " + Math.round(100 * m.help_q10) + " to " + Math.round(100 * m.help_q90) + "), " + Math.round(100 * m.s) + "% same, " + Math.round(100 * m.x) + "% got in the way" }); });
@@ -3143,11 +3654,14 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
       var aB = titleB + ". Impressions, not test scores. " + rowsB.map(function (r, i) { return r.need ? r.label + ": need " + r.need + " more lessons." : i === 0 ? r.label + ": " + pctS(r.c, 0) + " percent helped, " + pctS(r.c, 1) + " same, " + pctS(r.c, 2) + " got in the way." : r.label + ": " + pctS(r.c, 0) + ", " + pctS(r.c, 1) + ", " + pctS(r.c, 2) + "."; }).join(" ");
       var svgB = Viz.svgSeemed({ cw: cwB, rows: rowsB, title: titleB, aria: aB }), legB = Viz.legendFor(drawnKeys(svgB, "eh|es|ex"), ["eh", "es", "ex"]);
       var tB = Viz.tbl(titleB, ["Row", "Helped", "Same", "Got in the way", "Rated"], rowsB.map(function (r) { return r.need ? [r.label, "Need " + r.need + " more lessons", "", "", ""] : [r.label].concat([0, 1, 2].map(function (j) { return pctS(r.c, j) + "%"; })).concat([r.label === loggedLabel ? String(rated8) : ""]); }));
-      cardB = vzCard("seem", titleB, HONEST_LINE + legB + svgB, tB);
+      cardB = vzCard("seem", titleB, HONEST_LINE + legB + svgB, histOnly ? tB : tB.replace("</caption>", ". Forecast: " + esc(f.mix.label) + "</caption>"));
     }
     var head;
     if (state === "F-HISTORY") head = "No forecast yet";
-    else head = U.direction === "rise" ? "Next 4 weeks: AI use may rise." : U.direction === "fall" ? "Next 4 weeks: AI use may fall." : U.direction === "same" ? "Next 4 weeks: about the same." : "No clear change expected.";
+    else if (U && U.direction === "rise") head = "Next 4 weeks: AI use may rise.";            /* trend words only when the registered run enabled the trend claim (never for a baseline product) */
+    else if (U && U.direction === "fall") head = "Next 4 weeks: AI use may fall.";
+    else if (U && U.direction === "same") head = "Next 4 weeks: about the same.";
+    else head = capFirst(f.labels.use);                                                       // "Simple recent-average forecast": names what the chart shows, makes no claim
     var msg = state === "F-HISTORY" ? '<p class="vz-honest" data-msg="history">Not validated yet. Showing logged data only.</p>' : "";
     var after = state === "F-HISTORY" && !sd.synth ? demoBtn() : "";
     return '<div class="stack" data-state="' + state + '">' + header(sd, tag, head, sel) + msg + '<div class="vgrid f"><div class="col">' + cardA + '</div><div class="col">' + cardB + '</div></div>' + after + '</div>';
@@ -3183,7 +3697,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     render();
   }
   window.RCLApp = {
-    setVerdict: setVerdictHook, clearDemo: function () { V6.demo = null; V6.src = "real"; V6.cls = "all"; render(); }, setMins: function (m) { V6.mins = m || null; render(); },
+    setVerdict: setVerdictHook, clearDemo: function () { V6.demo = null; V6.src = "real"; V6.cls = "all"; render(); }, setMins: function (m) { V6.mins = m || null; render(); }, setToday: function (d) { V6.today = d || null; render(); },
     setDemoWorld: function (w) { V6.world = w === "null" ? "null" : "rising"; if (V6.demo) { makeDemo(); } render(); },
     useFixture: function (name) { V6.fix = name ? fixEntries(name) : null; V6.cls = "all"; if (V6.src === "demo") V6.src = "real"; render(); },
     v6: V6, srcData: srcData, state: function () { return D; }, attachPol: attachPol, validate: function () { return validate(); }, toCSV22: function () { return toCSV22(); }, toCSV: function () { return toCSV(); }, toCoreCSV: function () { return toCoreCSV(); },
