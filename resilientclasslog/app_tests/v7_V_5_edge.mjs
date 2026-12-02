@@ -22,7 +22,7 @@ L.note("E-edit", JSON.stringify(l0) === JSON.stringify(l1) && h0 !== h1 && /entr
 await L.tab(p, "history");
 const d0 = (await histList()).length; const topRow = (await histList())[0];
 const firstDel = () => p.locator("[data-a=del], [data-a=confirm]").filter({ hasText: /Delete|Tap again/ }).first();
-await firstDel().click(); await p.waitForTimeout(60);
+await firstDel().click(); await p.waitForTimeout(650);
 const lab1 = await firstDel().innerText(); const mid = (await L.txt(p)).match(/(\d+) entr/)[0];
 console.log("tap 1: button now reads:", JSON.stringify(lab1), "| count", mid);
 await L.shot(p, "E_delete_armed", false);
@@ -43,7 +43,7 @@ console.log("rules:", (await L.txt(p)).split("School AI rule changed")[1].slice(
 await L.tab(p, "resil"); const rr = await L.txt(p); console.log("Resilience with rule change (first 8 lines):", rr.split("\n").slice(0, 8).join(" | "));
 await L.tab(p, "setup");
 const de = p.locator("[data-a=delevent]"); console.log("delevent buttons", await de.count());
-await de.first().click(); await p.waitForTimeout(60); await p.locator("[data-a=delevent]").first().click(); await p.waitForTimeout(100);
+await de.first().click(); await p.waitForTimeout(650); await p.locator("[data-a=delevent]").first().click(); await p.waitForTimeout(100);
 console.log("rules after remove:", (await L.txt(p)).split("School AI rule changed")[1].slice(0, 220).replace(/\n/g, " | "));
 // (d) future dates + Insights ranges
 await L.setDay(p, "2026-12-20"); await L.logSession(p, { cls: "P1 Math", use: "students", int: "half", comp: "helped" });   // Dec 20 entry
@@ -59,7 +59,7 @@ await L.tab(p, "setup"); await p.click("[data-a=exportjson]"); await p.waitForTi
 const backup = await p.inputValue("#exportBox"); const J = JSON.parse(backup);
 console.log("backup keys", Object.keys(J), "entries", (J.entries || (J.data && J.data.entries) || []).length);
 const ents = J.entries || J.data.entries; for (let i = 0; i < 3; i++) { delete ents[i].band; delete ents[i].subject; }
-await p.fill("#restoreBox", JSON.stringify(J)); await p.click("[data-a=restore]"); await p.waitForTimeout(60); await p.click("[data-a=restore]"); await p.waitForTimeout(150);
+await p.fill("#restoreBox", JSON.stringify(J)); await p.click("[data-a=restore]"); await p.waitForTimeout(650); await p.click("[data-a=restore]"); await p.waitForTimeout(150);
 console.log("TOAST/restore:", await p.evaluate(() => document.getElementById("toastHost").innerText));
 await L.tab(p, "history"); console.log("HISTORY:", (await L.txt(p)).match(/(\d+) entr/)[0]);
 await L.tab(p, "resil"); const rt = await L.txt(p); console.log("RESIL notice:", (rt.match(/[^\n]*no grade or subject[^\n]*/) || ["(none)"])[0], "| words", L.words(rt));

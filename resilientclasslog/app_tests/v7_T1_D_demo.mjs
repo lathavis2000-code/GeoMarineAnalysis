@@ -186,7 +186,7 @@ await gen({ classrooms: 6, weeks: 40, seed: 7050, world: "rising" }); const hc =
 check("D6 clear demo: back to My data on every tab", (await L.attr(p, "#app", "data-src")) === "mine" && !(await p.$(".synbanner")) && !(await p.$("#demoStats")), "demo gone");
 for (const t of ["history", "insights", "resil", "fore"]) { await L.tab(p, t); check("D6 after clear demo no ribbon on " + t, !(await p.$(".synbanner")), "ribbon gone"); }
 await p.click("[data-a=undodemo]").catch(() => { }); await L.tab(p, "setup"); check("D6 Undo restores the same demo", (await stats())?.hash === hc, "hash after undo");
-await p.click("[data-a=confirm][data-v=wipe]"); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60);
+await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(650); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60);
 check("D6 Clear all removes the demo too", !(await p.$("#demoStats")) && (await L.attr(p, "#app", "data-src")) === "mine", "demo gone after clear all");
 check("D6 no console errors", errs.length === 0, errs.join("|")); check("D6 no network", net.length === 0, net.join("|"));
 console.log("total ms", Date.now() - T0);

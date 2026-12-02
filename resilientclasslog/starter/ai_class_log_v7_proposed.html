@@ -2742,11 +2742,11 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
   var toastTimer = null;
   function toast(msg, withUndo) {
     var host = document.getElementById("toastHost");
-    host.innerHTML = '<div class="toast"><span>' + esc(msg) + '</span>' + (withUndo ? '<button data-a="' + (withUndo === "demo" ? "undodemo" : "undo") + '">Undo</button>' : "") + '</div>';
+    host.innerHTML = '<div class="toast"><span>' + esc(msg) + '</span>' + (withUndo ? '<button data-a="' + (withUndo === "demo" ? "undodemo" : withUndo === "wipe" ? "undowipe" : "undo") + '">Undo</button>' : "") + '</div>';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(clearToast, 6000);
   }
-  function clearToast() { document.getElementById("toastHost").innerHTML = ""; S.demoUndo = null; }
+  function clearToast() { document.getElementById("toastHost").innerHTML = ""; S.demoUndo = null; S.wipeUndo = null; }
 
   /* ---------- HISTORY view ---------- */
   function entrySummary(e) {
@@ -4045,13 +4045,19 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     if (ui) toast("Demo data cleared. Showing My data.", "demo");
   }
   function wipeAll() {
+    var keep = { d: JSON.parse(JSON.stringify(D)), demo: DS.demo, form: DS.form, source: DS.source };     /* fix round 2 (verify 35 D1): Clear all keeps what it removed for the 6 s of an Undo */
     D = { v: 5, classes: [], entries: [], events: [], hintSeen: true }; writeStore(true);
     try { corruptKeys().forEach(function (k) { localStorage.removeItem(k); }); } catch (ce) { /* ignore */ }
     DS.demo = null; DS.source = "mine"; V6.fix = null; V6.cls = "all"; V6.trend = false;
     DS.form = { classrooms: String(DEMO_DEFAULT.classrooms), weeks: String(DEMO_DEFAULT.weeks), seed: String(DEMO_DEFAULT.seed), world: DEMO_DEFAULT.world };   /* design C6: the old demo is gone, the Demo switch starts from the defaults (fix log 34, T3-02) */
     S.range = "30"; S.classId = null; S.date = TODAY; S.exportText = ""; S.exportLabel = ""; S.restoreText = ""; S.issues = null; S.newName = ""; S.newBand = ""; S.newSubj = ""; S.evDate = "";
     S.undo = null; S.confirm = null; S.sbText = ""; S.demoErr = ""; S.demoUndo = null; S.histN = 200; S.prompt = false; lostNote = ""; migrated = false; notice = "";
-    clearTimeout(confirmTimer); hideTip(); clearToast(); DER = {}; loadForm(); bump(); toast("All data cleared.", false);
+    clearTimeout(confirmTimer); hideTip(); clearToast(); DER = {}; loadForm(); bump(); toast("All data cleared.", "wipe"); S.wipeUndo = keep;
+  }
+  function undoWipe() {
+    var u = S.wipeUndo; if (!u) return;
+    D = u.d; writeStore(true); DS.demo = u.demo; DS.form = u.form; DS.source = u.demo ? u.source : "mine";
+    S.classId = null; pickDefaultClass(); loadForm(); DER = {}; bump(); clearToast(); toast("Data restored.", false);
   }
   if (testMode()) window.RCLApp = {
     setVerdict: setVerdictHook, clearDemo: function () { clearDemo(false); render(); }, setMins: function (m) { V6.mins = m || null; bump(); render(); }, setToday: function (d) { V6.today = d || null; bump(); render(); },
@@ -4120,15 +4126,20 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
   function setDate(d) { S.date = d; S.classId = null; pickDefaultClass(); }
 
   var confirmTimer = null;
-  function armConfirm(key) { S.confirm = key; clearTimeout(confirmTimer); confirmTimer = setTimeout(function () { S.confirm = null; render(); }, 4000); }
+  /* fix round 2 (verify 35 D1, D2): a quick double tap must not do what two deliberate taps do. The second tap of a two-tap button counts only
+     TAP_GAP ms or more after the first; a faster one is ignored and the button stays armed. Likewise a tap that lands within TAP_GAP of an Undo is dropped. */
+  var TAP_GAP = 600, armedAt = 0, undoAt = 0;
+  function secondTap(key) { if (S.confirm !== key) { armConfirm(key); return false; } return Date.now() - armedAt >= TAP_GAP; }
+  function armConfirm(key) { armedAt = Date.now(); S.confirm = key; clearTimeout(confirmTimer); confirmTimer = setTimeout(function () { S.confirm = null; render(); }, 4000); }
 
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-a]"); if (!el) return;
     var a = el.getAttribute("data-a"), v = el.getAttribute("data-v");
     if (S.busy && a !== "tab") return;          /* a big demo is being made: only the tabs answer */
+    if (a === "democlear" && Date.now() - undoAt < TAP_GAP) return;   /* the second half of a double tap on Undo lands on the button under the toast (D2) */
     if (a !== "confirm" && a !== "del" && a !== "restore" && a !== "delevent") S.confirm = null;   /* every two-tap button must be listed here, or its second tap finds the state already reset (fix log 34, T2-1) */
     if (DS.source === "demo") {          /* v7: Log is read-only and "My data" is untouchable while Demo is the source; only these commands work */
-      var DEMO_OK = { tab: 1, src: 1, demogen: 1, demoseed: 1, democlear: 1, undodemo: 1, vztab: 1, range: 1, confirm: 1, trend: 1, histmore: 1, sbcopytext: 1, sbcopycsv: 1 };
+      var DEMO_OK = { tab: 1, src: 1, demogen: 1, demoseed: 1, democlear: 1, undodemo: 1, undowipe: 1, vztab: 1, range: 1, confirm: 1, trend: 1, histmore: 1, sbcopytext: 1, sbcopycsv: 1 };
       if (!DEMO_OK[a] || (a === "confirm" && v !== "wipe")) return;
     }
     switch (a) {
@@ -4144,12 +4155,13 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       case "res": form.res = form.res === v ? null : v; if (!form.res) form.rb = null; break;
       case "rb": form.rb = form.rb === v ? null : v; break;
       case "addevent": addEvent(v); return;
-      case "delevent": if (S.confirm === "delev:" + v) { D.events = (D.events || []).filter(function (x) { return x.id !== v; }); S.confirm = null; writeStore(); toast("Rule change removed", false); } else armConfirm("delev:" + v); break;
+      case "delevent": if (secondTap("delev:" + v)) { D.events = (D.events || []).filter(function (x) { return x.id !== v; }); S.confirm = null; writeStore(); toast("Rule change removed", false); } break;
       case "exportcsv5": if (!gate()) { S.exportText = ""; break; } copyOut(toCSV22(), "v5 extended CSV (22 columns: the original 11, then session_id, task_type, arr_tags, assessment_mode, concern_resolved, tool_problem, schema_version v5-proposed-1, then ai_intensity, result_vs_usual, result_basis, policy_change). The research loader accepts 11, 18 or 22 columns."); return;
       case "demogen": demoGenerateFromForm(false); break;
       case "demoseed": demoGenerateFromForm(true); break;
       case "democlear": clearDemo(true); break;
-      case "undodemo": if (S.demoUndo) { var up = S.demoUndo; S.demoUndo = null; installDemo(up.demo, up.params); clearToast(); } break;
+      case "undowipe": undoAt = Date.now(); undoWipe(); break;
+      case "undodemo": undoAt = Date.now(); if (S.demoUndo) { var up = S.demoUndo; S.demoUndo = null; installDemo(up.demo, up.params); clearToast(); } break;
       case "src": setSource(v); break;
       case "trend": V6.trend = !V6.trend; DS.ver++; break;      /* no data changed: the memo (forecast and trend numbers) is kept, the toggle only redraws */
       case "histmore": S.histN += 200; break;
@@ -4175,15 +4187,14 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       case "range": S.range = v; break;
       case "edit": var e = D.entries.filter(function (x) { return x.id === v; })[0]; if (e) { S.date = e.date; S.classId = e.classId; if (!classById(e.classId)) { S.classId = null; } loadForm(e.sid); S.tab = "log"; window.scrollTo(0, 0); } break;
       case "del":
-        if (S.confirm === "del:" + v) { D.entries = D.entries.filter(function (x) { return x.id !== v; }); S.confirm = null; writeStore(); pickDefaultClass(); toast("Entry deleted", false); }
-        else armConfirm("del:" + v);
+        if (secondTap("del:" + v)) { D.entries = D.entries.filter(function (x) { return x.id !== v; }); S.confirm = null; writeStore(); pickDefaultClass(); toast("Entry deleted", false); }
         break;
       case "confirm":
-        if (S.confirm === v) {
+        if (secondTap(v)) {
           S.confirm = null;
           if (v === "wipe") wipeAll();
           else if (v.indexOf("delc:") === 0) { var id = v.slice(5); D.classes = D.classes.filter(function (c) { return c.id !== id; }); writeStore(); if (S.classId === id) S.classId = null; pickDefaultClass(); toast("Class removed. Past entries are kept.", false); }
-        } else armConfirm(v);
+        }
         break;
       case "addclass":
         var nm = document.getElementById("newName").value.trim();
@@ -4199,8 +4210,8 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
         var obj = null;
         try { obj = clean(JSON.parse(S.restoreText)); } catch (err) { obj = null; }
         if (!obj) { S.confirm = null; toast("That does not look like a backup from this app", false); }
-        else if (S.confirm === "restore") { D = obj; D.hintSeen = true; writeStore(true); S.confirm = null; S.restoreText = ""; S.exportText = ""; S.undo = null; S.classId = null; pickDefaultClass(); toast("Backup restored", false); }
-        else { armConfirm("restore"); toast("Tap Restore again to replace your current data", false); }
+        else if (S.confirm !== "restore") { armConfirm("restore"); toast("Tap Restore again to replace your current data", false); }
+        else if (secondTap("restore")) { D = obj; D.hintSeen = true; writeStore(true); S.confirm = null; S.restoreText = ""; S.exportText = ""; S.undo = null; S.classId = null; pickDefaultClass(); toast("Backup restored", false); }
         break;
     }
     render();

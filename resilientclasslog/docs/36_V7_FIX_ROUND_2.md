@@ -33,6 +33,14 @@ F-RICH 45 (was 45), F-RICH-trend 44 (45), F-DEMO 52 (49), F-DEMO-trend 49 (50), 
 
 v7_fix2_caption 92/0 (new), v7_T3_words_shots 394/0, v7_smoke 109/0, v7_fix_trend 52/0, v7_fix_misc 52/0, v7_T1_A_log_forecast 711/0. v7_T3_trendcolour 12/2: the same two colour-blind contrast failures on the unchanged file (pre-existing, not touched here).
 
+## Part 2: double taps (D1 MAJOR, D2)
+
+Cause: every two-tap button (Delete, Remove class, Remove rule change, Restore backup, Clear all data) armed on tap 1 and acted on tap 2 with no minimum gap, so the two clicks of a double tap were tap 1 and tap 2.
+
+Fix (`secondTap`, `TAP_GAP` = 600 ms, next to `armConfirm`): tap 2 counts only 600 ms or more after tap 1; a faster one is ignored and the button stays armed ("Tap again..."), so a deliberate second tap still works. Clear all now keeps what it removed (data, demo, demo form, source) for the 6 s of an Undo toast; Undo writes it back to storage (survives a reload). D2: a tap on "Clear demo data" within 600 ms of Undo is dropped, so a double tap on Undo restores the demo once.
+
+New `app_tests/v7_fix2_taps.mjs` (real double clicks): 16/0 on the new file; on the old file it fails at the first check (a double tap on Clear all wiped 20 entries). Twelve older suites tapped twice with no pause, which is now a double tap: each such pair got a 650 ms wait between the taps (no assertion changed), and `v7_smoke` waits 650 ms after Undo before Clear demo. All green: T1_A 711, T1_B 947, T1_D 1263, T2_A 1575, T2_B 552, T2_E 2182, T2_H 644, T3_commands 1613, T3_edge 1348, smoke 109, fix_misc 52, fix_trend 52, T3_words 394, fix2_caption 92. `v7_V_5_edge` / `v7_V_6_taps` are print-only probes whose own checks compare "20 entr" with "20 entries" and so never pass; their printed output shows the double taps now remove nothing.
+
 ## Not in this round
 
-D1 (double tap on Clear all / Remove class / Delete executes) and D2 (double tap on Undo) from doc 35 are still open; doc 35 asks for D1 before real teachers. D4, D5, D6, D8 (ratings panel has no trend cue), D9, D10 also open.
+Delete still has no Undo (two deliberate taps are needed). D4, D5, D6, D8 (ratings panel has no trend cue), D9, D10 from doc 35 are open.

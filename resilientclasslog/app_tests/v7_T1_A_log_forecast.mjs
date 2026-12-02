@@ -136,7 +136,7 @@ async function runWorld(world) {
   r = await compare(p, id("after edit to No AI"), logged, nowIso);
   check(id("edit: total unchanged"), r.fr.total === before.total + 1, `total ${r.fr.total}`);
   // delete newest (two taps)
-  await L.tab(p, "history"); const hv = await L.ver(p); const d1 = p.locator("[data-entry]").first().locator("[data-a=del]"); await d1.click(); const vm = await L.ver(p); await d1.click(); await p.waitForTimeout(40);
+  await L.tab(p, "history"); const hv = await L.ver(p); const d1 = p.locator("[data-entry]").first().locator("[data-a=del]"); await d1.click(); const vm = await L.ver(p); await p.waitForTimeout(650); await d1.click(); await p.waitForTimeout(40);
   logged.pop(); check(id("delete arm does not bump ver"), vm === hv, `ver ${hv} -> ${vm} after first tap`); check(id("delete bumps ver"), (await L.ver(p)) > vm, "ver bumps on delete");
   r = await compare(p, id("after delete"), logged, nowIso);
   check(id("delete: back to original totals"), r.fr.total === before.total && r.fr.loggedLessons === before.loggedLessons && JSON.stringify(r.fr.fc4) === JSON.stringify(before.fc4), `total ${r.fr.total} vs ${before.total}; fc4 ${r.fr.fc4} vs ${before.fc4}`);

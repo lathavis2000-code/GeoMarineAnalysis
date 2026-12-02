@@ -91,7 +91,7 @@ for (const [today, seed] of [["2026-06-15", 11], ["2026-06-14", 12], ["2026-03-0
   const st = (await T.stored(p)).entries, nw = st.find(e => !ents.some(x => x.id === e.id)); model.push(nw);
   await T.checkInsights(p, model, today, "B4 after add"); ok((await T.ver(p)) > v0, "B4 ver");
   // delete it again from History
-  await tab(p, "history"); await p.locator(".card.entry").first().locator("[data-a=del]").click(); await p.locator(".card.entry").first().locator("[data-a=del]").click(); await p.waitForTimeout(50);
+  await tab(p, "history"); await p.locator(".card.entry").first().locator("[data-a=del]").click(); await p.waitForTimeout(650); await p.locator(".card.entry").first().locator("[data-a=del]").click(); await p.waitForTimeout(50);
   const top = model.sort((a, b) => b.ts - a.ts).shift(); // newest entry (the one just added) is first in History
   const hh = await T.readHistory(p); ok(hh.total === model.length, `B4 History after delete ${hh.total} vs ${model.length}`);
   await T.checkInsights(p, model, today, "B4 after delete");
