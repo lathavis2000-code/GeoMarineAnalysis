@@ -1,0 +1,11 @@
+{
+ "pass": 1724,
+ "fail": 1,
+ "fails": [
+  "E9 counts agree across tabs with unclassified entries: 174/174/162/162"
+ ],
+ "notes": [
+  "E4 rename: entries keep the old class name snapshot (History shows 'P1 Science' for old entries)",
+  "E9 12 entries with empty band or subject: History 174, Insights 174, Resilience lessons 162, Forecast lessons 162"
+ ]
+}

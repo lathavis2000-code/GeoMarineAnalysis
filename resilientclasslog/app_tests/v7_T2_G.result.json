@@ -1,0 +1,11 @@
+{
+ "pass": 176,
+ "fail": 0,
+ "fails": [],
+ "notes": [
+  "G4 pager rows after switching to My data: 196 of 196 (was 600 in demo)",
+  "G4 pager rows after switching back to demo: 200 of 10041",
+  "G6 1x12 s1: 52 sessions, Resilience R-DEMO (36 in window), Forecast F-PARTIAL",
+  "G6 1x12 s2: 48 sessions, Resilience R-DEMO (34 in window), Forecast F-DEMO"
+ ]
+}

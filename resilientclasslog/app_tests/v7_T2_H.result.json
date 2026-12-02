@@ -1,0 +1,20 @@
+{
+ "pass": 448,
+ "fail": 2,
+ "fails": [
+  "H2 rule removed",
+  "H3 v2 entries copied (0 of 233)"
+ ],
+ "notes": [
+  "H2 Forecast after rule change: F-RICH fc4 0.2833,0.4167,0.5667",
+  "H6 generate 400x60 + render Setup: 528 ms",
+  "H6 first open history: 104 ms",
+  "H6 first open insights: 112 ms",
+  "H6 first open resil: 119 ms",
+  "H6 first open fore: 403 ms",
+  "H6 first open log: 62 ms",
+  "H6 Show 200 more at 100k rows: 143 ms",
+  "H6 switch back to My data + History: 101 ms",
+  "H6 JS heap after 400x60: NaN MB"
+ ]
+}

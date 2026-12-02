@@ -1,0 +1,9 @@
+{
+ "pass": 548,
+ "fail": 0,
+ "fails": [],
+ "notes": [
+  "future-dated entry 2026-06-18 (today 2026-06-17) is COUNTED in Insights 7",
+  "future-dated entry 2026-06-24 (today 2026-06-17) is COUNTED in Insights 30"
+ ]
+}
