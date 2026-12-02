@@ -1402,11 +1402,12 @@ var RCLFore = (function () {
 <!--BEGIN RCL6-->
 <script id="rcl6-registered">
 /* ===== REGISTERED RUN RESULTS: the ONLY block to edit when the registered run (docs/20b section 14, docs/26) has been analysed. =====
-   VERDICT per target: "ADOPT" | "KEEP-EXPERIMENTAL" | "DROP-FORECAST"; null = not registered yet (REAL data shows history only; the demo carries the tag "Illustration, model not validated").
-   use = V-USE (chart A), imp = V-IMP (chart B), heavy = V-HEAVY (not drawn by the screens). One verdict per target applies to both horizons (the registered verdicts are per target and horizon; set the weaker one).
+   VERDICT per target AND horizon: { h4, h8 }, each "ADOPT" | "KEEP-EXPERIMENTAL" | "DROP-FORECAST"; null = not registered (REAL data shows history only; the demo carries the tag "Illustration, model not validated").
+   use = V-USE (chart A), imp = V-IMP (chart B), heavy = V-HEAVY (not drawn by the screens). Real data draws a horizon only if ITS verdict is ADOPT / KEEP-EXPERIMENTAL and ITS gate passes; h8 is never drawn without h4 (20b horizon_ok).
+   Registered run (docs/26 section 1): V-USE h4 KEEP-EXPERIMENTAL (baseline product), h8 DROP-FORECAST; V-IMP h4 and h8 KEEP-EXPERIMENTAL; V-HEAVY h4 and h8 DROP-FORECAST.
    CLAIMS_ENABLED: claim words (trend, level, dose) per target; stay false unless the registered run enabled them AND the verdict is ADOPT (a baseline product such as F6 can never be ADOPT). */
 window.RCL6_REGISTERED = {
-  VERDICT: { use: "DROP-FORECAST", imp: "KEEP-EXPERIMENTAL", heavy: "DROP-FORECAST" },
+  VERDICT: { use: { h4: "KEEP-EXPERIMENTAL", h8: "DROP-FORECAST" }, imp: { h4: "KEEP-EXPERIMENTAL", h8: "KEEP-EXPERIMENTAL" }, heavy: { h4: "DROP-FORECAST", h8: "DROP-FORECAST" } },
   CLAIMS_ENABLED: { "V-USE|trend": false, "V-IMP|level": false, "V-IMP|dose": false }
 };
 </script>
@@ -1891,9 +1892,17 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
   /* ------------------------------------------------------------------ the entry point the Forecast screen draws from */
   function forecast(table, opts) {
     opts = opts || {};
-    var V = opts.verdict || C.VERDICT, verdict = { use: V.use == null ? null : V.use, imp: V.imp == null ? null : V.imp, heavy: V.heavy == null ? null : V.heavy };
-    /* 23-09: a baseline product (F6) can never be ADOPT (docs/20b 15.5): ADOPT is clamped to KEEP-EXPERIMENTAL for it, so the ribbon follows the product, not the verdict */
-    ["use", "imp", "heavy"].forEach(function (k) { var tg = FZ.targets[{ use: "V-USE", imp: "V-IMP", heavy: "V-HEAVY" }[k]]; if (verdict[k] === "ADOPT" && tg && isBaselineProduct(tg.model, tg.params)) verdict[k] = "KEEP-EXPERIMENTAL"; });
+    var V = opts.verdict || C.VERDICT;
+    /* v6 post-run: a verdict is per target AND horizon, { h4, h8 }; a plain string (or null) applies to both horizons (older callers and tests).
+       Rules: ADOPT is clamped to KEEP-EXPERIMENTAL for a baseline product (23-09); h = 8 is never shown unless h = 4 is shown (20b horizon_ok), so h8 is
+       lowered to what h4 allows (h4 not ADOPT/KEEP: h8 takes h4's value; h4 KEEP and h8 ADOPT: h8 KEEP). */
+    function perH(v) { if (v != null && typeof v === "object") return { h4: v.h4 == null ? null : v.h4, h8: v.h8 == null ? null : v.h8 }; return { h4: v == null ? null : v, h8: v == null ? null : v }; }
+    var verdict = { use: perH(V.use), imp: perH(V.imp), heavy: perH(V.heavy) };
+    ["use", "imp", "heavy"].forEach(function (k) {
+      var tg = FZ.targets[{ use: "V-USE", imp: "V-IMP", heavy: "V-HEAVY" }[k]], x = verdict[k];
+      ["h4", "h8"].forEach(function (h) { if (x[h] === "ADOPT" && tg && isBaselineProduct(tg.model, tg.params)) x[h] = "KEEP-EXPERIMENTAL"; });
+      if (!allowed(x.h4)) x.h8 = x.h4; else if (x.h4 === "KEEP-EXPERIMENTAL" && x.h8 === "ADOPT") x.h8 = "KEEP-EXPERIMENTAL";
+    });
     var synthetic = !!opts.synthetic, mins = opts.mins || null, rule = FZ.rule;
     var maxW = -1; (table || []).forEach(function (r) { if (r.week > maxW) maxW = r.week; });
     var tNow = Math.max(maxW, opts.nowWeek != null ? opts.nowWeek : -1), o = tNow + 1;
@@ -1907,60 +1916,64 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     var rules = {}; TARGETS.forEach(function (t) { rules[t] = {}; [4, 8].forEach(function (h) { var r = need(t, h); if (r) rules[t][h] = r; }); });
     var P = pooled(S.A, S.T), vU = dataVolume(P, S.T, Math.max(o, 0), "V-USE"), vI = dataVolume(P, S.T, Math.max(o, 0), "V-IMP");
     function gateOf(target) {
-      var okAll = true, never = false, prog = null;
+      var okAll = true, never = false, prog = null, byH = {};
       [4, 8].forEach(function (h) {
-        var r = rules[target][h]; if (!r) { never = true; okAll = false; return; }
-        var u = unlocked(P, S.T, o, target, h, rules); okAll = okAll && u.ok; prog = prog || u.progress;
+        var r = rules[target][h]; if (!r) { never = true; okAll = false; byH["h" + h] = false; return; }
+        var u = unlocked(P, S.T, o, target, h, rules); okAll = okAll && u.ok; prog = prog || u.progress; byH["h" + h] = !!u.ok;
       });
-      return { ok: okAll, never: never };
+      return { ok: okAll, never: never, h4: byH.h4, h8: byH.h8 };
     }
     function maxNeed(target, key) { var m = null; [4, 8].forEach(function (h) { var r = rules[target][h]; if (r && r[key] != null) m = m == null ? r[key] : Math.max(m, r[key]); }); return m; }
     var gU = o > 0 ? gateOf("V-USE") : { ok: false }, gI = o > 0 ? gateOf("V-IMP") : { ok: false };
     var needW = Math.max(maxNeed("V-USE", "W") || 0, maxNeed("V-IMP", "W") || 0), needL = Math.max(maxNeed("V-USE", "S8") || 0, maxNeed("V-IMP", "S8") || 0), needR = maxNeed("V-IMP", "R12") || 0;
     out.gate = { weeks: { have: vU.W, need: needW }, lessons: { have: vU.S8, need: needL, window: C.LESSON_WINDOW }, rated: { have: vI.R12, need: needR, window: C.RATED_WINDOW },
-      usageOk: !!gU.ok, mixOk: !!gI.ok, fresh: vU.F, stale: !vU.F, neverUse: !!gU.never, neverImp: !!gI.never };
+      usageOk: !!gU.ok, mixOk: !!gI.ok, useH: { h4: !!gU.h4, h8: !!gU.h8 }, mixH: { h4: !!gI.h4, h8: !!gI.h8 }, fresh: vU.F, stale: !vU.F, neverUse: !!gU.never, neverImp: !!gI.never };
     /* 23-15: the device date is behind the data (opts.clockBehind, real data only): not fresh, reason "clock" */
-    if (opts.clockBehind && !synthetic) { out.gate.usageOk = false; out.gate.mixOk = false; out.gate.fresh = false; out.gate.stale = true; out.gate.clock = true; vU = Object.assign({}, vU, { F: false }); }
+    if (opts.clockBehind && !synthetic) { out.gate.usageOk = false; out.gate.mixOk = false; out.gate.useH = { h4: false, h8: false }; out.gate.mixH = { h4: false, h8: false }; out.gate.fresh = false; out.gate.stale = true; out.gate.clock = true; vU = Object.assign({}, vU, { F: false }); }
     out.missing = { weeks: Math.max(0, needW - vU.W), lessons: Math.max(0, needL - vU.S8), rated: Math.max(0, needR - vI.R12), stale: !vU.F, clock: !!out.gate.clock };
     out.missing.text = missingText(out.missing) + (!vU.F ? (missingText(out.missing) ? "; " : "") + "log a lesson this week or last week" : "");
     out.rule = { use: ruleText("V-USE", 4), imp: ruleText("V-IMP", 4) };
     out.labels = { use: productLabel(FZ.targets["V-USE"].params, FZ.targets["V-USE"].model), imp: productLabel(FZ.targets["V-IMP"].params, FZ.targets["V-IMP"].model) };
     out.verdict = verdict;
-    var show = { use: o > 0 && (synthetic ? true : allowed(verdict.use) && out.gate.usageOk), imp: o > 0 && (synthetic ? true : allowed(verdict.imp) && out.gate.mixOk) };
-    if (synthetic && o <= 0) show.use = show.imp = false;
-    out.show = show;
+    /* shown per horizon: real data needs the verdict of THAT horizon to be ADOPT / KEEP-EXPERIMENTAL and that horizon's gate; the demo always shows both */
+    function shownH(target, vv, g) { var r = {}; ["h4", "h8"].forEach(function (h) { r[h] = o > 0 && (synthetic ? true : allowed(vv[h]) && !!g[h]); }); if (!r.h4) r.h8 = false; return r; }
+    var showH = { use: shownH("V-USE", verdict.use, out.gate.useH), imp: shownH("V-IMP", verdict.imp, out.gate.mixH) };
+    var show = { use: showH.use.h4, imp: showH.imp.h4 };
+    out.show = show; out.showH = showH;
     var tag = "";
-    if (synthetic) tag = !allowed(verdict.use) || !allowed(verdict.imp) ? "illustration, model not validated" : (verdict.use === "KEEP-EXPERIMENTAL" || verdict.imp === "KEEP-EXPERIMENTAL" ? "experimental" : "");
-    else tag = (show.use && verdict.use === "KEEP-EXPERIMENTAL") || (show.imp && verdict.imp === "KEEP-EXPERIMENTAL") ? "experimental" : "";
+    function anyKeep(vv) { return vv.h4 === "KEEP-EXPERIMENTAL" || vv.h8 === "KEEP-EXPERIMENTAL"; }
+    function keepShown(vv, sh) { return (sh.h4 && vv.h4 === "KEEP-EXPERIMENTAL") || (sh.h8 && vv.h8 === "KEEP-EXPERIMENTAL"); }
+    if (synthetic) tag = !allowed(verdict.use.h4) || !allowed(verdict.use.h8) || !allowed(verdict.imp.h4) || !allowed(verdict.imp.h8) ? "illustration, model not validated" : (anyKeep(verdict.use) || anyKeep(verdict.imp) ? "experimental" : "");
+    else tag = keepShown(verdict.use, showH.use) || keepShown(verdict.imp, showH.imp) ? "experimental" : "";
     out.tag = tag;
-    out.verdictLabel = { use: verdictLabel(verdict.use, FZ.targets["V-USE"].model), imp: verdictLabel(verdict.imp, FZ.targets["V-IMP"].model) };
+    out.verdictLabel = { use: { h4: verdictLabel(verdict.use.h4, FZ.targets["V-USE"].model), h8: verdictLabel(verdict.use.h8, FZ.targets["V-USE"].model) }, imp: { h4: verdictLabel(verdict.imp.h4, FZ.targets["V-IMP"].model), h8: verdictLabel(verdict.imp.h8, FZ.targets["V-IMP"].model) } };
     out.usage = null; out.mix = null; out.claims = { use: null, imp: null, level: null, dose: null };
-    if (show.use) {
-      var d4 = displayForecast(S, o, "V-USE", 4, synthetic ? verdict.use : verdict.use, { synthetic: synthetic, rule: rules }), d8 = displayForecast(S, o, "V-USE", 8, verdict.use, { synthetic: synthetic, rule: rules });
-      if (d4 && d8) {
-        var q10 = [], q50 = [], q90 = [], k;
-        for (k = 0; k <= 8; k++) { var d = k <= 4 ? d4 : d8; q10.push(d.band[0]); q50.push(d.band[1]); q90.push(d.band[2]); }
-        out.usage = { weeks: [0, 1, 2, 3, 4, 5, 6, 7, 8], q10: q10, q50: q50, q90: q90, step: true, label: d4.label, baselineProduct: d4.baseline_product,
-          h4: { q10: d4.band[0], q50: d4.band[1], q90: d4.band[2], mean: d4.mean, n_exp: d4.n_exp }, h8: { q10: d8.band[0], q50: d8.band[1], q90: d8.band[2], mean: d8.mean, n_exp: d8.n_exp }, direction: null };
+    if (showH.use.h4) {
+      var d4 = displayForecast(S, o, "V-USE", 4, verdict.use.h4, { synthetic: synthetic, rule: rules }), d8 = showH.use.h8 ? displayForecast(S, o, "V-USE", 8, verdict.use.h8, { synthetic: synthetic, rule: rules }) : null;
+      if (d4) {      /* h4 only: nine values are not made, the arrays stop at week +4 and h8 is null (the chart draws no 8-week step) */
+        var q10 = [], q50 = [], q90 = [], k, kmax = d8 ? 8 : 4;
+        for (k = 0; k <= kmax; k++) { var d = k <= 4 ? d4 : d8; q10.push(d.band[0]); q50.push(d.band[1]); q90.push(d.band[2]); }
+        var pk = function (d) { return d ? { q10: d.band[0], q50: d.band[1], q90: d.band[2], mean: d.mean, n_exp: d.n_exp } : null; };
+        out.usage = { weeks: [0, 1, 2, 3, 4, 5, 6, 7, 8].slice(0, kmax + 1), q10: q10, q50: q50, q90: q90, step: true, label: d4.label, baselineProduct: d4.baseline_product, h4: pk(d4), h8: pk(d8), direction: null };
       }
     }
-    if (show.imp) {
-      var m4 = displayForecast(S, o, "V-IMP", 4, verdict.imp, { synthetic: synthetic, rule: rules }), m8 = displayForecast(S, o, "V-IMP", 8, verdict.imp, { synthetic: synthetic, rule: rules });
-      if (m4 && m8) {
+    if (showH.imp.h4) {
+      var m4 = displayForecast(S, o, "V-IMP", 4, verdict.imp.h4, { synthetic: synthetic, rule: rules }), m8 = showH.imp.h8 ? displayForecast(S, o, "V-IMP", 8, verdict.imp.h8, { synthetic: synthetic, rule: rules }) : null;
+      if (m4) {
         var c8 = [0, 0, 0], tt;
         for (tt = Math.max(0, tNow - 7); tt <= tNow; tt++) { c8[0] += P[tt * K + CI.imp_helped]; c8[1] += P[tt * K + CI.imp_same]; c8[2] += P[tt * K + CI.imp_hindered]; }
         var n8 = sum(c8) || 1;
-        var pack = function (m) { return { h: m.share[2], s: m.share[1], x: m.share[0], help_q10: m.band[0], help_q90: m.band[2], n_exp: m.n_exp }; };
+        var pack = function (m) { return m ? { h: m.share[2], s: m.share[1], x: m.share[0], help_q10: m.band[0], help_q90: m.band[2], n_exp: m.n_exp } : null; };
         out.mix = { logged: { h: c8[0] / n8, s: c8[1] / n8, x: c8[2] / n8, n: sum(c8) }, h4: pack(m4), h8: pack(m8), label: m4.label, baselineProduct: m4.baseline_product };
       }
     }
     /* claim words: real data, verdict ADOPT, claim type enabled by the registered run (none can be enabled for a baseline product) */
     var CE = opts.claimsEnabled || C.CLAIMS_ENABLED || {};
-    if (!synthetic && out.usage && verdict.use === "ADOPT" && CE["V-USE|trend"] && !isBaselineProduct(FZ.targets["V-USE"].model, FZ.targets["V-USE"].params)) {
+    if (!synthetic && out.usage && verdict.use.h4 === "ADOPT" && CE["V-USE|trend"] && !isBaselineProduct(FZ.targets["V-USE"].model, FZ.targets["V-USE"].params)) {
       var cu = trendClaim(targetCounts(P, S.T, "V-USE"), o, "V-USE", out.usage.h4.q50);
       out.claims.use = cu; out.usage.direction = cu.label === "up" ? "rise" : cu.label === "down" ? "fall" : "same";
     }
-    if (!synthetic && out.mix && verdict.imp === "ADOPT") {
+    if (!synthetic && out.mix && verdict.imp.h4 === "ADOPT") {
       var cI = targetCounts(P, S.T, "V-IMP");
       if (CE["V-IMP|level"]) out.claims.level = levelClaim(cI, o);
       if (CE["V-IMP|dose"]) out.claims.dose = doseClaim(S.A, S.T, o);
@@ -2156,15 +2169,16 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     if (F) {
       var sx = X(0) + 5, mid = X(4.5);
       /* F.step: the model forecasts two 4-week blocks (weeks 1-4 and 5-8), so each is drawn flat across its weeks with one step at the block boundary; otherwise a value per week */
-      function path(a) { return F.step ? [[sx, Y(a[4])], [mid, Y(a[4])], [mid, Y(a[8])], [X(8), Y(a[8])]] : a.map(function (v, j) { return [j === 0 ? sx : X(j), Y(v)]; }); }
+      var two = F.q50.length > 8;   /* only a 4-week forecast: one flat step to week 4.5, no 8-week step */
+      function path(a) { return F.step ? (two ? [[sx, Y(a[4])], [mid, Y(a[4])], [mid, Y(a[8])], [X(8), Y(a[8])]] : [[sx, Y(a[4])], [mid, Y(a[4])]]) : a.map(function (v, j) { return [j === 0 ? sx : X(j), Y(v)]; }); }
       var pts = path(F.q50), up = path(F.q90), dn = path(F.q10).reverse();
       out += '<path d="' + up.concat(dn).map(function (p, j) { return (j ? "L" : "M") + r1(p[0]) + " " + r1(p[1]); }).join("") + 'Z" class="m-range" data-mark="range"/>';
       out += '<path d="' + pts.map(function (p, j) { return (j ? "L" : "M") + r1(p[0]) + " " + r1(p[1]); }).join("") + '" class="m-fline" data-mark="forecast"/>';
-      out += txt(X(8) + 6, Y(F.q50[8]) + 4.5, pct(F.q50[8]) + "%", "val acc");
+      out += two ? txt(X(8) + 6, Y(F.q50[8]) + 4.5, pct(F.q50[8]) + "%", "val acc") : txt(mid + 6, Y(F.q50[4]) + 4.5, pct(F.q50[4]) + "%", "val acc");
     }
     var hi = 0;
     L.forEach(function (p) { if (p.tip) out += '<circle cx="' + r1(X(p.off)) + '" cy="' + r1(Y(p.share)) + '" r="14" class="vz-hit" tabindex="' + (hi++ ? -1 : 0) + '" role="button" aria-label="' + esc(p.tip) + '" data-tip="' + esc(p.tip) + '"/>'; });
-    if (F) [4, 8].forEach(function (k) { out += '<circle cx="' + r1(X(k)) + '" cy="' + r1(Y(F.q50[k])) + '" r="14" class="vz-hit" tabindex="' + (hi++ ? -1 : 0) + '" role="button" aria-label="' + esc(F.tips[k]) + '" data-tip="' + esc(F.tips[k]) + '"/>'; });
+    if (F) [4, 8].filter(function (k) { return F.q50.length > k; }).forEach(function (k) { out += '<circle cx="' + r1(X(k)) + '" cy="' + r1(Y(F.q50[k])) + '" r="14" class="vz-hit" tabindex="' + (hi++ ? -1 : 0) + '" role="button" aria-label="' + esc(F.tips[k]) + '" data-tip="' + esc(F.tips[k]) + '"/>'; });
     return out + "</svg>";
   }
   /* empty frames: axes only, no marks (hence no legend) */
@@ -3632,7 +3646,8 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     /* 23-01: one state per chart, derived from what the model returned (U, f.mix), never from the verdict alone:
        FC = a forecast is drawn; HIST = no forecast for this target (verdict not ADOPT/KEEP), logged data only; WAIT = allowed, but the data are short or stale */
     var U = f.usage, MX = f.mix;
-    var stA = U ? "FC" : (!sd.synth && !allowed(EV.use) ? "HIST" : "WAIT"), stB = MX ? "FC" : (!sd.synth && !allowed(EV.imp) ? "HIST" : "WAIT");
+    var stA = U ? "FC" : (!sd.synth && !allowed(EV.use.h4) ? "HIST" : "WAIT"), stB = MX ? "FC" : (!sd.synth && !allowed(EV.imp.h4) ? "HIST" : "WAIT");   /* a chart draws what its horizons allow: h = 4 alone, or h = 4 and h = 8 (h = 8 never without h = 4) */
+    var hA = U ? (U.h8 ? "48" : "4") : "", hB = MX ? (MX.h8 ? "48" : "4") : "";
     var state = stA === "WAIT" ? "F-MIN" : stB === "WAIT" ? "F-PARTIAL" : (stA === "FC" || stB === "FC") ? (sd.synth ? "F-DEMO" : "F-RICH") : "F-HISTORY";
     var tag = sd.synth ? tagHtml(f.tag) : "";                                              /* demo: one page tag by the weaker verdict; real data: a tag on each card that draws a forecast */
     var sel = classes.length > 1 ? '<select class="vsel" id="v6cls" aria-label="Class" data-v6="cls"><option value="all"' + (cls === "all" ? " selected" : "") + '>All classes</option>' + classes.map(function (c) { return '<option value="' + esc(c) + '"' + (cls === c ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select>' : "";
@@ -3649,25 +3664,25 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     var fc = null, RANGE_TIP = " Likely range: where the next 4 weeks will probably land, 8 times in 10. It is the range of the 4-week share, not of one week.";
     if (stA === "FC") {       /* two 4-week blocks, each drawn flat across its weeks: weeks 1 to 4 (h = 4) and weeks 5 to 8 (h = 8) */
       fc = { q10: U.q10, q50: U.q50, q90: U.q90, step: true, tips: {} };
-      [[4, "Next 4 weeks", U.h4], [8, "Weeks 5 to 8", U.h8]].forEach(function (b) { fc.tips[b[0]] = b[1] + ": recent average " + Math.round(100 * b[2].q50) + "%, likely range " + Math.round(100 * b[2].q10) + " to " + Math.round(100 * b[2].q90) + "%." + (b[0] === 4 ? RANGE_TIP : "") + " Not a prediction of AI's effect."; });
+      [[4, "Next 4 weeks", U.h4], [8, "Weeks 5 to 8", U.h8]].filter(function (b) { return b[2]; }).forEach(function (b) { fc.tips[b[0]] = b[1] + ": recent average " + Math.round(100 * b[2].q50) + "%, likely range " + Math.round(100 * b[2].q10) + " to " + Math.round(100 * b[2].q90) + "%." + (b[0] === 4 ? RANGE_TIP : "") + " Not a prediction of AI's effect."; });
     }
     var latest = logged.length ? Math.round(100 * logged[logged.length - 1].share) : 0;
-    var aA = "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " If recent weeks continue, recent average of the last 6 weeks: " + Math.round(100 * U.h4.q50) + " percent over the next 4 weeks, likely range " + Math.round(100 * U.h4.q10) + " to " + Math.round(100 * U.h4.q90) + "; " + Math.round(100 * U.h8.q50) + " percent in weeks 5 to 8, likely range " + Math.round(100 * U.h8.q10) + " to " + Math.round(100 * U.h8.q90) + " percent." : " No forecast. Logged data only.") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
+    var aA = "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " If recent weeks continue, recent average of the last 6 weeks: " + Math.round(100 * U.h4.q50) + " percent over the next 4 weeks, likely range " + Math.round(100 * U.h4.q10) + " to " + Math.round(100 * U.h4.q90) + (U.h8 ? "; " + Math.round(100 * U.h8.q50) + " percent in weeks 5 to 8, likely range " + Math.round(100 * U.h8.q10) + " to " + Math.round(100 * U.h8.q90) + " percent." : ". No forecast for weeks 5 to 8.") : " No forecast. Logged data only.") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
     var svgA = Viz.svgUseForecast({ cw: cwA, logged: logged, fc: fc, aria: aA });
     var legA = Viz.legendFor(drawnKeys(svgA, "logged|forecast|range|now"), ["logged", "forecast", "range", "now"]);
     var rowsA = logged.map(function (p) { return [weekTag(p.off), Math.round(100 * p.share) + "%", "", "", ""]; });
-    if (fc) for (var k = 1; k <= 8; k++) rowsA.push(["+" + k, "", Math.round(100 * fc.q50[k]) + "%", Math.round(100 * fc.q10[k]) + "%", Math.round(100 * fc.q90[k]) + "%"]);
-    var tA = Viz.tbl("AI use, share of lessons each week" + (fc ? ". If recent weeks continue: the last 6 weeks carried forward, one value for weeks +1 to +4 and one for +5 to +8" : ". No forecast, logged data only"), ["Week", "Logged", "Recent average", "Range low", "Range high"], rowsA);
+    if (fc) for (var k = 1; k < fc.q50.length; k++) rowsA.push(["+" + k, "", Math.round(100 * fc.q50[k]) + "%", Math.round(100 * fc.q10[k]) + "%", Math.round(100 * fc.q90[k]) + "%"]);
+    var tA = Viz.tbl("AI use, share of lessons each week" + (fc ? ". If recent weeks continue: the last 6 weeks carried forward, one value for weeks +1 to +4" + (U.h8 ? " and one for +5 to +8" : "; no forecast for weeks +5 to +8") : ". No forecast, logged data only"), ["Week", "Logged", "Recent average", "Range low", "Range high"], rowsA);
     var cardA = vzCard("use", "AI use", '<p class="vz-sub">Share of lessons each week</p>' + svgA + legA + (fc ? "" : NOFC_LINE), tA, { tag: !sd.synth && fc ? "experimental" : "" });   /* a baseline product is always Experimental (23-09) */
     // ---- chart B: FC, HIST or WAIT ----
     var c8 = [0, 0, 0]; M.list.forEach(function (l) { if (l.wk > tNow - C6.LESSON_WINDOW && l.cat > -1) c8[l.cat]++; });
     var rated8 = c8[0] + c8[1] + c8[2], loggedLabel = "Logged", rowsB = [];
     rowsB.push(rated8 >= NOW_MIN_RATED ? { label: loggedLabel, c: c8, tip: effTip(loggedLabel, c8) } : { label: loggedLabel, need: NOW_MIN_RATED - rated8 });
     if (stB === "FC") {
-      [["Next 4 weeks", MX.h4], ["Next 8 weeks", MX.h8]].forEach(function (r) { var m = r[1], c = [m.h, m.s, m.x]; rowsB.push({ label: r[0], c: c, tip: r[0] + ": " + Math.round(100 * m.h) + "% helped (likely range " + Math.round(100 * m.help_q10) + " to " + Math.round(100 * m.help_q90) + "), " + Math.round(100 * m.s) + "% same, " + Math.round(100 * m.x) + "% got in the way. Past ratings, newer weeks count more. Not a prediction of AI's effect." }); });
+      [["Next 4 weeks", MX.h4], ["Next 8 weeks", MX.h8]].filter(function (r) { return r[1]; }).forEach(function (r) { var m = r[1], c = [m.h, m.s, m.x]; rowsB.push({ label: r[0], c: c, tip: r[0] + ": " + Math.round(100 * m.h) + "% helped (likely range " + Math.round(100 * m.help_q10) + " to " + Math.round(100 * m.help_q90) + "), " + Math.round(100 * m.s) + "% same, " + Math.round(100 * m.x) + "% got in the way. Past ratings, newer weeks count more. Not a prediction of AI's effect." }); });
     }
     var titleB = stB === "HIST" ? "How it seemed" : "How it may seem", cardB;
-    var tagB = !sd.synth && stB === "FC" && (EV.imp === "KEEP-EXPERIMENTAL" || MX.baselineProduct) ? "experimental" : "";
+    var tagB = !sd.synth && stB === "FC" && (EV.imp.h4 === "KEEP-EXPERIMENTAL" || (MX.h8 && EV.imp.h8 === "KEEP-EXPERIMENTAL") || MX.baselineProduct) ? "experimental" : "";
     if (stB === "WAIT") {
       var wi = [{ key: "rated", have: gate.rated.have, need: gate.rated.need, unit: "ratings", doneWord: "Ratings done" }];
       if (stA !== "FC") wi = [{ key: "weeks", have: gate.weeks.have, need: gate.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: gate.lessons.have, need: gate.lessons.need, unit: "lessons", doneWord: "Lessons done" }].concat(wi);
@@ -3689,7 +3704,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     else if (U && U.direction === "fall") head = "Next 4 weeks: AI use may fall.";
     else if (U && U.direction === "same") head = "Next 4 weeks: about the same.";
     var after = !sd.synth && stA !== "FC" && stB !== "FC" ? demoBtn() : "";      /* nothing forecast on real data: offer the demo */
-    return '<div class="stack" data-state="' + state + '" data-a="' + stA + '" data-b="' + stB + '">' + header(sd, tag, head, sel) + '<div class="vgrid f"><div class="col">' + cardA + '</div><div class="col">' + cardB + '</div></div>' + after + '</div>';
+    return '<div class="stack" data-state="' + state + '" data-a="' + stA + '" data-b="' + stB + '" data-ha="' + hA + '" data-hb="' + hB + '">' + header(sd, tag, head, sel) + '<div class="vgrid f"><div class="col">' + cardA + '</div><div class="col">' + cardB + '</div></div>' + after + '</div>';
   }
 
   /* ---------- value chip (also announced politely) ---------- */

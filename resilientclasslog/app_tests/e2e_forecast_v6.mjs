@@ -135,16 +135,25 @@ const drawn = page => page.evaluate(() => ({
 // ---------- 6. the registered verdicts are a ONE-BLOCK edit ----------
 {
   const orig = fs.readFileSync(HTML, "utf8"), blk = orig.match(/<script id="rcl6-registered">[\s\S]*?<\/script>/)[0];
-  const edited = blk.replace("VERDICT: { use: null, imp: null, heavy: null }", 'VERDICT: { use: "KEEP-EXPERIMENTAL", imp: "ADOPT", heavy: null }');
+  // post-run alignment (docs/25b): the page now carries the registered per-horizon verdicts, so the edit is made on that line (it used to replace `use: null, imp: null, heavy: null`)
+  const REG = 'VERDICT: { use: { h4: "KEEP-EXPERIMENTAL", h8: "DROP-FORECAST" }, imp: { h4: "KEEP-EXPERIMENTAL", h8: "KEEP-EXPERIMENTAL" }, heavy: { h4: "DROP-FORECAST", h8: "DROP-FORECAST" } },';
+  R.ok(blk.includes(REG), "registered block holds the registered per-horizon verdicts (use h4 KEEP h8 DROP, imp KEEP KEEP, heavy DROP DROP)");
+  const edited = blk.replace(REG, 'VERDICT: { use: { h4: "KEEP-EXPERIMENTAL", h8: "KEEP-EXPERIMENTAL" }, imp: { h4: "ADOPT", h8: "ADOPT" }, heavy: null },');
   R.ok(edited !== blk, "registered block edit applied");
   const html2 = orig.replace(blk, edited), tmp = path.join(os.tmpdir(), "rcl6_oneblock_" + process.pid + ".html"); fs.writeFileSync(tmp, html2);
   const a = orig.split("\n"), b = html2.split("\n"), changed = a.map((l, i) => l !== b[i] ? i : -1).filter(i => i >= 0);
   const s0 = orig.slice(0, orig.indexOf(blk)).split("\n").length - 1, s1 = s0 + blk.split("\n").length;
   R.ok(changed.length === 1 && changed[0] >= s0 && changed[0] < s1, `only one line inside the registered block differs (${changed.join(",")} in ${s0}-${s1})`);
+  {  // the page as shipped (registered state): chart A 4 weeks only, chart B both horizons, both cards Experimental
+    const { ctx, page } = await open(browser, { w: 1280 }); await page.evaluate(() => { RCLApp.useFixture("rich"); }); await page.click("[data-a=tab][data-v=fore]");
+    const d = await drawn(page), s = await stateOf(page), h = await page.evaluate(() => ({ ha: document.querySelector("[data-state]").dataset.ha, hb: document.querySelector("[data-state]").dataset.hb }));
+    R.ok(s === "F-RICH" && d.fore > 0 && d.rowsB === 3 && d.tagA === "Experimental" && d.tagB === "Experimental" && h.ha === "4" && h.hb === "48" && d.head === "If recent weeks continue", `registered page, real rich data: state ${s}, forecast ${d.fore}, rows ${d.rowsB}, tags A "${d.tagA}" B "${d.tagB}", horizons A ${h.ha} B ${h.hb}, headline "${d.head}"`);
+    await ctx.close();
+  }
   const { ctx, page } = await open(browser, { w: 1280 }); await page.goto("file://" + tmp); await page.waitForFunction(() => window.RCLApp && document.getElementById("app").children.length);
   await page.evaluate(() => { RCLApp.useFixture("rich"); }); await page.click("[data-a=tab][data-v=fore]");
-  const d = await drawn(page), s = await stateOf(page);
-  R.ok(s === "F-RICH" && d.fore > 0 && d.rowsB === 3 && d.tagA === "Experimental" && d.tagB === "", `after the one-block edit real data draws the forecast: state ${s}, forecast ${d.fore}, rows ${d.rowsB}, tag A "${d.tagA}" B "${d.tagB}" (23-09: tags are per card; ratings ADOPT has none)`);
+  const d = await drawn(page), s = await stateOf(page), h = await page.evaluate(() => ({ ha: document.querySelector("[data-state]").dataset.ha, hb: document.querySelector("[data-state]").dataset.hb }));
+  R.ok(s === "F-RICH" && d.fore > 0 && d.rowsB === 3 && d.tagA === "Experimental" && d.tagB === "" && h.ha === "48" && h.hb === "48", `after the one-block edit real data draws the forecast: state ${s}, forecast ${d.fore}, rows ${d.rowsB}, tag A "${d.tagA}" B "${d.tagB}", horizons A ${h.ha} B ${h.hb} (23-09: tags are per card; ratings ADOPT has none)`);
   await ctx.close(); fs.unlinkSync(tmp);
 }
 

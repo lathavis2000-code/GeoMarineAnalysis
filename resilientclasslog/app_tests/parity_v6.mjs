@@ -58,7 +58,8 @@ function suite1(src, opt = {}) {
       [golden.FC6.CLAIM.perms, golden.FC6.CLAIM.trend.p, golden.FC6.CLAIM.trend.d_use, golden.FC6.CLAIM.trend.d_net, golden.FC6.CLAIM.trend.move, golden.FC6.CLAIM.level.p, golden.FC6.CLAIM.level.n, golden.FC6.CLAIM.level.shrink, golden.FC6.CLAIM.dose.p, golden.FC6.CLAIM.dose.diff, golden.FC6.CLAIM.dose.min_each]);
     eq("baseline consts", [K.FC6.BASE.persist, K.FC6.BASE.trail, K.FC6.BASE.lin, K.FC6.BASE.ridge, K.FC6.BASE.floor, K.FC6.BASE.conc_min], [golden.FC6.BASE.persist, golden.FC6.BASE.trail, golden.FC6.BASE.lin, golden.FC6.BASE.ridge, golden.FC6.BASE.floor, golden.FC6.BASE.conc_min]);
     eq("channel order", K.CH, golden.CH);
-    eq("registered verdicts are null or valid", Object.values(R.CONST.VERDICT).every(v => v === null || ["ADOPT", "KEEP-EXPERIMENTAL", "DROP-FORECAST"].includes(v)), true);
+    { const okV = v => v === null || ["ADOPT", "KEEP-EXPERIMENTAL", "DROP-FORECAST"].includes(v);   // post-run (docs/25b): a verdict is null, a valid string, or { h4, h8 } of those
+      eq("registered verdicts are null or valid", Object.values(R.CONST.VERDICT).every(v => okV(v) || (v && typeof v === "object" && Object.keys(v).sort().join() === "h4,h8" && okV(v.h4) && okV(v.h8))), true); }
   }
   // ---------- (1) golden cases ----------
   const FIXED = { M1: { H: 6, kappa: 6 }, M2a: { H: 6, kappa: 6, kappa_p: 10 }, M2b: { H: 12, kappa: 6, kappa_s: 15, base: "M1" } };

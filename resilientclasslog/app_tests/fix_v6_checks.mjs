@@ -16,7 +16,12 @@ const stateOf = page => page.evaluate(() => document.querySelector("[data-state]
     return { frozen: Object.isFrozen(RCL6_CONSTANTS) && Object.isFrozen(RCL6_CONSTANTS.VERDICT) && Object.isFrozen(RCL6_FROZEN) && Object.isFrozen(RCL6_REGISTERED.VERDICT), use: RCL6_CONSTANTS.VERDICT.use, hash: location.hash };
   });
   await page.click("[data-a=tab][data-v=fore]");
-  R.ok(r.frozen && r.use === null && r.hash === "" && (await stateOf(page)) === "F-HISTORY" && !(await page.$(".testbanner")), `23-10 without #rcltest the hook and the constants cannot enable a forecast: ${JSON.stringify(r)} state ${await stateOf(page)}`);
+  // post-run alignment (docs/25b): the page default is the registered state, so the proof is that the ADOPT the hook tried to set is NOT in force: the verdicts stay the registered
+  // per-horizon values, chart A shows 4 weeks only (no ADOPT effect: still Experimental), chart B carries its Experimental tag (registered KEEP), no test banner.
+  const REGV = JSON.stringify({ use: { h4: "KEEP-EXPERIMENTAL", h8: "DROP-FORECAST" }, imp: { h4: "KEEP-EXPERIMENTAL", h8: "KEEP-EXPERIMENTAL" } });
+  const after = await page.evaluate(() => ({ v: JSON.stringify({ use: RCL6_CONSTANTS.VERDICT.use, imp: RCL6_CONSTANTS.VERDICT.imp }), ha: document.querySelector("[data-state]").dataset.ha, hb: document.querySelector("[data-state]").dataset.hb,
+    tagA: ((document.querySelector("[data-chart=use] .tag") || {}).textContent || "").trim(), tagB: ((document.querySelector("[data-chart=seem] .tag") || {}).textContent || "").trim() }));
+  R.ok(r.frozen && after.v === REGV && r.hash === "" && (await stateOf(page)) === "F-RICH" && after.ha === "4" && after.hb === "48" && after.tagA === "Experimental" && after.tagB === "Experimental" && !(await page.$(".testbanner")), `23-10 without #rcltest the hook and the constants cannot change the registered verdicts: ${JSON.stringify(r)} ${JSON.stringify(after)} state ${await stateOf(page)}`);
   R.ok(errs.length === 0, "no console errors without hash " + errs.join("|"));
   await ctx.close();
 }
