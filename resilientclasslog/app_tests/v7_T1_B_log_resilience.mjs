@@ -115,7 +115,7 @@ async function weeks() {
   logged[logged.length - 1] = toEntry({ cls: CL.AR.name, use: "students", int: "most", comp: "helped" }, now);
   c = await compareRes(p, "B-after-edit", logged);
   // delete two entries
-  for (let k = 0; k < 2; k++) { await L.tab(p, "history"); const btn = p.locator("[data-entry]").first().locator("[data-a=del]"); await btn.click(); await btn.click(); await p.waitForTimeout(30); logged.pop(); await compareRes(p, "B-after-delete-" + (k + 1), logged); }
+  for (let k = 0; k < 2; k++) { await L.tab(p, "history"); const btn = p.locator("[data-entry]").first().locator("[data-a=del]"); await btn.click(); await p.waitForTimeout(650); await btn.click(); await p.waitForTimeout(30); logged.pop(); await compareRes(p, "B-after-delete-" + (k + 1), logged); }
   // Insights range 'all' sessions = lessons total
   await L.tab(p, "insights"); await p.click("[data-a=range][data-v=all]"); const ins = +(await L.attr(p, "[data-sessions]", "data-sessions")); check("B insights all = logged", ins === logged.length, `${ins} vs ${logged.length}`);
   // a student-AI lesson with 'Can't tell' must not count as rated; and teacher-only with a rating attempt is dropped

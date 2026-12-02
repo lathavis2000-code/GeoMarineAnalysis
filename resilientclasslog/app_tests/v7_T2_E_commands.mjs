@@ -25,7 +25,7 @@ await verUp("E2 edit", async () => {
 { const st = (await T.stored(p)).entries; const m = model.find(e => e.cname === "P1 Science" && e.date === TODAY && e.sid === 2); const nw = st.find(e => e.cname === "P1 Science" && e.date === TODAY && e.sid === 2); Object.assign(m, nw); }
 await synced(model, "E2 after edit (no reload)"); await T.reload(p); await synced(model, "E2 after edit (reload)");
 /* ---- E3 delete ---- */
-await verUp("E3 delete", async () => { await tab(p, "history"); const d = p.locator(".card.entry").nth(3).locator("[data-a=del]"); const h = await T.readHistory(p); const gone = T.expHistory(model)[3]; await d.click(); await d.click(); await p.waitForTimeout(50); model.splice(model.indexOf(gone), 1); });
+await verUp("E3 delete", async () => { await tab(p, "history"); const d = p.locator(".card.entry").nth(3).locator("[data-a=del]"); const h = await T.readHistory(p); const gone = T.expHistory(model)[3]; await d.click(); await p.waitForTimeout(500); await d.click(); await p.waitForTimeout(50); model.splice(model.indexOf(gone), 1); });
 await synced(model, "E3 after delete (no reload)"); await T.reload(p); await synced(model, "E3 after delete (reload)");
 const snapMine = JSON.stringify(await T.stored(p));
 
@@ -37,7 +37,7 @@ const snapMine = JSON.stringify(await T.stored(p));
   note("E4 rename: entries keep the old class name snapshot (History shows '" + old + "' for old entries)");
   await synced(model, "E4 after rename");
   // remove a class (2 taps): entries are kept, History shows 'Class removed' for them, counts unchanged everywhere
-  await tab(p, "setup"); const rm = p.locator('[data-a=confirm][data-v^="delc:"]').last(); await rm.click(); await rm.click(); await p.waitForTimeout(60);
+  await tab(p, "setup"); const rm = p.locator('[data-a=confirm][data-v^="delc:"]').last(); await rm.click(); await p.waitForTimeout(500); await rm.click(); await p.waitForTimeout(60);
   const st2 = await T.stored(p); ok(st2.classes.length === 3 && st2.entries.length === model.length, `E4 class removed (${st2.classes.length} classes), entries kept (${st2.entries.length})`);
   await synced(model, "E4 after class removal (counts unchanged)");
   const h = await T.readHistory(p); ok(/Class removed/.test(h.text), "E4 History marks entries of a removed class");
@@ -79,7 +79,7 @@ await tab(p, "setup");
   ok(/Tap again/.test(await p.textContent(btn)) && /This removes \d+ entries and \d+ classes, and the demo data\./.test(await p.textContent("#wipeLine")), `E6 arm text "${await p.textContent("#wipeLine")}"`); ok((await T.ver(p)) === v0, "E6 arming does not change ver");
   ok((await T.stored(p)).entries.length === model.length, "E6 arming clears nothing");
   await p.waitForTimeout(4600); ok(/Clear all data/.test(await p.textContent(btn)), "E6 disarms after 4 s");
-  await p.click(btn); await p.click(btn); await p.waitForTimeout(80); ok((await T.ver(p)) > v0, "E6 clear all bumps ver");
+  await p.click(btn); await p.waitForTimeout(500); await p.click(btn); await p.waitForTimeout(80); ok((await T.ver(p)) > v0, "E6 clear all bumps ver");
   const doc = await T.stored(p); ok(doc && doc.entries.length === 0 && doc.classes.length === 0, "E6 stored document is empty");
   ok(await p.evaluate(() => localStorage.getItem("aiclasslog.v5proposed.corrupt") === null), "E6 kept corrupt copy removed");
   await synced([], "E6 after Clear all (every tab empty, no reload)");

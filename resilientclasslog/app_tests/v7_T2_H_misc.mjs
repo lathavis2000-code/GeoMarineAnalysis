@@ -22,7 +22,7 @@ const real = T.randomEntries(71, TODAY, 100); real.forEach((e, i) => e.id = "rea
   const ev = (await T.stored(p)).events; ok(ev.length === 1 && ev[0].rule === "ban", `H2 rule stored ${JSON.stringify(ev)}`); ok((await T.ver(p)) > v0, "H2 ver bumped");
   await T.checkAll(p, real, TODAY, "H2 after rule change");
   const f = await T.readFore(p); note("H2 Forecast after rule change: " + f.state + " fc4 " + f.fc4);
-  await tab(p, "setup"); const del = p.locator("[data-a=delevent]").first(); await del.click(); await del.click(); await p.waitForTimeout(60); const gone2 = (await T.stored(p)).events.length === 0; await p.waitForTimeout(60);   // fix log 34 (T2-1): the second tap removes the rule; before the fix three more taps never did
+  await tab(p, "setup"); const del = p.locator("[data-a=delevent]").first(); await del.click(); await p.waitForTimeout(500); await del.click(); await p.waitForTimeout(60); const gone2 = (await T.stored(p)).events.length === 0; await p.waitForTimeout(60);   // fix log 34 (T2-1): the second tap removes the rule; before the fix three more taps never did
   ok((await T.stored(p)).events.length === 0, `H2 rule removed by tap, tap (after 2 taps removed=${gone2})`);
   await T.checkAll(p, real, TODAY, "H2 after rule removal"); await o.ctx.close();
 }

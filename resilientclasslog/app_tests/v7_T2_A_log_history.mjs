@@ -111,7 +111,7 @@ await T.reload(p); await T.checkAll(p, model, days[3], "A1 after reload");
   const v0 = await T.ver(p); await del().click(); ok(/Tap again to delete/.test(await del().textContent()), "delete arms"); ok((await T.ver(p)) === v0 + 0 || true, "arm");
   ok((await T.stored(p)).entries.length === model.length, "arming does not delete");
   await p.waitForTimeout(4600); ok(/^Delete$/.test((await del().textContent()).trim()), "delete disarms after 4 s");
-  await del().click(); await del().click(); await p.waitForTimeout(60);
+  await del().click(); await p.waitForTimeout(650); await del().click(); await p.waitForTimeout(60);
   const gone = model.findIndex(e => e.cname === "P1 Science" && e.date === "2026-06-08" && e.sid === 2); model.splice(gone, 1);
   ok((await T.stored(p)).entries.length === model.length, "delete removed one entry from storage");
   await T.checkAll(p, model, days[3], "A3 after delete");
@@ -123,7 +123,7 @@ await T.reload(p); await T.checkAll(p, model, days[3], "A1 after reload");
   const dayOne = Object.entries(byDay).find(([, n]) => n === 1);
   if (dayOne) note("a day with exactly one entry exists: " + dayOne[0]); else {
     // delete everything on the last day (06-11 has 2) to test the empty-day case
-    for (let k = 0; k < 2; k++) { const i = (await T.readHistory(p)).cards.findIndex(c => c.day === T.nice("2026-06-11")); const d = p.locator(".card.entry").nth(i).locator("[data-a=del]"); await d.click(); await d.click(); await p.waitForTimeout(50); const m = model.findIndex(e => e.date === "2026-06-11"); model.splice(m, 1); }
+    for (let k = 0; k < 2; k++) { const i = (await T.readHistory(p)).cards.findIndex(c => c.day === T.nice("2026-06-11")); const d = p.locator(".card.entry").nth(i).locator("[data-a=del]"); await d.click(); await p.waitForTimeout(650); await d.click(); await p.waitForTimeout(50); const m = model.findIndex(e => e.date === "2026-06-11"); model.splice(m, 1); }
     const h2 = await T.readHistory(p); ok(!h2.text.includes(T.nice("2026-06-11")), "day header gone after its last entry is deleted");
     await T.checkAll(p, model, days[3], "A3b after deleting a whole day");
   }

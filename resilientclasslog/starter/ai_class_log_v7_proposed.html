@@ -2744,11 +2744,11 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
   var toastTimer = null;
   function toast(msg, withUndo) {
     var host = document.getElementById("toastHost");
-    host.innerHTML = '<div class="toast"><span>' + esc(msg) + '</span>' + (withUndo ? '<button data-a="' + (withUndo === "demo" ? "undodemo" : "undo") + '">Undo</button>' : "") + '</div>';
+    host.innerHTML = '<div class="toast"><span>' + esc(msg) + '</span>' + (withUndo ? '<button data-a="' + (withUndo === "demo" ? "undodemo" : withUndo === "wipe" ? "undowipe" : "undo") + '">Undo</button>' : "") + '</div>';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(clearToast, 6000);
   }
-  function clearToast() { document.getElementById("toastHost").innerHTML = ""; S.demoUndo = null; }
+  function clearToast() { document.getElementById("toastHost").innerHTML = ""; S.demoUndo = null; S.wipeUndo = null; }
 
   /* ---------- HISTORY view ---------- */
   function entrySummary(e) {
@@ -4058,13 +4058,19 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     if (ui) toast("Demo data cleared. Showing My data.", "demo");
   }
   function wipeAll() {
+    var keep = { d: JSON.parse(JSON.stringify(D)), demo: DS.demo, form: DS.form, source: DS.source };     /* Clear all keeps what it removed for the 6 s of an Undo (docs/37) */
     D = { v: 5, classes: [], entries: [], events: [], hintSeen: true }; writeStore(true);
     try { corruptKeys().forEach(function (k) { localStorage.removeItem(k); }); } catch (ce) { /* ignore */ }
     DS.demo = null; DS.source = "mine"; V6.fix = null; V6.cls = "all"; V6.trend = false;
     DS.form = { classrooms: String(DEMO_DEFAULT.classrooms), weeks: String(DEMO_DEFAULT.weeks), seed: String(DEMO_DEFAULT.seed), world: DEMO_DEFAULT.world };   /* design C6: the old demo is gone, the Demo switch starts from the defaults (fix log 34, T3-02) */
     S.range = "30"; S.classId = null; S.date = TODAY; S.exportText = ""; S.exportLabel = ""; S.restoreText = ""; S.issues = null; S.newName = ""; S.newBand = ""; S.newSubj = ""; S.evDate = "";
     S.undo = null; S.confirm = null; S.sbText = ""; S.demoErr = ""; S.demoUndo = null; S.histN = 200; S.prompt = false; lostNote = ""; migrated = false; notice = "";
-    clearTimeout(confirmTimer); hideTip(); clearToast(); DER = {}; loadForm(); bump(); toast("All data cleared.", false);
+    clearTimeout(confirmTimer); hideTip(); clearToast(); DER = {}; loadForm(); bump(); toast("All data cleared.", "wipe"); S.wipeUndo = keep;
+  }
+  function undoWipe() {          /* writes the cleared store back (it survives a reload) and brings back the demo, its form and the source; kept copies of unreadable data are not restored */
+    var u = S.wipeUndo; if (!u) return;
+    D = u.d; writeStore(true); DS.demo = u.demo; DS.form = u.form; DS.source = u.demo ? u.source : "mine";
+    S.classId = null; pickDefaultClass(); loadForm(); DER = {}; bump(); clearToast(); toast("Data restored.", false);
   }
   if (testMode()) window.RCLApp = {
     setVerdict: setVerdictHook, clearDemo: function () { clearDemo(false); render(); }, setMins: function (m) { V6.mins = m || null; bump(); render(); }, setToday: function (d) { V6.today = d || null; bump(); render(); },
@@ -4145,7 +4151,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     if (S.busy && a !== "tab") return;          /* a big demo is being made: only the tabs answer */
     if (a !== "confirm" && a !== "del" && a !== "restore" && a !== "delevent") S.confirm = null;   /* every two-tap button must be listed here, or its second tap finds the state already reset (fix log 34, T2-1) */
     if (DS.source === "demo") {          /* v7: Log is read-only and "My data" is untouchable while Demo is the source; only these commands work */
-      var DEMO_OK = { tab: 1, src: 1, demogen: 1, demoseed: 1, democlear: 1, undodemo: 1, vztab: 1, range: 1, confirm: 1, trend: 1, histmore: 1, sbcopytext: 1, sbcopycsv: 1 };
+      var DEMO_OK = { tab: 1, src: 1, demogen: 1, demoseed: 1, democlear: 1, undodemo: 1, undowipe: 1, vztab: 1, range: 1, confirm: 1, trend: 1, histmore: 1, sbcopytext: 1, sbcopycsv: 1 };
       if (!DEMO_OK[a] || (a === "confirm" && v !== "wipe")) return;
     }
     switch (a) {
@@ -4166,6 +4172,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       case "demogen": demoGenerateFromForm(false); break;
       case "demoseed": demoGenerateFromForm(true); break;
       case "democlear": if (Date.now() - undoDemoT < 700) return; clearDemo(true); break;      /* D2: the second tap of a double tap on the Undo toast lands on this button once the toast is gone: ignore it */
+      case "undowipe": undoWipe(); break;
       case "undodemo": if (S.demoUndo) { undoDemoT = Date.now(); var up = S.demoUndo; S.demoUndo = null; installDemo(up.demo, up.params); clearToast(); } break;
       case "src": setSource(v); break;
       case "trend": V6.trend = !V6.trend; DS.ver++; break;      /* no data changed: the memo (forecast and trend numbers) is kept, the toggle only redraws */
