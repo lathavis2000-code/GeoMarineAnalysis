@@ -1406,7 +1406,7 @@ var RCLFore = (function () {
    use = V-USE (chart A), imp = V-IMP (chart B), heavy = V-HEAVY (not drawn by the screens). One verdict per target applies to both horizons (the registered verdicts are per target and horizon; set the weaker one).
    CLAIMS_ENABLED: claim words (trend, level, dose) per target; stay false unless the registered run enabled them AND the verdict is ADOPT (a baseline product such as F6 can never be ADOPT). */
 window.RCL6_REGISTERED = {
-  VERDICT: { use: null, imp: null, heavy: null },
+  VERDICT: { use: "DROP-FORECAST", imp: "KEEP-EXPERIMENTAL", heavy: "DROP-FORECAST" },
   CLAIMS_ENABLED: { "V-USE|trend": false, "V-IMP|level": false, "V-IMP|dose": false }
 };
 </script>
