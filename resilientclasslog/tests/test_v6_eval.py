@@ -208,7 +208,7 @@ def test_calibrate_selection_pipeline_smoke(small, tmp_path):
     out = str(tmp_path / "sel")
     sel = D.calibrate([small], out, workers=1, log=lambda *_: None)
     s = json.load(open(os.path.join(out, "selection.json")))
-    assert set(s["spec"]) == set(F.TARGETS) and all(s["targets"][t]["model"] in ("M1", "M2a", "M2b", "M3") for t in F.TARGETS)
+    assert set(s["spec"]) == set(F.TARGETS) and all(s["targets"][t]["model"] in ("M1", "M2a", "M2b", "M3", "F6") for t in F.TARGETS)
     for tg in F.TARGETS:
         par = s["targets"][tg]["params"]
         assert "phi4" in par or "c" in par
@@ -336,3 +336,85 @@ def test_real_20b_a4_text_precedes_numbers_and_earlier_text_is_untouched():
     if D.A4_MARK not in pre:
         pytest.skip("A4 numbers not appended yet")
     assert pre.index("### 15.2 Amendment M") < pre.index("Amendment A4 (dated") < pre.index(D.A4_MARK)
+
+
+def test_a5_selection_adds_only_f6_and_a5_off_reproduces_a4(small, tmp_path):
+    out_on, out_off = str(tmp_path / "on"), str(tmp_path / "off")
+    on = D.calibrate([small], out_on, workers=1, log=lambda *_: None, a5=True)
+    off = D.calibrate([small], out_off, workers=1, log=lambda *_: None, a5=False)
+    for tg in F.TARGETS:
+        assert ("F6" in on["spec"][tg]["candidates"]) == (tg in ("V-USE", "V-HEAVY"))      # V-IMP candidate set untouched
+        assert "F6" not in off["spec"][tg]["candidates"]
+    assert "amendment_a5" in on and "amendment_a5" not in off
+    assert on["spec"]["V-IMP"] == off["spec"]["V-IMP"]
+    for m in ("M1", "M2a", "M2b"):                                                          # old members: identical parameters
+        for tg in ("V-USE", "V-HEAVY"):
+            assert on["spec"][tg]["candidates"][m] == off["spec"][tg]["candidates"][m]
+    # F6's phi equals the calibrated Trail6 phi (same procedure, same units, same rule) and its score equals Trail6's
+    for tg in ("V-USE", "V-HEAVY"):
+        assert on["spec"][tg]["candidates"]["F6"] == on["spec"][tg]["baselines"]["Trail6"]
+        assert abs(on["ranking"][tg]["scores"]["F6"] - on["ranking"][tg]["scores"]["Trail6"]) < 1e-12
+
+
+def test_a5_f6_skill_against_best_baseline_is_zero_when_trail6_is_best(small):
+    spec = _spec("M1")
+    for tg in ("V-USE", "V-HEAVY"):
+        spec[tg]["candidates"]["F6"] = dict(phi4=32.0, phi8=16.0)
+        spec[tg]["baselines"]["Trail6"] = dict(phi4=32.0, phi8=16.0)
+    rows = E.eval_rows([small], {24: (4,)}, spec, None, 1, models=["F6"])
+    for tg in ("V-USE", "V-HEAVY"):
+        f6 = rows[(rows.target == tg) & (rows.model == "F6")].set_index(["world", "teacher", "origin"]).ls
+        t6 = rows[(rows.target == tg) & (rows.model == "Trail6")].set_index(["world", "teacher", "origin"]).ls
+        assert len(f6) and (f6 - t6.loc[f6.index]).abs().max() == 0.0
+
+
+def test_a5_guard_checks_a5_hashes_and_needs_15_5_before_15_6(tmp_path):
+    root = str(tmp_path / "root")
+    os.makedirs(os.path.join(root, "docs"))
+    os.makedirs(os.path.join(root, "results_v6", "dev"))
+    os.makedirs(os.path.join(root, "src"))
+    shutil.copytree(os.path.join(ROOT, "src", "rcl"), os.path.join(root, "src", "rcl"), ignore=shutil.ignore_patterns("__pycache__"))
+    txt = open(os.path.join(ROOT, "docs", "20b_V6_PREREGISTRATION.md")).read()
+    base = txt[:txt.find("### 15.2 Amendment M")]
+    doc = os.path.join(root, "docs", "20b_V6_PREREGISTRATION.md")
+    open(doc, "w").write(base)
+    for f in ("selection.json", "mindata_rule.json"):
+        if not os.path.exists(os.path.join(ROOT, "results_v6", "dev", f)):
+            pytest.skip("dev study not run yet")
+        shutil.copy(os.path.join(ROOT, "results_v6", "dev", f), os.path.join(root, "results_v6", "dev", f))
+    D.append_amendment_m(root, date_str="2026-12-01")
+    with pytest.raises(SystemExit):
+        D.append_amendment_a5_text(root, "### 15.5 Amendment A5 (dated x)")             # needs the A4 numbers first
+    open(doc, "a").write("\n### 15.3 Amendment A4 (dated 2026-12-02; stand-in)\n")
+    D.append_amendment_a4(root, "r4", date_str="2026-12-02")
+    with pytest.raises(SystemExit):
+        D.append_amendment_a5(root, "r5")                                              # numbers before text
+    D.append_amendment_a5_text(root, "### 15.5 Amendment A5 (dated 2026-12-02; stand-in)")
+    with pytest.raises(SystemExit):
+        D.append_amendment_a5_text(root, "again")
+    with pytest.raises(SystemExit) as e:
+        D.check_amendment_m(root)
+    assert "15.6" in str(e.value)
+    p = os.path.join(root, "results_v6", "dev", "selection.json")
+    open(p, "a").write("\n")                                                           # the re-run changes the dev files
+    D.append_amendment_a5(root, "results", date_str="2026-12-02")
+    out = D.check_amendment_m(root)
+    assert out["_checked_against"] == "Amendment A5" and out["sha256_selection_json"] == sha(p)
+    assert out["product_label"]["V-USE"] in ("simple recent-average forecast", "recent weeks, carried forward")
+    open(p, "a").write(" ")
+    with pytest.raises(SystemExit) as e:
+        D.check_amendment_m(root)
+    assert "does not match the hash in Amendment A5" in str(e.value)
+    # a registered results directory blocks any further amendment
+    os.makedirs(os.path.join(root, "results_v6", "final"))
+    with pytest.raises(SystemExit):
+        D.append_amendment_a5_text(os.path.join(root), "x")
+
+
+def test_real_20b_a5_text_precedes_numbers_and_earlier_text_is_untouched():
+    pre = open(os.path.join(ROOT, "docs", "20b_V6_PREREGISTRATION.md")).read()
+    if D.A5_MARK not in pre:
+        pytest.skip("A5 numbers not appended yet")
+    assert pre.index(D.A4_MARK) < pre.index(D.A5_TEXT_MARK) < pre.index(D.A5_MARK)
+    assert "KEEP-EXPERIMENTAL (baseline product)" in pre and "ADOPT is impossible" in pre
+    assert D.check_amendment_m(ROOT)["_checked_against"] == "Amendment A5"

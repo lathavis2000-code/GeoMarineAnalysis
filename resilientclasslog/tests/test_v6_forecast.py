@@ -548,3 +548,51 @@ def test_a4_product_label_for_the_hard_window():
     assert F.product_label(dict(H=3.0, kappa=2.0)) == "recent weeks, carried forward"
     assert F.product_label(dict(H=INF)) == "recent weeks, carried forward"
     assert F.product_label(None) == "recent weeks, carried forward"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Amendment A5 (docs/20b section 15.5): F6, a flat recent-average member (exactly Trail6's point forecast)
+# ---------------------------------------------------------------------------------------------------------
+def test_a5_f6_is_trail6_exactly_and_old_models_unchanged():
+    rng = np.random.default_rng(11)
+    A = _random_series(rng, T=30)
+    for tg in ("V-USE", "V-HEAVY"):
+        cnt = F.target_counts(F.pooled(A), tg)
+        for o in (10, 24):
+            for phi in (8.0, 32.0, INF):
+                a = F.predict(F.F6, A, o, 4, tg, {}, phi)
+                b = F.baseline_predict("Trail6", cnt, o, 4, phi, tg)
+                assert np.array_equal(a.par, b.par)
+            assert np.array_equal(F.model_alpha(F.F6, A, o, tg, {}), 1.0 + cnt[max(0, o - 6):o].sum(axis=0))   # Beta(1,1) + last 6 weeks
+        # a longer history changes nothing about F6 (no all-history reference)
+        A2 = A.copy()
+        A2[:, :10, :] += 5.0                                                   # older history: F6 does not read it
+        assert np.array_equal(F.model_alpha(F.F6, A2, 24, tg, {}), F.model_alpha(F.F6, A, 24, tg, {}))
+    # the old members are untouched by the new one
+    assert F.predict("M1", A, 24, 4, "V-USE", dict(H=6.0, kappa=6.0), 32.0).par.sum() <= 32.0 + 1e-9
+
+
+def test_a5_labels_and_verdict_wording():
+    assert F.product_label({}, F.F6) == "simple recent-average forecast"
+    assert F.product_label(dict(H=3.0)) == "recent weeks, carried forward" and F.product_label(dict(H=3.0), "M1") == "recent weeks, carried forward"
+    assert F.verdict_label("KEEP-EXPERIMENTAL", F.F6) == "KEEP-EXPERIMENTAL (baseline product)"
+    assert F.verdict_label("KEEP-EXPERIMENTAL", "M2b") == "KEEP-EXPERIMENTAL"
+    assert F.verdict_label("DROP-FORECAST", F.F6) == "DROP-FORECAST"
+    assert F.is_baseline_product(F.F6) and not F.is_baseline_product("M2b", dict(H=12.0))
+
+
+def test_a5_adopt_is_impossible_when_d_is_zero_and_keep_rests_on_real_criteria():
+    base = dict(rule_never=False, d=0.0, lo=0.0, per_world_d=[0.0] * 5, cov80=[0.80], cov95=[0.95], cov80_by_world=[0.8] * 5,
+                n_units=700, n_teachers=300, ece=0.01, slope=1.0, nf1=True, nf2=True)
+    assert F.verdict(base)["verdict"] == "KEEP-EXPERIMENTAL" and not F.verdict(base)["S1"]
+    for k, v in (("cov80", [0.60]), ("nf2", False), ("rule_never", True)):
+        assert F.verdict(dict(base, **{k: v}))["verdict"] == "DROP-FORECAST"          # the real criteria still bite
+    assert F.verdict(dict(base, d=-0.02, lo=-0.03))["verdict"] == "DROP-FORECAST"      # a better baseline on the evaluated units
+    # the app: F6 carries its label, the baseline flag and the 'baseline product' wording; no claims without ADOPT
+    sel = dict(model=F.F6, params=dict(phi4=32.0, phi8=16.0))
+    rng = np.random.default_rng(3)
+    A = _random_series(rng, T=40)
+    d = F.display_forecast(A, 30, "V-USE", 4, "KEEP-EXPERIMENTAL", None, sel, synthetic=True)
+    assert d["label"] == "simple recent-average forecast" and d["baseline_product"]
+    assert d["verdict_label"] == "KEEP-EXPERIMENTAL (baseline product)" and not any(d["permission"]["claims"].values())
+    assert F.app_permission("KEEP-EXPERIMENTAL", dict(trend=True), synthetic=False)["claims"] == dict(trend=False, level=False, dose=False)

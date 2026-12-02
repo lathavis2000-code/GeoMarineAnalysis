@@ -631,3 +631,265 @@ Numbers of the dev selection and the learning-curve study re-run with the candid
   "sha256_synth_v5": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158"
 }
 ```
+
+### 15.5 Amendment A5 (dated 2026-12-02; decided by the lead, written BEFORE the dev selection and the learning-curve study are re-run and BEFORE any registered seed is analysed)
+
+Allowed by section 15.1: a dated amendment made before the registered seeds are analysed that does not alter thresholds or rules of sections 6-9. A5 changes only the candidate set of section 4, for V-USE and V-HEAVY.
+
+**Reason (without hindsight softening).** Amendment A4 did not rescue V-USE or V-HEAVY. On the dev seeds (7001-7003 / 7099) the hard-window member "win6" of A4, calibrated like M1, was never selected: its prior is the all-history share, which is stale when the last six weeks hold few sessions, and the best win6 setting scored -2.9408 (V-USE) and -2.2488 (V-HEAVY) against -2.8883 and -2.1378 for the calibrated baseline Trail6, i.e. about 0.05 and 0.11 nats lower. The dev numbers were seen before A5 was written, so A5 is a response to dev results and not a blind choice. The registered seeds were not used to motivate it.
+
+**The change (the only one).** One candidate is added to the candidate sets of V-USE and V-HEAVY (not V-IMP): **F6, a flat recent-average member.** Its point forecast is exactly the point forecast of Trail6: Beta(1,1) prior (Dirichlet(1) for three categories) plus the counts of the last 6 weeks (hard window, weight 1 for lag 0..5, else 0), no reference prior from any longer history, no school prior. It has its own concentration cap phi_4, phi_8 chosen by the same calibration procedure as every other member (grid {8, 16, 32, 64, 128, inf}, separately per horizon, maximum mean exact log score on the dev selection window, ties to the first listed value). F6 is the simplest candidate. The existing champion-challenger chain M1 -> M2a -> M2b is run exactly as before; its winner then replaces F6 only by the usual rule (better by more than 0.005 nats AND a dev cluster-bootstrap lower bound above 0); otherwise F6 is selected. The selection procedure, the learning-curve study and the rule search of section 5.1 are run again unchanged on the newly selected models. The new `selection.json` and `mindata_rule.json` supersede those of 15.4 (archived in `results_v6/dev/amendment_a4_archive/`; the text of 15.2-15.4 stays as written). With A5 switched off the code reproduces the 15.4 `selection.json` byte for byte (sha256 cdfded47...), checked.
+
+**What does NOT change.** The evaluation design (section 6: seeds, origins, horizons, units, metrics), the null world and its criteria (section 7), the pass margins, K1, R1, U1 and N, the verdict logic and the per-horizon rule (section 8), the claim definitions and constants (section 9), the baselines and their calibration, the definition of "best baseline" (the baseline with the highest mean log score on the same units), the minimum-data search procedure, the dev seeds, the app permissions of section 14, the generator and the v5 files.
+
+**The honest consequence, in plain words.** When F6 is selected, the forecast IS the best simple baseline: it makes the same point forecast as Trail6 with the same dispersion rule. The margin d against the best baseline is therefore 0 by construction (exactly 0 when Trail6 is the best baseline on the evaluated units, and never above 0; it is slightly below 0 only if another baseline happens to beat Trail6 on them). The S1 criterion of section 8 (d >= +0.02) is tautologically unmet, so **ADOPT is impossible** for such a target. A verdict of KEEP-EXPERIMENTAL for it rests ONLY on the real criteria that remain testable: calibration and coverage (K1), reliability, the null world (no harm, no false claims), and the minimum-data rule being feasible. It shows that the band is honest; it is not evidence that anything was learned. Such a verdict must be reported as **"KEEP-EXPERIMENTAL (baseline product)"**. The app must label the product **"simple recent-average forecast"** and must never describe it as a model, AI, a learned pattern or evidence of skill, under the permanent EXPERIMENTAL ribbon of section 14. No claim type (trend arrow, level, dose) may be enabled for it unless the registered permutation claim rule of section 9 passes; that rule requires ADOPT, so in practice none is enabled. The registered run can still end in DROP-FORECAST for these targets (for example if calibration or the null criteria fail).
+
+**Evidence that no registered seed has been analysed (checked at the time of A5, again after a container restart).** `data_v6/eval/` holds the files generated once between 2026-12-02 00:23:59 and 00:24:07; no file in it has a later modification time; `results_v6/final` does not exist; no result, `m3_*` or `rows_*` file for seeds 7101-7105 or 7199 exists; git history holds no such result (last commit 16b26f9, the A4 commit). The CLI refuses those seeds without `--final`, and the append functions for A5 refuse to run if `results_v6/final` exists.
+
+### 15.6 Amendment A5 frozen numbers (dated 2026-12-02; supersede the numbers of 15.4)
+
+Numbers of the dev selection and the learning-curve study re-run with the candidate set of 15.5 (the A5 text), dev seeds 7001-7003 / 7099 only, same procedure. `results_v6/dev/selection.json` and `mindata_rule.json` below replace the two files of 15.4 (archived in `results_v6/dev/amendment_a4_archive/`; the text of 15.2-15.4 is unchanged). `--final` (CLI and `analyze_final`) refuses to run unless these two hashes match the files on disk and the v5 frozen files are unchanged.
+
+**A5 outcome on the dev seeds (7001-7003 / 7099 only; same selection window and procedure as 15.2 and 15.4; nothing here is evidence of performance).** Mean exact log score per unit on the selection window (1173 / 1133 / 1126 units; V-IMP per rating):
+
+| target | selected (A5) | parameters | score | best calibrated baseline | selected minus best baseline | product label |
+|---|---|---|---|---|---|---|
+| V-USE | F6 | phi_4 32, phi_8 16 | -2.8883 | Trail6 -2.8883 | 0.0000 (by construction) | simple recent-average forecast |
+| V-IMP | M2b (base M1) | H 12, kappa 20, kappa_s 40, phi_4 64, phi_8 64 | -1.0493 | AllMean -1.0545 | +0.0053 | recent weeks, carried forward (unchanged, no F6 candidate) |
+| V-HEAVY | F6 | phi_4 64, phi_8 16 | -2.1378 | Trail6 -2.1378 | 0.0000 (by construction) | simple recent-average forecast |
+
+- Selection of F6: the unchanged M1 -> M2a -> M2b chain ended in M2b (V-HEAVY) and M2a/M1 (V-USE); the winner would replace F6 only if better by more than 0.005 nats with a lower bound above 0. It was worse than F6 by -0.0469 (V-USE, M1 against F6, bootstrap upper bound -0.029) and by -0.0691 (V-HEAVY, M2b against F6, upper bound -0.043), so F6 is selected. F6's phi equals the calibrated Trail6 phi (same procedure and units), so its scores equal Trail6's exactly.
+- **Minimum-data rule (same search, one-step safety), h = 4 and h = 8 alike:** V-USE W 10, S8 15 (feasible before safety W 8, S8 10; n 2000 / 1892; d 0.000, lower bound 0.000); V-HEAVY W 10, S8 15, R12 15 (feasible before safety W 8, S8 10, R12 10; n 1850 / 1756; d 0.000); V-IMP unchanged: W 10, S8 15, R12 15. The V-USE and V-HEAVY rules are feasible only because d = 0 satisfies the d >= 0 requirement; they are a coverage floor, not a skill threshold.
+- **Dress rehearsal of the registered procedure on the dev worlds (descriptive only; no verdict is evidence of performance):** V-USE h = 4 and 8: **DROP-FORECAST**; V-HEAVY h = 4 and 8: **DROP-FORECAST**; V-IMP h = 4 and 8: KEEP-EXPERIMENTAL (d +0.0035 / +0.0038, S1 fails; unchanged). For the two F6 targets S2, K1 and U1 pass (d = 0.000, coverage 0.80 to 0.82 at 80%) but the verdict fails on N (in the dev null world another baseline beats Trail6, so the null no-harm criterion fails: d -0.002 at V-USE h = 4, -0.134 at V-HEAVY h = 4, -0.030 at V-HEAVY h = 8; the null coverage at V-USE h = 8 is 0.92, above the K1/N band) and on R1 (reliability slope 0.27 to 0.78, ECE 0.04 to 0.09). So the baseline product does not pass the registered null and reliability criteria on dev. Had they passed, the report label would be "KEEP-EXPERIMENTAL (baseline product)". No claim type is enabled for any target.
+- Claims, the null world and the verdict logic are those of sections 7-9, unchanged. Running with A5 switched off reproduces the 15.4 `selection.json` byte for byte (sha256 cdfded47...). Full tables: `results_v6/dev/selection.json`, `mindata_rule.json`, `calibration_grid.csv`, `rule_search_grid.csv`, `docs/20c_V6_MINDATA_RULE.md`, `docs/22_V6_BUILD_NOTES.md` section 11, `tests/golden_v6/golden_a4_to_a5_diff.txt`.
+- The frozen JSON below carries the hashes that `--final` checks (it supersedes the hashes of 15.4): `sha256_selection_json`, `sha256_mindata_rule_json`, the chosen model and parameters per target, baseline phi, the rule, the product label per target, and the sha256 of every `src/rcl` file and of `synth_v5.py`.
+
+
+```json
+{
+  "baseline_phi": {
+    "V-HEAVY": {
+      "AllMean": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "LinTrend12": {
+        "phi4": 8.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      },
+      "Trail6": {
+        "phi4": 64.0,
+        "phi8": 16.0
+      }
+    },
+    "V-IMP": {
+      "AllMean": {
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "LinTrend12": {
+        "phi4": 8.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      },
+      "Trail6": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      }
+    },
+    "V-USE": {
+      "AllMean": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "LinTrend12": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "Trail6": {
+        "phi4": 32.0,
+        "phi8": 16.0
+      }
+    }
+  },
+  "chosen_model": {
+    "V-HEAVY": "F6",
+    "V-IMP": "M2b",
+    "V-USE": "F6"
+  },
+  "freshness_weeks": 2,
+  "minimum_data_rule": {
+    "V-HEAVY": {
+      "4": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      },
+      "8": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      }
+    },
+    "V-IMP": {
+      "4": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      },
+      "8": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      }
+    },
+    "V-USE": {
+      "4": {
+        "S8": 15,
+        "W": 10
+      },
+      "8": {
+        "S8": 15,
+        "W": 10
+      }
+    }
+  },
+  "parameters": {
+    "V-HEAVY": {
+      "F6": {
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "M1": {
+        "H": 2.0,
+        "kappa": 6.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      },
+      "M2a": {
+        "H": 2.0,
+        "kappa": 6.0,
+        "kappa_p": 30.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      },
+      "M2b": {
+        "H": 2.0,
+        "base": "M1",
+        "kappa": 6.0,
+        "kappa_s": 40.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      }
+    },
+    "V-IMP": {
+      "M1": {
+        "H": 12.0,
+        "kappa": 20.0,
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "M2a": {
+        "H": "inf",
+        "kappa": 20.0,
+        "kappa_p": 30.0,
+        "phi4": 64.0,
+        "phi8": 32.0
+      },
+      "M2b": {
+        "H": 12.0,
+        "base": "M1",
+        "kappa": 20.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "M3": {
+        "c": 1.25
+      }
+    },
+    "V-USE": {
+      "F6": {
+        "phi4": 32.0,
+        "phi8": 16.0
+      },
+      "M1": {
+        "H": 2.0,
+        "kappa": 2.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "M2a": {
+        "H": 2.0,
+        "kappa": 2.0,
+        "kappa_p": 3.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "M2b": {
+        "H": 2.0,
+        "base": "M1",
+        "kappa": 2.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      }
+    }
+  },
+  "product_label": {
+    "V-HEAVY": "simple recent-average forecast",
+    "V-IMP": "recent weeks, carried forward",
+    "V-USE": "simple recent-average forecast"
+  },
+  "sha256_mindata_rule_json": "cb1606c158d46051fbbe688aedaf0c983fa970d11e6efa4ae0e50cf520c5c816",
+  "sha256_selection_json": "abc35b7305c1e9cf11c8dce48a6bc65375ac9bdaf9698e20305c4488e6435212",
+  "sha256_src": {
+    "__init__.py": "2f29bf074583409f6f2973d3633e0db50c0401f573929cf28303712b0628adf9",
+    "arr.py": "f6d4b96144edbe7309c798fe54815ff284dbb4769a1a6ffa93c3ab317ac589aa",
+    "arr_ext.py": "8df7ee792647e92a5b95ee7444ccefda80c2f836570e270ce61bb52f4604f0c3",
+    "arr_real.py": "2959dc384917b6cf1b87da89c1259aa8c7e28f599904cd5e65a3fc66065942bf",
+    "baselines.py": "f012ddb252bfd772765a6494667c7bc9052fadde654521b418b9142589ef0f9d",
+    "cli.py": "1a943ff7094a98ed2b7e49f8bcda030d53a349ddd2b3a84a2abfb964666d1231",
+    "devstudy_v6.py": "881cd55d023be19f4368b86ec941597dc6fd28254c1ee44d8f06cbe0bd3a0a4f",
+    "evaluate.py": "9c76125a6bb0c43f7010f0f89001d83fc23e810bf36e707156a975d12efbd3f1",
+    "evaluate_ext.py": "728cbad7291d7c177c11b9b6fef33212579a8b1c085acc7734826448950d50b9",
+    "evaluate_v4.py": "e9332fd1287ae1feb4c3496c889ce058a6d927d8ce217356361d13e080e624c0",
+    "evaluate_v5.py": "d1d13713683c9ff7b27ff5dfea317a51aa6132f8db62f73fcf818417f308432d",
+    "evaluate_v6.py": "f033d37b388a5501a237626397c06e795ce7daee5d36c65243387ae7a379b93c",
+    "forecast_v5.py": "73341cf0d1a80569e82dac891ec67fae5a4cfa036228b2de11f95b0c5ddeed79",
+    "forecast_v6.py": "0d09a3eca6a3151836146d5a6f1b9af90b58205275f2d51d5d29c30abf6de887",
+    "generate.py": "8a43c7fa1779546607c05bc77e5e2c3a6fd43bcd0732f50241fc6ad233f09a11",
+    "ingest.py": "76525fadc87d8cdbe4578da3e19bd1f3ebfaea6dcdd4cf19705b37bfcc7ab907",
+    "ingest_ext.py": "8eed1b7cb7fe9daf5db1e41874e9be6fb8d34099455a5fa5cf958d3c09295398",
+    "pipeline.py": "7b4b91a34c1ac9580466145717dc453bcf627eaa17907d01f6f182886773f502",
+    "pipeline_ext.py": "367cebb27639e788d7a4d03539522f5ea76fac36dcaa28b5ae52ea928aabe89a",
+    "pipeline_real.py": "84313e001fb8d6f4026afad2dd6312f98d17ee3b5e3654aea2a17336e839c8fe",
+    "pipeline_v4.py": "26372c58834f07cfa68260e23c3815b0615c98f6c7b8883fc62618e847ee14df",
+    "portfolio_ext.py": "e8203ece9b0d8a5d25007c7f90d14d28975010ca3c528996ebef6c75b1db1253",
+    "portfolio_real.py": "7f8f53eb514fbd2f822eff487465e1842438c87b152871616748dcafc9756054",
+    "portfolio_v4.py": "621a102e6370f64ea17e801f0374a61cd67881d1a0bb2b82e58a0283a241ee53",
+    "prioritize.py": "e068e656bef2febf14b654df94146ce3f787af0501ca4e799754d9bbcf554589",
+    "resilience.py": "e99d5aa9a32b12962d7b4095e3dbfff1b480ef7c06b47bc61006998ecb065b67",
+    "resilience_ext.py": "8b53812d1b90e9cc97185c4a75214d9ea82670555b1ee79f88e158d1f1ecff89",
+    "resilience_real.py": "f06b58c754dec747399dd49306ec336fa885704fa8a6e847e1b903ec8141b223",
+    "schema.py": "c45ab0255be9ab6c6f2587b93d9c3cb0091fb6d9720b70cfec827e2a664017f0",
+    "synth.py": "d4cf14b6676ca80aaf5712dd5df119b6aa0a46211b43f666d1f51b2ccb96fcd4",
+    "synth_ext.py": "573268294b4c2293f3fb260afca5386e3257cfd1d4651dd6307e1aa2718ba204",
+    "synth_v5.py": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158",
+    "synth_v6.py": "a2faea052c4cd4078e352558de0eb2da20d2c3a1bd9eddece046a137ca666c38",
+    "viz.py": "68cc3cb5247455d121e8ebb81d3a1513abf9c48ccf33c6a54fd4be586fa3ce28"
+  },
+  "sha256_synth_v5": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158"
+}
+```

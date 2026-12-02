@@ -86,6 +86,11 @@ def build():
                     t.setdefault("models_a4", {})[f"{nm}|{h}|32"] = dict(
                         alpha=_l(F.model_alpha(m, A, o, tg, par, pis, cnt, cells)), capped=_l(pred.par),
                         band=F.share_quantiles(pred.marginal_pmf(n_exp, j)))
+                # Amendment A5 member F6 (= Trail6's point forecast): extra key only
+                pred = F.predict(F.F6, A, o, h, tg, {}, 32.0, pis, cnt, cells)
+                t.setdefault("models_a5", {})[f"F6|{h}|32"] = dict(
+                    alpha=_l(F.model_alpha(F.F6, A, o, tg, {}, pis, cnt, cells)), capped=_l(pred.par),
+                    band=F.share_quantiles(pred.marginal_pmf(n_exp, F.event_index(tg))))
                 for b in F.BASELINES:
                     phi = 32.0
                     pred = F.baseline_predict(b, cnt, o, h, phi, tg)
@@ -95,11 +100,14 @@ def build():
                 for verdict in ("ADOPT", "KEEP-EXPERIMENTAL", "DROP-FORECAST"):
                     d = F.display_forecast(A, o, tg, h, verdict, rule["rule"], sel["targets"][tg], pis)
                     t["display"][f"{verdict}|{h}"] = None if d is None else dict(band=d["band"], n_exp=d["n_exp"], mean=d["mean"],
-                                                                                  ribbon=d["permission"]["ribbon"])
+                                                                                  ribbon=d["permission"]["ribbon"], label=d["label"],
+                                                                                  verdict_label=d["verdict_label"])
                     d = F.display_forecast(A, o, tg, h, verdict, rule["rule"], sel["targets"][tg], pis, synthetic=True)
                     t["display"][f"{verdict}|{h}|synthetic"] = None if d is None else dict(band=d["band"], tag=d["permission"]["tag"],
                                                                                             ribbon=d["permission"]["ribbon"])
-            t["product_label"] = F.product_label(sel["targets"][tg]["params"])
+            t["product_label"] = F.product_label(sel["targets"][tg]["params"], sel["targets"][tg]["model"])
+            t["baseline_product"] = bool(F.is_baseline_product(sel["targets"][tg]["model"], sel["targets"][tg]["params"]))
+            t["verdict_label_keep"] = F.verdict_label("KEEP-EXPERIMENTAL", sel["targets"][tg]["model"])
             tr = F.trend_claim(cnt, o, tg, 0.5 if tg != "V-IMP" else 0.1)
             t["claims"]["trend"] = tr
             if tg == "V-IMP":

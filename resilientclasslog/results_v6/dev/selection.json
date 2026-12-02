@@ -11,6 +11,14 @@
     ],
     "note": "20b section 15.3: H in {1, 2} and the hard 6-week window added to M1's H grid"
   },
+  "amendment_a5": {
+    "candidate": "F6",
+    "note": "20b section 15.5: F6 (Trail6's point forecast, own phi) added to the V-USE and V-HEAVY candidates; it is the simplest candidate and is replaced only by the usual rule",
+    "targets": [
+      "V-USE",
+      "V-HEAVY"
+    ]
+  },
   "comparisons": [
     {
       "challenger": "M2a",
@@ -27,6 +35,15 @@
       "diff": 0.0028394274670134295,
       "hi": 0.004511115860804796,
       "lo": 0.001557260290829588,
+      "replaced": false,
+      "target": "V-USE"
+    },
+    {
+      "challenger": "M1",
+      "champion": "F6",
+      "diff": -0.046927501508927286,
+      "hi": -0.029176041210688328,
+      "lo": -0.06531357582360327,
       "replaced": false,
       "target": "V-USE"
     },
@@ -75,6 +92,15 @@
       "lo": 0.01736626157637836,
       "replaced": true,
       "target": "V-HEAVY"
+    },
+    {
+      "challenger": "M2b",
+      "champion": "F6",
+      "diff": -0.06908024447380018,
+      "hi": -0.043167569885300516,
+      "lo": -0.09627850023385345,
+      "replaced": false,
+      "target": "V-HEAVY"
     }
   ],
   "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
@@ -87,12 +113,13 @@
   "ranking": {
     "V-HEAVY": {
       "best_baseline": "Trail6",
-      "chosen": "M2b",
-      "chosen_minus_best_baseline": -0.0690802444737999,
+      "chosen": "F6",
+      "chosen_minus_best_baseline": 0.0,
       "n_teachers": 162,
       "n_units": 1126,
       "scores": {
         "AllMean": -2.309560158626551,
+        "F6": -2.137804623400864,
         "LinTrend12": -3.1230860174307455,
         "M1": -2.238542267572257,
         "M2a": -2.241665399789984,
@@ -120,12 +147,13 @@
     },
     "V-USE": {
       "best_baseline": "Trail6",
-      "chosen": "M1",
-      "chosen_minus_best_baseline": -0.04692750150892744,
+      "chosen": "F6",
+      "chosen_minus_best_baseline": 0.0,
       "n_teachers": 165,
       "n_units": 1173,
       "scores": {
         "AllMean": -3.306715259032425,
+        "F6": -2.8882512019087527,
         "LinTrend12": -3.2625751169998343,
         "M1": -2.93517870341768,
         "M2a": -2.930131768647568,
@@ -162,6 +190,10 @@
         }
       },
       "candidates": {
+        "F6": {
+          "phi4": 64.0,
+          "phi8": 16.0
+        },
         "M1": {
           "H": 2.0,
           "kappa": 6.0,
@@ -184,7 +216,7 @@
           "phi8": 16.0
         }
       },
-      "chosen": "M2b"
+      "chosen": "F6"
     },
     "V-IMP": {
       "baselines": {
@@ -253,6 +285,10 @@
         }
       },
       "candidates": {
+        "F6": {
+          "phi4": 32.0,
+          "phi8": 16.0
+        },
         "M1": {
           "H": 2.0,
           "kappa": 2.0,
@@ -275,18 +311,14 @@
           "phi8": 16.0
         }
       },
-      "chosen": "M1"
+      "chosen": "F6"
     }
   },
   "targets": {
     "V-HEAVY": {
-      "model": "M2b",
+      "model": "F6",
       "params": {
-        "H": 2.0,
-        "base": "M1",
-        "kappa": 6.0,
-        "kappa_s": 40.0,
-        "phi4": 32.0,
+        "phi4": 64.0,
         "phi8": 16.0
       }
     },
@@ -302,11 +334,9 @@
       }
     },
     "V-USE": {
-      "model": "M1",
+      "model": "F6",
       "params": {
-        "H": 2.0,
-        "kappa": 2.0,
-        "phi4": 64.0,
+        "phi4": 32.0,
         "phi8": 16.0
       }
     }
