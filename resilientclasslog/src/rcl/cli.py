@@ -7,6 +7,7 @@ SYNTHETIC research prototype.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 
 from .schema import DISCLAIMER
@@ -75,7 +76,7 @@ def _gen_v5(a):
     from .synth_v5 import generate_all
     from .evaluate_v5 import check_registered
     check_registered(list(a.seed) + ([a.null_seed] if a.null_seed >= 0 else []), a.final)
-    generate_all(a.out, seeds=a.seed, null_seed=a.null_seed if a.null_seed >= 0 else None, n_teachers=a.n_teachers)
+    generate_all(a.out, seeds=a.seed, null_seed=a.null_seed if a.null_seed >= 0 else None, n_teachers=a.n_teachers or 60)
     print(f"generated v5 longitudinal data: {len(a.seed)} structured + {int(a.null_seed >= 0)} null in {a.out}")
     print(DISCLAIMER)
 
@@ -87,6 +88,59 @@ def _analyze_v5(a):
                   B=a.boot_draws, workers=a.workers, max_teachers=a.max_teachers)
     if "confirmation" in res:
         print("verdicts:", res["confirmation"]["verdict"])
+    print(DISCLAIMER)
+
+
+def _root():
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def _gen_v6(a):
+    from . import synth_v6 as S6
+    S6.check_registered(list(a.seed) + ([a.null_seed] if a.null_seed >= 0 else []), a.final)
+    if a.final:
+        from .devstudy_v6 import check_amendment_m
+        check_amendment_m(_root())
+    nt = a.n_teachers if a.n_teachers is not None else (S6.N_REG if a.final else S6.N_DEV)
+    nn = a.n_null_teachers if a.n_null_teachers is not None else (S6.N_REG_NULL if a.final else S6.N_DEV_NULL)
+    S6.generate_all_v6(a.out, a.seed, a.null_seed if a.null_seed >= 0 else None, nt, nn)
+    print(f"generated v6 longitudinal data: {len(a.seed)} structured ({nt} teachers) + {int(a.null_seed >= 0)} null ({nn}) in {a.out}")
+    print(DISCLAIMER)
+
+
+def _analyze_v6(a):
+    from . import devstudy_v6 as D
+    from . import evaluate_v6 as E
+    from . import forecast_v6 as F6
+    from .synth_v6 import check_registered
+    check_registered(list(a.seed) + ([a.null_seed] if a.null_seed >= 0 else []), a.final)
+    root = _root()
+    res = a.results
+    os.makedirs(res, exist_ok=True)
+    if a.amend_m:
+        D.append_amendment_m(root)
+        print("Amendment M appended to docs/20b_V6_PREREGISTRATION.md")
+        return
+    nm = lambda s, nl: E.world_name(s, nl)
+    load = lambda s, nl: E.load_world(os.path.join(a.out, nm(s, nl)))
+    if a.final:
+        D.check_amendment_m(root)
+        F6.load_frozen(os.path.join(root, "results_v6", "dev"))
+        from .evaluate_v6 import analyze_final
+        analyze_final(a.out, res, a.seed, a.null_seed, workers=a.workers, max_teachers=a.max_teachers)
+        print(DISCLAIMER)
+        return
+    ws = [load(s, False) for s in a.seed]
+    nws = [load(a.null_seed, True)] if a.null_seed >= 0 else []
+    if a.calibrate:
+        D.calibrate(ws, res, workers=a.workers, max_teachers=a.max_teachers)
+    if a.learning:
+        sel = json.load(open(os.path.join(res, "selection.json")))
+        D.learning(ws, nws, sel, res, workers=a.workers, thin_teachers=a.max_teachers)
+    if a.rehearse:
+        F6.load_frozen(res)
+        from .evaluate_v6 import analyze_worlds
+        analyze_worlds(ws, nws, F6.FC6["FROZEN"], os.path.join(res, "rehearsal"), workers=a.workers)
     print(DISCLAIMER)
 
 
@@ -172,7 +226,16 @@ def main(argv=None):
         p.add_argument("--workers", type=int, default=1, help="--v5 analyze: worker processes")
         p.add_argument("--boot-draws", type=int, default=None, help="--v5 analyze: bootstrap draws B (default 200)")
         p.add_argument("--max-teachers", type=int, default=None, help="--v5 analyze: only the first N teachers per world (smoke)")
-        p.add_argument("--n-teachers", type=int, default=60, help="--v5 generate: teachers per world")
+        p.add_argument("--n-teachers", type=int, default=None, help="--v5 / --v6 generate: teachers per structured world (v5 default 60; v6 dev 60, final 100)")
+        p.add_argument("--n-null-teachers", type=int, default=None, help="--v6 generate: teachers in the null world (dev 150, final 450)")
+        p.add_argument("--v6", action="store_true",
+                       help="v6 pooled forecasting (docs/20-20b); DEV seeds 7001-7003 / 7099, data_v6/dev, results_v6/dev; "
+                            "registered seeds 7101-7105 / 7199 are refused unless --final (which also needs Amendment M)")
+        p.add_argument("--dev", action="store_true", help="--v6: development phase (the default without --final)")
+        p.add_argument("--calibrate", action="store_true", help="--v6 --dev analyze: calibration + model selection -> selection.json")
+        p.add_argument("--learning", action="store_true", help="--v6 --dev analyze: learning-curve study + minimum-data rule")
+        p.add_argument("--rehearse", action="store_true", help="--v6 --dev analyze: run the registered procedure on DEV worlds (smoke)")
+        p.add_argument("--amend-m", action="store_true", help="--v6: append Amendment M to docs/20b (once, after the dev study)")
     v = sub.add_parser("validate", help="validate an AI Class Log CSV and print the load report")
     v.add_argument("file")
     v.add_argument("--allow-k5", action="store_true")
@@ -180,6 +243,17 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "validate":
         return _validate(a)
+    if getattr(a, "v6", False):
+        from .synth_v6 import DEV_SEEDS, DEV_NULL, REG_SEEDS, REG_NULL
+        a.seed = a.seed or (REG_SEEDS if a.final else DEV_SEEDS)
+        a.out = a.out or ("data_v6/eval" if a.final else "data_v6/dev")
+        a.results = a.results or ("results_v6/final" if a.final else "results_v6/dev")
+        a.null_seed = (REG_NULL if a.final else DEV_NULL) if a.null_seed is None else a.null_seed
+        if a.cmd in ("generate", "all"):
+            _gen_v6(a)
+        if a.cmd in ("analyze", "all"):
+            _analyze_v6(a)
+        return
     if getattr(a, "v5", False):
         from .synth_v5 import DEV_SEEDS, DEV_NULL, REG_SEEDS, REG_NULL
         a.seed = a.seed or (REG_SEEDS if a.final else DEV_SEEDS)

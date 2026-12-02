@@ -1,0 +1,304 @@
+{
+  "comparisons": [
+    {
+      "challenger": "M2a",
+      "champion": "M1",
+      "diff": 0.005879826058482197,
+      "hi": 0.010356907364987225,
+      "lo": 0.0013050651044964727,
+      "replaced": true,
+      "target": "V-USE"
+    },
+    {
+      "challenger": "M2b",
+      "champion": "M2a",
+      "diff": 0.0004844698965873361,
+      "hi": 0.0007977957436948175,
+      "lo": 0.00025190694395994795,
+      "replaced": false,
+      "target": "V-USE"
+    },
+    {
+      "challenger": "M2a",
+      "champion": "M1",
+      "diff": -0.001244360136772542,
+      "hi": -0.00014295124593655294,
+      "lo": -0.002407374628151107,
+      "replaced": false,
+      "target": "V-IMP"
+    },
+    {
+      "challenger": "M2b",
+      "champion": "M1",
+      "diff": 0.007515676432271381,
+      "hi": 0.009837106718027778,
+      "lo": 0.005319975121522474,
+      "replaced": true,
+      "target": "V-IMP"
+    },
+    {
+      "challenger": "M3",
+      "champion": "M2b",
+      "diff": -0.009309692930933604,
+      "hi": -0.005577210167562846,
+      "lo": -0.013799098921265563,
+      "n_units": 1133,
+      "replaced": false,
+      "target": "V-IMP"
+    },
+    {
+      "challenger": "M2a",
+      "champion": "M1",
+      "diff": -0.0019064570642971183,
+      "hi": 0.001855074416366456,
+      "lo": -0.005682420870769691,
+      "replaced": false,
+      "target": "V-HEAVY"
+    },
+    {
+      "challenger": "M2b",
+      "champion": "M1",
+      "diff": 0.03008932825286111,
+      "hi": 0.045212853344464746,
+      "lo": 0.016658567172996065,
+      "replaced": true,
+      "target": "V-HEAVY"
+    }
+  ],
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "floor": {
+    "R12": 10,
+    "S8": 15,
+    "W": 8
+  },
+  "margin": 0.005,
+  "ranking": {
+    "V-HEAVY": {
+      "best_baseline": "Trail6",
+      "chosen": "M2b",
+      "chosen_minus_best_baseline": -0.07444180811227596,
+      "n_teachers": 162,
+      "n_units": 1126,
+      "scores": {
+        "AllMean": -2.309560158626551,
+        "LinTrend12": -3.1230860174307455,
+        "M1": -2.242335759766001,
+        "M2a": -2.244242216830298,
+        "M2b": -2.21224643151314,
+        "Persist3": -2.209228040918311,
+        "Trail6": -2.137804623400864
+      }
+    },
+    "V-IMP": {
+      "best_baseline": "AllMean",
+      "chosen": "M2b",
+      "chosen_minus_best_baseline": 0.005285194762473244,
+      "n_teachers": 163,
+      "n_units": 1133,
+      "scores": {
+        "AllMean": -1.054536771046067,
+        "LinTrend12": -1.1516033437004887,
+        "M1": -1.056767252715865,
+        "M2a": -1.0580116128526376,
+        "M2b": -1.0492515762835937,
+        "M3": -1.0585612692145272,
+        "Persist3": -1.090532591989513,
+        "Trail6": -1.0771035359853003
+      }
+    },
+    "V-USE": {
+      "best_baseline": "Trail6",
+      "chosen": "M2a",
+      "chosen_minus_best_baseline": -0.06012911480243588,
+      "n_teachers": 165,
+      "n_units": 1173,
+      "scores": {
+        "AllMean": -3.306715259032425,
+        "LinTrend12": -3.2625751169998343,
+        "M1": -2.9542601427696713,
+        "M2a": -2.9483803167111886,
+        "M2b": -2.947895846814602,
+        "Persist3": -2.9601124311630196,
+        "Trail6": -2.8882512019087527
+      }
+    }
+  },
+  "selection_origins": [
+    16,
+    20,
+    24,
+    28
+  ],
+  "spec": {
+    "V-HEAVY": {
+      "baselines": {
+        "AllMean": {
+          "phi4": 16.0,
+          "phi8": 8.0
+        },
+        "LinTrend12": {
+          "phi4": 8.0,
+          "phi8": 8.0
+        },
+        "Persist3": {
+          "phi4": 32.0,
+          "phi8": 32.0
+        },
+        "Trail6": {
+          "phi4": 64.0,
+          "phi8": 16.0
+        }
+      },
+      "candidates": {
+        "M1": {
+          "H": 3.0,
+          "kappa": 6.0,
+          "phi4": 64.0,
+          "phi8": 16.0
+        },
+        "M2a": {
+          "H": 3.0,
+          "kappa": 6.0,
+          "kappa_p": 30.0,
+          "phi4": 64.0,
+          "phi8": 16.0
+        },
+        "M2b": {
+          "H": 3.0,
+          "base": "M1",
+          "kappa": 6.0,
+          "kappa_s": 40.0,
+          "phi4": 64.0,
+          "phi8": 16.0
+        }
+      },
+      "chosen": "M2b"
+    },
+    "V-IMP": {
+      "baselines": {
+        "AllMean": {
+          "phi4": 64.0,
+          "phi8": 64.0
+        },
+        "LinTrend12": {
+          "phi4": 8.0,
+          "phi8": 8.0
+        },
+        "Persist3": {
+          "phi4": 32.0,
+          "phi8": 32.0
+        },
+        "Trail6": {
+          "phi4": 32.0,
+          "phi8": 32.0
+        }
+      },
+      "candidates": {
+        "M1": {
+          "H": 12.0,
+          "kappa": 20.0,
+          "phi4": 64.0,
+          "phi8": 64.0
+        },
+        "M2a": {
+          "H": "inf",
+          "kappa": 20.0,
+          "kappa_p": 30.0,
+          "phi4": 64.0,
+          "phi8": 32.0
+        },
+        "M2b": {
+          "H": 12.0,
+          "base": "M1",
+          "kappa": 20.0,
+          "kappa_s": 40.0,
+          "phi4": 64.0,
+          "phi8": 64.0
+        },
+        "M3": {
+          "c": 1.25
+        }
+      },
+      "chosen": "M2b"
+    },
+    "V-USE": {
+      "baselines": {
+        "AllMean": {
+          "phi4": 16.0,
+          "phi8": 8.0
+        },
+        "LinTrend12": {
+          "phi4": 16.0,
+          "phi8": 8.0
+        },
+        "Persist3": {
+          "phi4": 64.0,
+          "phi8": 16.0
+        },
+        "Trail6": {
+          "phi4": 32.0,
+          "phi8": 16.0
+        }
+      },
+      "candidates": {
+        "M1": {
+          "H": 3.0,
+          "kappa": 2.0,
+          "phi4": 32.0,
+          "phi8": 16.0
+        },
+        "M2a": {
+          "H": 3.0,
+          "kappa": 2.0,
+          "kappa_p": 3.0,
+          "phi4": 32.0,
+          "phi8": 16.0
+        },
+        "M2b": {
+          "H": 3.0,
+          "base": "M2a",
+          "kappa": 2.0,
+          "kappa_p": 3.0,
+          "kappa_s": 40.0,
+          "phi4": 32.0,
+          "phi8": 16.0
+        }
+      },
+      "chosen": "M2a"
+    }
+  },
+  "targets": {
+    "V-HEAVY": {
+      "model": "M2b",
+      "params": {
+        "H": 3.0,
+        "base": "M1",
+        "kappa": 6.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      }
+    },
+    "V-IMP": {
+      "model": "M2b",
+      "params": {
+        "H": 12.0,
+        "base": "M1",
+        "kappa": 20.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 64.0
+      }
+    },
+    "V-USE": {
+      "model": "M2a",
+      "params": {
+        "H": 3.0,
+        "kappa": 2.0,
+        "kappa_p": 3.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      }
+    }
+  }
+}
