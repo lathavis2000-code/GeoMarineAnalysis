@@ -545,6 +545,8 @@ def teacher_groups(w):
 def breakdown(rows, worlds, tg, h, cand, mask, key):
     gmap = {}
     for w in worlds:
+        if key == "origin":
+            break
         for tid, g in teacher_groups(w).items():
             gmap[(w["name"], tid)] = g[key]
     r = rows[(rows.target == tg) & (rows.h == h) & mask.reindex(rows.index).fillna(False)]
@@ -579,6 +581,28 @@ def _null_pass(sk, cov):
     c95 = [cov["cov95"]] + ([cov["cov95b"]] if "cov95b" in cov else [])
     nf2 = bool(cov["n"] > 0 and all(0.73 <= v <= 0.87 for v in c80) and all(0.91 <= v <= 0.985 for v in c95))
     return nf1, nf2
+
+
+def lost_units(worlds, rule, origins=ORIGINS_REG):
+    """Units that meet the rule at the origin but whose target block holds no observed unit (dropout / empty block), by
+    target, h and origin (survivor bias, section 3). Returns DataFrame(world, target, h, origin, shown, lost)."""
+    out = []
+    for w in worlds:
+        for tg in TARGETS:
+            for h in (4, 8):
+                for o in origins:
+                    if o + h > WEEKS:
+                        continue
+                    shown = lost = 0
+                    for tid, S in w["S"].items():
+                        ok, _ = F.unlocked(S["A"], o, tg, h, rule)
+                        if not ok:
+                            continue
+                        shown += 1
+                        c = F.block_counts(F.target_counts(F.pooled(S["A"]), tg), o, h)
+                        lost += int(c.sum() < 1)
+                    out.append(dict(world=w["name"], target=tg, h=h, origin=o, shown=shown, lost=lost))
+    return pd.DataFrame(out)
 
 
 def analyze_worlds(worlds, null_worlds, frozen, out_dir, workers=1, max_teachers=None, log=print, m3_dir=None):
@@ -717,8 +741,17 @@ def analyze_worlds(worlds, null_worlds, frozen, out_dir, workers=1, max_teachers
                 cv = coverage(rows, tg, h, chosen[tg], mk)
                 sk = skill(rows, tg, h, chosen[tg], mask=mk, bootn=300)
                 shown_vs[f"{tg}|{h}|{nm}"] = dict(n=cv["n"], d=sk["d"], cov80=cv["cov80"], cov95=cv["cov95"])
-    lost = {}
-    summary = dict(disclaimer=DISCLAIMER, verdicts=verdicts, claims_enabled={k: v["enabled"] for k, v in claims.items()},
+    secondary = {}
+    for tg in TARGETS:
+        for h in (4, 8):
+            sh = rows[(rows.target == tg) & (rows.h == h) & mask.reindex(rows.index).fillna(False)]
+            if len(sh):
+                g = sh.groupby("model")[["crps", "mae_obs", "mae_lat", "width80", "ls"]].mean()
+                secondary[f"{tg}|{h}"] = {m: {k: float(v) for k, v in r.items()} for m, r in g.iterrows()}
+    lost = lost_units(allw, rule)
+    lost.to_csv(os.path.join(out_dir, "lost_units.csv"), index=False)
+    lost = {f"{t}|{h}|{o}": dict(shown=int(g.shown.sum()), lost=int(g.lost.sum())) for (t, h, o), g in lost.groupby(["target", "h", "origin"])}
+    summary = dict(secondary=secondary, lost_units=lost, disclaimer=DISCLAIMER, verdicts=verdicts, claims_enabled={k: v["enabled"] for k, v in claims.items()},
                    targets=tab, claims=claims, pooling=pooling, shown_vs_not_shown=shown_vs, chosen=chosen,
                    worlds=[w["name"] for w in worlds], null_worlds=[w["name"] for w in null_worlds],
                    n_rows=int(len(allrows)), seconds=time.time() - t0)

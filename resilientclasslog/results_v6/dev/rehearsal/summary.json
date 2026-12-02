@@ -1,0 +1,1518 @@
+{
+  "chosen": {
+    "V-HEAVY": "M2b",
+    "V-IMP": "M2b",
+    "V-USE": "M2a"
+  },
+  "claims": {
+    "V-HEAVY|trend": {
+      "cp_upper": 1.0,
+      "eligible_null_o32": 0,
+      "enabled": false,
+      "false_claims_o32": 0,
+      "n_eligible_structured": 0,
+      "n_issued_structured": 0,
+      "null_by_origin": {},
+      "null_pass": false,
+      "precision": null,
+      "rate": null,
+      "testable": false
+    },
+    "V-IMP|dose": {
+      "cp_upper": 0.04075368623063997,
+      "eligible_null_o32": 72,
+      "enabled": false,
+      "false_claims_o32": 0,
+      "n_eligible_structured": 238,
+      "n_issued_structured": 5,
+      "null_by_origin": {
+        "24": {
+          "issued": 0,
+          "n": 49
+        },
+        "28": {
+          "issued": 0,
+          "n": 60
+        },
+        "32": {
+          "issued": 0,
+          "n": 72
+        }
+      },
+      "null_pass": false,
+      "precision": 1.0,
+      "rate": 0.0,
+      "testable": false
+    },
+    "V-IMP|level": {
+      "cp_upper": 0.04797208408344129,
+      "eligible_null_o32": 97,
+      "enabled": false,
+      "false_claims_o32": 1,
+      "n_eligible_structured": 392,
+      "n_issued_structured": 128,
+      "null_by_origin": {
+        "24": {
+          "issued": 1,
+          "n": 114
+        },
+        "28": {
+          "issued": 1,
+          "n": 100
+        },
+        "32": {
+          "issued": 1,
+          "n": 97
+        }
+      },
+      "null_pass": false,
+      "precision": 0.96875,
+      "rate": 0.010309278350515464,
+      "testable": false
+    },
+    "V-IMP|trend": {
+      "cp_upper": 0.03041180403693106,
+      "eligible_null_o32": 97,
+      "enabled": false,
+      "false_claims_o32": 0,
+      "n_eligible_structured": 392,
+      "n_issued_structured": 0,
+      "null_by_origin": {
+        "24": {
+          "issued": 0,
+          "n": 114
+        },
+        "28": {
+          "issued": 1,
+          "n": 100
+        },
+        "32": {
+          "issued": 0,
+          "n": 97
+        }
+      },
+      "null_pass": false,
+      "precision": null,
+      "rate": 0.0,
+      "testable": false
+    },
+    "V-USE|trend": {
+      "cp_upper": 1.0,
+      "eligible_null_o32": 0,
+      "enabled": false,
+      "false_claims_o32": 0,
+      "n_eligible_structured": 0,
+      "n_issued_structured": 0,
+      "null_by_origin": {},
+      "null_pass": false,
+      "precision": null,
+      "rate": null,
+      "testable": false
+    }
+  },
+  "claims_enabled": {
+    "V-HEAVY|trend": false,
+    "V-IMP|dose": false,
+    "V-IMP|level": false,
+    "V-IMP|trend": false,
+    "V-USE|trend": false
+  },
+  "disclaimer": "SYNTHETIC DATA. Research prototype, not validated. No real student data. No claim about real-world AI effects on learning.",
+  "n_rows": 55461,
+  "null_worlds": [
+    "null_seed_7099"
+  ],
+  "pooling": {
+    "V-HEAVY|4|M2a_minus_M1_all": {
+      "d": -0.001669520007945033,
+      "hi": 0.0011895243803293455,
+      "lo": -0.004780126476497414,
+      "n": 730
+    },
+    "V-HEAVY|8|M2a_minus_M1_all": {
+      "d": -0.002742025099512243,
+      "hi": 0.0011633614941632476,
+      "lo": -0.006694172928026138,
+      "n": 689
+    },
+    "V-IMP|4|M2a_minus_M1_all": {
+      "d": -0.0011354413350127019,
+      "hi": 0.0001584076343403887,
+      "lo": -0.0025343799868021728,
+      "n": 727
+    },
+    "V-IMP|8|M2a_minus_M1_all": {
+      "d": -0.0019255517788308379,
+      "hi": -0.0007055097193121273,
+      "lo": -0.003193758090307623,
+      "n": 686
+    },
+    "V-USE|4|M2a_minus_M1_all": {
+      "d": 0.0037556870204805476,
+      "hi": 0.008589238759067913,
+      "lo": -0.001239643807974383,
+      "n": 734
+    },
+    "V-USE|8|M2a_minus_M1_all": {
+      "d": 0.006780509495331802,
+      "hi": 0.011673932538997359,
+      "lo": 0.0030915194436281187,
+      "n": 689
+    }
+  },
+  "seconds": 451.8654885292053,
+  "shown_vs_not_shown": {
+    "V-HEAVY|4|not_shown": {
+      "cov80": 0.7808219178082192,
+      "cov95": 0.9301369863013699,
+      "d": -0.017144250964548042,
+      "n": 730
+    },
+    "V-HEAVY|4|shown": {
+      "cov80": null,
+      "cov95": null,
+      "d": null,
+      "n": 0
+    },
+    "V-HEAVY|8|not_shown": {
+      "cov80": 0.7387518142235123,
+      "cov95": 0.9158200290275762,
+      "d": -0.08783653932948271,
+      "n": 689
+    },
+    "V-HEAVY|8|shown": {
+      "cov80": null,
+      "cov95": null,
+      "d": null,
+      "n": 0
+    },
+    "V-IMP|4|not_shown": {
+      "cov80": 0.6883116883116883,
+      "cov95": 0.922077922077922,
+      "d": 0.023451487112803922,
+      "n": 77
+    },
+    "V-IMP|4|shown": {
+      "cov80": 0.7876923076923077,
+      "cov95": 0.9492307692307692,
+      "d": 0.0035093269247695766,
+      "n": 650
+    },
+    "V-IMP|8|not_shown": {
+      "cov80": 0.7361111111111112,
+      "cov95": 0.9166666666666666,
+      "d": 0.023860469635845913,
+      "n": 72
+    },
+    "V-IMP|8|shown": {
+      "cov80": 0.7801302931596091,
+      "cov95": 0.9478827361563518,
+      "d": 0.0037607424228136,
+      "n": 614
+    },
+    "V-USE|4|not_shown": {
+      "cov80": 0.7915531335149864,
+      "cov95": 0.946866485013624,
+      "d": -0.04618548593617234,
+      "n": 734
+    },
+    "V-USE|4|shown": {
+      "cov80": null,
+      "cov95": null,
+      "d": null,
+      "n": 0
+    },
+    "V-USE|8|not_shown": {
+      "cov80": 0.7924528301886793,
+      "cov95": 0.9506531204644412,
+      "d": -0.06750092684802983,
+      "n": 689
+    },
+    "V-USE|8|shown": {
+      "cov80": null,
+      "cov95": null,
+      "d": null,
+      "n": 0
+    }
+  },
+  "targets": {
+    "V-HEAVY|4": {
+      "baselines": {
+        "AllMean": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "LinTrend12": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Persist3": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Trail6": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        }
+      },
+      "candidate": "M2b",
+      "coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "criteria": {
+        "cov80": [
+          null
+        ],
+        "cov80_by_world": [],
+        "cov95": [
+          null
+        ],
+        "d": null,
+        "ece": null,
+        "lo": null,
+        "n_teachers": 0,
+        "n_units": 0,
+        "nf1": false,
+        "nf2": false,
+        "per_world_d": [],
+        "rule_never": true,
+        "slope": null
+      },
+      "nf1": false,
+      "nf2": false,
+      "null_coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "null_skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "others": {
+        "M1": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        },
+        "M2a": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        }
+      },
+      "reliability": {
+        "ece": null,
+        "n": 0,
+        "slope": null
+      },
+      "rule": null,
+      "skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "verdict": {
+        "K1": false,
+        "N": false,
+        "R1": false,
+        "S1": false,
+        "S2": false,
+        "U1": false,
+        "verdict": "DROP-FORECAST"
+      }
+    },
+    "V-HEAVY|8": {
+      "baselines": {
+        "AllMean": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "LinTrend12": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Persist3": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Trail6": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        }
+      },
+      "candidate": "M2b",
+      "coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "criteria": {
+        "cov80": [
+          null
+        ],
+        "cov80_by_world": [],
+        "cov95": [
+          null
+        ],
+        "d": null,
+        "ece": null,
+        "lo": null,
+        "n_teachers": 0,
+        "n_units": 0,
+        "nf1": false,
+        "nf2": false,
+        "per_world_d": [],
+        "rule_never": true,
+        "slope": null
+      },
+      "h8_allowed": false,
+      "nf1": false,
+      "nf2": false,
+      "null_coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "null_skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "others": {
+        "M1": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        },
+        "M2a": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        }
+      },
+      "reliability": {
+        "ece": null,
+        "n": 0,
+        "slope": null
+      },
+      "rule": null,
+      "skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "verdict": {
+        "K1": false,
+        "N": false,
+        "R1": false,
+        "S1": false,
+        "S2": false,
+        "U1": false,
+        "verdict": "DROP-FORECAST"
+      }
+    },
+    "V-IMP|4": {
+      "baselines": {
+        "AllMean": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.7647058823529411,
+              "seed_7002": 0.8105726872246696,
+              "seed_7003": 0.771689497716895
+            },
+            "by_world_b": {
+              "seed_7001": 0.7990196078431373,
+              "seed_7002": 0.8061674008810573,
+              "seed_7003": 0.7853881278538812
+            },
+            "cov80": 0.7830769230769231,
+            "cov80b": 0.796923076923077,
+            "cov95": 0.9446153846153846,
+            "cov95b": 0.9584615384615385,
+            "n": 650
+          }
+        },
+        "LinTrend12": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.8186274509803921,
+              "seed_7002": 0.7577092511013216,
+              "seed_7003": 0.7579908675799086
+            },
+            "by_world_b": {
+              "seed_7001": 0.6813725490196079,
+              "seed_7002": 0.7004405286343612,
+              "seed_7003": 0.680365296803653
+            },
+            "cov80": 0.7769230769230769,
+            "cov80b": 0.6876923076923077,
+            "cov95": 0.9307692307692308,
+            "cov95b": 0.8769230769230769,
+            "n": 650
+          }
+        },
+        "Persist3": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.803921568627451,
+              "seed_7002": 0.775330396475771,
+              "seed_7003": 0.7990867579908676
+            },
+            "by_world_b": {
+              "seed_7001": 0.8137254901960784,
+              "seed_7002": 0.8458149779735683,
+              "seed_7003": 0.7990867579908676
+            },
+            "cov80": 0.7923076923076923,
+            "cov80b": 0.82,
+            "cov95": 0.9584615384615385,
+            "cov95b": 0.9646153846153847,
+            "n": 650
+          }
+        },
+        "Trail6": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.803921568627451,
+              "seed_7002": 0.8370044052863436,
+              "seed_7003": 0.7671232876712328
+            },
+            "by_world_b": {
+              "seed_7001": 0.8088235294117647,
+              "seed_7002": 0.8105726872246696,
+              "seed_7003": 0.7853881278538812
+            },
+            "cov80": 0.803076923076923,
+            "cov80b": 0.8015384615384615,
+            "cov95": 0.9538461538461539,
+            "cov95b": 0.9461538461538461,
+            "n": 650
+          }
+        }
+      },
+      "candidate": "M2b",
+      "coverage": {
+        "by_world": {
+          "seed_7001": 0.7843137254901961,
+          "seed_7002": 0.8193832599118943,
+          "seed_7003": 0.7579908675799086
+        },
+        "by_world_b": {
+          "seed_7001": 0.803921568627451,
+          "seed_7002": 0.8105726872246696,
+          "seed_7003": 0.7808219178082192
+        },
+        "cov80": 0.7876923076923077,
+        "cov80b": 0.7984615384615384,
+        "cov95": 0.9492307692307692,
+        "cov95b": 0.9584615384615385,
+        "n": 650
+      },
+      "criteria": {
+        "cov80": [
+          0.7876923076923077,
+          0.7984615384615384
+        ],
+        "cov80_by_world": [
+          0.7843137254901961,
+          0.8193832599118943,
+          0.7579908675799086,
+          0.803921568627451,
+          0.8105726872246696,
+          0.7808219178082192
+        ],
+        "cov95": [
+          0.9492307692307692,
+          0.9584615384615385
+        ],
+        "d": 0.0035093269247695766,
+        "ece": 0.02325582521186862,
+        "lo": 0.0013313490154316012,
+        "n_teachers": 157,
+        "n_units": 650,
+        "nf1": true,
+        "nf2": true,
+        "per_world_d": [
+          0.0040817327439651475,
+          0.001773505297672991,
+          0.004775357619906693
+        ],
+        "rule_never": false,
+        "slope": 0.9304822480684111
+      },
+      "nf1": true,
+      "nf2": true,
+      "null_coverage": {
+        "by_world": {
+          "null_seed_7099": 0.7639405204460966
+        },
+        "by_world_b": {
+          "null_seed_7099": 0.7713754646840149
+        },
+        "cov80": 0.7639405204460966,
+        "cov80b": 0.7713754646840149,
+        "cov95": 0.9275092936802974,
+        "cov95b": 0.9423791821561338,
+        "n": 538
+      },
+      "null_skill": {
+        "best": "AllMean",
+        "d": 0.0030816091646758085,
+        "hi": 0.00501473579650563,
+        "lo": 0.0014028066063285305,
+        "mean_best": -1.1075003757948378,
+        "mean_cand": -1.1044187666301621,
+        "n": 538,
+        "n_teachers": 125,
+        "per_baseline": {
+          "AllMean": 0.0030816091646757027,
+          "LinTrend12": 0.10311688349805159,
+          "Persist3": 0.04828691195956614,
+          "Trail6": 0.036651320626662987
+        },
+        "per_world": {
+          "null_seed_7099": 0.0030816091646758085
+        }
+      },
+      "others": {
+        "M1": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.8235294117647058,
+              "seed_7002": 0.801762114537445,
+              "seed_7003": 0.7671232876712328
+            },
+            "by_world_b": {
+              "seed_7001": 0.7941176470588235,
+              "seed_7002": 0.7797356828193832,
+              "seed_7003": 0.7671232876712328
+            },
+            "cov80": 0.796923076923077,
+            "cov80b": 0.78,
+            "cov95": 0.9492307692307692,
+            "cov95b": 0.9523076923076923,
+            "n": 650
+          },
+          "skill": {
+            "best": "AllMean",
+            "d": -0.0016061669295442853,
+            "hi": -0.00031360561906540246,
+            "lo": -0.0029325939061122224,
+            "mean_best": -1.0497097775985684,
+            "mean_cand": -1.051315944528113,
+            "n": 650,
+            "n_teachers": 157,
+            "per_baseline": {
+              "AllMean": -0.001606166929544628,
+              "LinTrend12": 0.07712876168516525,
+              "Persist3": 0.036175962719215304,
+              "Trail6": 0.021772293403019116
+            },
+            "per_world": {
+              "seed_7001": -0.0030013374627469855,
+              "seed_7002": -0.0009694526065461162,
+              "seed_7003": -0.0009665293156047124
+            }
+          }
+        },
+        "M2a": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.7745098039215687,
+              "seed_7002": 0.7665198237885462,
+              "seed_7003": 0.771689497716895
+            },
+            "by_world_b": {
+              "seed_7001": 0.8088235294117647,
+              "seed_7002": 0.7929515418502202,
+              "seed_7003": 0.7579908675799086
+            },
+            "cov80": 0.7707692307692308,
+            "cov80b": 0.7861538461538462,
+            "cov95": 0.94,
+            "cov95b": 0.9384615384615385,
+            "n": 650
+          },
+          "skill": {
+            "best": "AllMean",
+            "d": -0.002255268268484492,
+            "hi": -0.001010722227432696,
+            "lo": -0.0035693919911098646,
+            "mean_best": -1.0497097775985684,
+            "mean_cand": -1.051965045867053,
+            "n": 650,
+            "n_teachers": 157,
+            "per_baseline": {
+              "AllMean": -0.002255268268484656,
+              "LinTrend12": 0.07647966034622522,
+              "Persist3": 0.035526861380275276,
+              "Trail6": 0.021123192064079088
+            },
+            "per_world": {
+              "seed_7001": -0.0025194253862953365,
+              "seed_7002": -0.0019119344610389717,
+              "seed_7003": -0.002365079785638468
+            }
+          }
+        },
+        "M3": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.8284313725490197,
+              "seed_7002": 0.8193832599118943,
+              "seed_7003": 0.771689497716895
+            },
+            "by_world_b": {
+              "seed_7001": 0.8333333333333334,
+              "seed_7002": 0.801762114537445,
+              "seed_7003": 0.776255707762557
+            },
+            "cov80": 0.8061538461538461,
+            "cov80b": 0.803076923076923,
+            "cov95": 0.9569230769230769,
+            "cov95b": 0.9569230769230769,
+            "n": 650
+          },
+          "skill": {
+            "best": "AllMean",
+            "d": -0.0034302609611659577,
+            "hi": 0.00016537590545918796,
+            "lo": -0.007824398744283317,
+            "mean_best": -1.0497097775985684,
+            "mean_cand": -1.0531400385597345,
+            "n": 650,
+            "n_teachers": 157,
+            "per_baseline": {
+              "AllMean": -0.003430260961166054,
+              "LinTrend12": 0.07530466765354382,
+              "Persist3": 0.03435186868759388,
+              "Trail6": 0.01994819937139769
+            },
+            "per_world": {
+              "seed_7001": -0.00806517636732018,
+              "seed_7002": -0.0032275204764108775,
+              "seed_7003": 0.0006770479558023471
+            }
+          }
+        }
+      },
+      "reliability": {
+        "bins": [
+          [
+            0.26091690432444425,
+            0.2781395175283121,
+            1649.2
+          ],
+          [
+            0.34924692711326016,
+            0.3964853335193632,
+            1649.2
+          ],
+          [
+            0.39584906554651794,
+            0.41358761560282203,
+            1649.2000000000003
+          ],
+          [
+            0.4542977325661509,
+            0.46982966100113804,
+            1649.1999999999998
+          ],
+          [
+            0.5662673872474266,
+            0.5848150152055076,
+            1649.1999999999998
+          ]
+        ],
+        "ece": 0.02325582521186862,
+        "n": 8246,
+        "slope": 0.9304822480684111
+      },
+      "rule": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      },
+      "skill": {
+        "best": "AllMean",
+        "d": 0.0035093269247695766,
+        "hi": 0.0060520687521729115,
+        "lo": 0.0013313490154316012,
+        "mean_best": -1.0497097775985684,
+        "mean_cand": -1.0462004506737992,
+        "n": 650,
+        "n_teachers": 157,
+        "per_baseline": {
+          "AllMean": 0.0035093269247692405,
+          "LinTrend12": 0.08224425553947912,
+          "Persist3": 0.04129145657352917,
+          "Trail6": 0.026887787257332985
+        },
+        "per_world": {
+          "seed_7001": 0.0040817327439651475,
+          "seed_7002": 0.001773505297672991,
+          "seed_7003": 0.004775357619906693
+        }
+      },
+      "verdict": {
+        "K1": true,
+        "N": true,
+        "R1": true,
+        "S1": false,
+        "S2": true,
+        "U1": true,
+        "verdict": "KEEP-EXPERIMENTAL"
+      }
+    },
+    "V-IMP|8": {
+      "baselines": {
+        "AllMean": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.8052631578947368,
+              "seed_7002": 0.7981220657276995,
+              "seed_7003": 0.7156398104265402
+            },
+            "by_world_b": {
+              "seed_7001": 0.7789473684210526,
+              "seed_7002": 0.8028169014084507,
+              "seed_7003": 0.7867298578199052
+            },
+            "cov80": 0.7719869706840391,
+            "cov80b": 0.7899022801302932,
+            "cov95": 0.9462540716612378,
+            "cov95b": 0.9543973941368078,
+            "n": 614
+          }
+        },
+        "LinTrend12": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.7842105263157895,
+              "seed_7002": 0.6572769953051644,
+              "seed_7003": 0.6635071090047393
+            },
+            "by_world_b": {
+              "seed_7001": 0.5473684210526316,
+              "seed_7002": 0.5727699530516432,
+              "seed_7003": 0.6066350710900474
+            },
+            "cov80": 0.6986970684039088,
+            "cov80b": 0.5765472312703583,
+            "cov95": 0.8664495114006515,
+            "cov95b": 0.8208469055374593,
+            "n": 614
+          }
+        },
+        "Persist3": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.8736842105263158,
+              "seed_7002": 0.863849765258216,
+              "seed_7003": 0.7914691943127962
+            },
+            "by_world_b": {
+              "seed_7001": 0.8,
+              "seed_7002": 0.8262910798122066,
+              "seed_7003": 0.8388625592417062
+            },
+            "cov80": 0.8420195439739414,
+            "cov80b": 0.8224755700325733,
+            "cov95": 0.9674267100977199,
+            "cov95b": 0.9641693811074918,
+            "n": 614
+          }
+        },
+        "Trail6": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.8052631578947368,
+              "seed_7002": 0.8356807511737089,
+              "seed_7003": 0.7582938388625592
+            },
+            "by_world_b": {
+              "seed_7001": 0.7842105263157895,
+              "seed_7002": 0.7981220657276995,
+              "seed_7003": 0.8104265402843602
+            },
+            "cov80": 0.7996742671009772,
+            "cov80b": 0.7980456026058632,
+            "cov95": 0.9462540716612378,
+            "cov95b": 0.9462540716612378,
+            "n": 614
+          }
+        }
+      },
+      "candidate": "M2b",
+      "coverage": {
+        "by_world": {
+          "seed_7001": 0.7947368421052632,
+          "seed_7002": 0.8075117370892019,
+          "seed_7003": 0.7393364928909952
+        },
+        "by_world_b": {
+          "seed_7001": 0.7947368421052632,
+          "seed_7002": 0.7981220657276995,
+          "seed_7003": 0.7914691943127962
+        },
+        "cov80": 0.7801302931596091,
+        "cov80b": 0.7947882736156352,
+        "cov95": 0.9478827361563518,
+        "cov95b": 0.9543973941368078,
+        "n": 614
+      },
+      "criteria": {
+        "cov80": [
+          0.7801302931596091,
+          0.7947882736156352
+        ],
+        "cov80_by_world": [
+          0.7947368421052632,
+          0.8075117370892019,
+          0.7393364928909952,
+          0.7947368421052632,
+          0.7981220657276995,
+          0.7914691943127962
+        ],
+        "cov95": [
+          0.9478827361563518,
+          0.9543973941368078
+        ],
+        "d": 0.0037607424228136,
+        "ece": 0.03083034813383406,
+        "lo": 0.0018597169739404892,
+        "n_teachers": 147,
+        "n_units": 614,
+        "nf1": true,
+        "nf2": true,
+        "per_world_d": [
+          0.004141409627843552,
+          0.0024227636424514407,
+          0.0047686225709721265
+        ],
+        "rule_never": false,
+        "slope": 0.9371743814012766
+      },
+      "h8_allowed": true,
+      "nf1": true,
+      "nf2": true,
+      "null_coverage": {
+        "by_world": {
+          "null_seed_7099": 0.7980392156862746
+        },
+        "by_world_b": {
+          "null_seed_7099": 0.788235294117647
+        },
+        "cov80": 0.7980392156862746,
+        "cov80b": 0.788235294117647,
+        "cov95": 0.9529411764705882,
+        "cov95b": 0.9333333333333333,
+        "n": 510
+      },
+      "null_skill": {
+        "best": "AllMean",
+        "d": 0.0031530378968653247,
+        "hi": 0.005052126280582227,
+        "lo": 0.001310142887195686,
+        "mean_best": -1.1020656709750531,
+        "mean_cand": -1.0989126330781882,
+        "n": 510,
+        "n_teachers": 122,
+        "per_baseline": {
+          "AllMean": 0.003153037896864941,
+          "LinTrend12": 0.13335019461552466,
+          "Persist3": 0.050320182421460524,
+          "Trail6": 0.03204722303545071
+        },
+        "per_world": {
+          "null_seed_7099": 0.0031530378968653247
+        }
+      },
+      "others": {
+        "M1": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.7947368421052632,
+              "seed_7002": 0.7981220657276995,
+              "seed_7003": 0.7251184834123223
+            },
+            "by_world_b": {
+              "seed_7001": 0.7631578947368421,
+              "seed_7002": 0.7887323943661971,
+              "seed_7003": 0.7962085308056872
+            },
+            "cov80": 0.7719869706840391,
+            "cov80b": 0.7833876221498371,
+            "cov95": 0.9462540716612378,
+            "cov95b": 0.9478827361563518,
+            "n": 614
+          },
+          "skill": {
+            "best": "AllMean",
+            "d": -0.0010519612682000704,
+            "hi": 0.0002877629733783469,
+            "lo": -0.002463664664409454,
+            "mean_best": -1.0454320569823576,
+            "mean_cand": -1.0464840182505575,
+            "n": 614,
+            "n_teachers": 147,
+            "per_baseline": {
+              "AllMean": -0.0010519612681998414,
+              "LinTrend12": 0.10066033416378928,
+              "Persist3": 0.031810486838700136,
+              "Trail6": 0.017948305558205924
+            },
+            "per_world": {
+              "seed_7001": -0.0033032805005448543,
+              "seed_7002": -0.0006419917573849162,
+              "seed_7003": 0.0005614375391074233
+            }
+          }
+        },
+        "M2a": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.8157894736842105,
+              "seed_7002": 0.8215962441314554,
+              "seed_7003": 0.7393364928909952
+            },
+            "by_world_b": {
+              "seed_7001": 0.7842105263157895,
+              "seed_7002": 0.8450704225352113,
+              "seed_7003": 0.8341232227488151
+            },
+            "cov80": 0.7915309446254072,
+            "cov80b": 0.8224755700325733,
+            "cov95": 0.9511400651465798,
+            "cov95b": 0.9527687296416938,
+            "n": 614
+          },
+          "skill": {
+            "best": "AllMean",
+            "d": -0.002521219472527826,
+            "hi": -0.0012234133706132302,
+            "lo": -0.003933630385995518,
+            "mean_best": -1.0454320569823576,
+            "mean_cand": -1.0479532764548853,
+            "n": 614,
+            "n_teachers": 147,
+            "per_baseline": {
+              "AllMean": -0.0025212194725277026,
+              "LinTrend12": 0.09919107595946142,
+              "Persist3": 0.030341228634372275,
+              "Trail6": 0.016479047353878062
+            },
+            "per_world": {
+              "seed_7001": -0.005133120970130029,
+              "seed_7002": -0.0018141644625255995,
+              "seed_7003": -0.0008830272099024973
+            }
+          }
+        },
+        "M3": {
+          "coverage": {
+            "by_world": {
+              "seed_7001": 0.7842105263157895,
+              "seed_7002": 0.8309859154929577,
+              "seed_7003": 0.7440758293838863
+            },
+            "by_world_b": {
+              "seed_7001": 0.8,
+              "seed_7002": 0.8028169014084507,
+              "seed_7003": 0.8104265402843602
+            },
+            "cov80": 0.7866449511400652,
+            "cov80b": 0.8045602605863192,
+            "cov95": 0.9560260586319218,
+            "cov95b": 0.9511400651465798,
+            "n": 614
+          },
+          "skill": {
+            "best": "AllMean",
+            "d": -0.0016655537538807,
+            "hi": 0.0009383021158777205,
+            "lo": -0.004255027546718738,
+            "mean_best": -1.0454320569823576,
+            "mean_cand": -1.0470976107362382,
+            "n": 614,
+            "n_teachers": 147,
+            "per_baseline": {
+              "AllMean": -0.0016655537538805554,
+              "LinTrend12": 0.10004674167810856,
+              "Persist3": 0.031196894353019422,
+              "Trail6": 0.01733471307252521
+            },
+            "per_world": {
+              "seed_7001": -0.0054427433812653265,
+              "seed_7002": -0.002152919523816992,
+              "seed_7003": 0.0022276923987236096
+            }
+          }
+        }
+      },
+      "reliability": {
+        "bins": [
+          [
+            0.2627845543965851,
+            0.2871274691454951,
+            1819.6
+          ],
+          [
+            0.348155723603415,
+            0.4090588603562033,
+            1819.6
+          ],
+          [
+            0.39394038886118316,
+            0.4114334770491919,
+            1819.6000000000004
+          ],
+          [
+            0.45278932743045375,
+            0.4814327324686744,
+            1819.5999999999995
+          ],
+          [
+            0.5628320350985463,
+            0.5856012310397889,
+            1819.6000000000004
+          ]
+        ],
+        "ece": 0.03083034813383406,
+        "n": 9098,
+        "slope": 0.9371743814012766
+      },
+      "rule": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      },
+      "skill": {
+        "best": "AllMean",
+        "d": 0.0037607424228136,
+        "hi": 0.005858688826145848,
+        "lo": 0.0018597169739404892,
+        "mean_best": -1.0454320569823576,
+        "mean_cand": -1.0416713145595438,
+        "n": 614,
+        "n_teachers": 147,
+        "per_baseline": {
+          "AllMean": 0.0037607424228138786,
+          "LinTrend12": 0.105473037854803,
+          "Persist3": 0.036623190529713856,
+          "Trail6": 0.022761009249219644
+        },
+        "per_world": {
+          "seed_7001": 0.004141409627843552,
+          "seed_7002": 0.0024227636424514407,
+          "seed_7003": 0.0047686225709721265
+        }
+      },
+      "verdict": {
+        "K1": true,
+        "N": true,
+        "R1": true,
+        "S1": false,
+        "S2": true,
+        "U1": true,
+        "verdict": "KEEP-EXPERIMENTAL"
+      }
+    },
+    "V-USE|4": {
+      "baselines": {
+        "AllMean": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "LinTrend12": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Persist3": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Trail6": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        }
+      },
+      "candidate": "M2a",
+      "coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "criteria": {
+        "cov80": [
+          null
+        ],
+        "cov80_by_world": [],
+        "cov95": [
+          null
+        ],
+        "d": null,
+        "ece": null,
+        "lo": null,
+        "n_teachers": 0,
+        "n_units": 0,
+        "nf1": false,
+        "nf2": false,
+        "per_world_d": [],
+        "rule_never": true,
+        "slope": null
+      },
+      "nf1": false,
+      "nf2": false,
+      "null_coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "null_skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "others": {
+        "M1": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        },
+        "M2b": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        }
+      },
+      "reliability": {
+        "ece": null,
+        "n": 0,
+        "slope": null
+      },
+      "rule": null,
+      "skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "verdict": {
+        "K1": false,
+        "N": false,
+        "R1": false,
+        "S1": false,
+        "S2": false,
+        "U1": false,
+        "verdict": "DROP-FORECAST"
+      }
+    },
+    "V-USE|8": {
+      "baselines": {
+        "AllMean": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "LinTrend12": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Persist3": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        },
+        "Trail6": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          }
+        }
+      },
+      "candidate": "M2a",
+      "coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "criteria": {
+        "cov80": [
+          null
+        ],
+        "cov80_by_world": [],
+        "cov95": [
+          null
+        ],
+        "d": null,
+        "ece": null,
+        "lo": null,
+        "n_teachers": 0,
+        "n_units": 0,
+        "nf1": false,
+        "nf2": false,
+        "per_world_d": [],
+        "rule_never": true,
+        "slope": null
+      },
+      "h8_allowed": false,
+      "nf1": false,
+      "nf2": false,
+      "null_coverage": {
+        "by_world": {},
+        "cov80": null,
+        "cov95": null,
+        "n": 0
+      },
+      "null_skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "others": {
+        "M1": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        },
+        "M2b": {
+          "coverage": {
+            "by_world": {},
+            "cov80": null,
+            "cov95": null,
+            "n": 0
+          },
+          "skill": {
+            "best": "",
+            "d": null,
+            "hi": null,
+            "lo": null,
+            "n": 0,
+            "n_teachers": 0,
+            "per_world": {}
+          }
+        }
+      },
+      "reliability": {
+        "ece": null,
+        "n": 0,
+        "slope": null
+      },
+      "rule": null,
+      "skill": {
+        "best": "",
+        "d": null,
+        "hi": null,
+        "lo": null,
+        "n": 0,
+        "n_teachers": 0,
+        "per_world": {}
+      },
+      "verdict": {
+        "K1": false,
+        "N": false,
+        "R1": false,
+        "S1": false,
+        "S2": false,
+        "U1": false,
+        "verdict": "DROP-FORECAST"
+      }
+    }
+  },
+  "verdicts": {
+    "V-HEAVY|4": "DROP-FORECAST",
+    "V-HEAVY|8": "DROP-FORECAST",
+    "V-IMP|4": "KEEP-EXPERIMENTAL",
+    "V-IMP|8": "KEEP-EXPERIMENTAL",
+    "V-USE|4": "DROP-FORECAST",
+    "V-USE|8": "DROP-FORECAST"
+  },
+  "worlds": [
+    "seed_7001",
+    "seed_7002",
+    "seed_7003"
+  ]
+}
