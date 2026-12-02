@@ -496,3 +496,55 @@ def test_json_roundtrip_of_constants():
     enc = F._enc(dict(phi=[8.0, INF], x=np.float64(1.5), n=np.int64(3)))
     assert enc == {"phi": [8.0, "inf"], "x": 1.5, "n": 3}
     assert F._dec(enc)["phi"][1] == INF
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Amendment A4 (docs/20b section 15.3): shorter half-lives and the hard 6-week window in M1's H grid
+# ---------------------------------------------------------------------------------------------------------
+def test_a4_grid_extends_the_old_grid_and_keeps_old_values_first():
+    old = F.h_grid(False)
+    new = F.h_grid(True)
+    assert old == (3.0, 6.0, 12.0, INF)                                   # the pre-registered grid, unchanged
+    assert new[:4] == old and new[4:] == (1.0, 2.0, F.WIN6)               # A4 members are listed after (ties keep the old value)
+    from rcl import devstudy_v6 as D
+    for model in ("M1", "M2a", "M2b"):
+        assert D._combos(model, a4=True)[:len(D._combos(model, a4=False))] != [] and \
+            [c for c in D._combos(model, a4=True) if c["H"] in old] == D._combos(model, a4=False)
+
+
+def test_a4_hard_window_weights_are_the_trail6_weeks_and_old_h_unchanged():
+    t_now = 20
+    w = F.decay_weights(t_now, F.WIN6)
+    assert w.sum() == 6 and w[-6:].all() and not w[:-6].any()
+    assert np.array_equal(F.decay_weights(t_now, 3.0), 0.5 ** ((t_now - np.arange(t_now + 1)) / 3.0))
+    assert np.array_equal(F.decay_weights(t_now, INF), np.ones(t_now + 1))
+    with pytest.raises(ValueError):
+        F.decay_weights(t_now, "win7")
+    # short series: the window is simply all the weeks there are
+    assert F.decay_weights(3, F.WIN6).sum() == 4
+
+
+def test_a4_hard_window_m1_equals_trail6_up_to_the_reference_prior():
+    rng = np.random.default_rng(5)
+    A = _random_series(rng, T=30)
+    o = 24
+    cnt = F.target_counts(F.pooled(A), "V-USE")
+    for kappa in (2.0, 6.0):
+        a = F.model_alpha("M1", A, o, "V-USE", dict(H=F.WIN6, kappa=kappa))
+        win = cnt[o - 6:o].sum(axis=0)
+        assert np.allclose(a - kappa * F.pi_all(cnt, o - 1), win)             # window counts + kappa * (all-history share)
+    # a flat reference (kappa * 1/2) would be exactly Trail6: the difference is the prior only
+    base = F.baseline_predict("Trail6", cnt, o, 4, INF, "V-USE").par
+    a = F.model_alpha("M1", A, o, "V-USE", dict(H=F.WIN6, kappa=2.0))
+    assert np.abs(a - base).max() < 2.0
+    # M2a with the hard window runs and M2a(kappa_p large) = M1 still holds for it
+    m2 = F.model_alpha("M2a", A, o, "V-USE", dict(H=F.WIN6, kappa=2.0, kappa_p=1e9))
+    m1 = F.model_alpha("M1", A, o, "V-USE", dict(H=F.WIN6, kappa=2.0))
+    assert np.allclose(m2 / m2.sum(), m1 / m1.sum(), atol=1e-6)
+
+
+def test_a4_product_label_for_the_hard_window():
+    assert F.product_label(dict(H=F.WIN6, kappa=2.0, phi4=32.0)) == "simple recent-average forecast"
+    assert F.product_label(dict(H=3.0, kappa=2.0)) == "recent weeks, carried forward"
+    assert F.product_label(dict(H=INF)) == "recent weeks, carried forward"
+    assert F.product_label(None) == "recent weeks, carried forward"

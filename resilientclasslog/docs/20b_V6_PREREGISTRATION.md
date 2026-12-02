@@ -392,3 +392,242 @@ Evidence that no registered seed has been generated or analysed at the time of t
   "sha256_synth_v5": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158"
 }
 ```
+
+### 15.3 Amendment A4 (dated 2026-12-02; decided by the lead, written BEFORE the dev selection and the learning-curve study are re-run and BEFORE any registered seed is analysed)
+
+Allowed by section 15.1: a dated amendment made before the registered seeds are analysed that does not alter thresholds or rules of sections 6-9. A4 changes only the candidate set of section 4.
+
+**Reason (stated without hindsight softening).** On the dev seeds (7001-7003 / 7099) the frozen selection of Amendment M ended with the calibrated baseline Trail6 (a flat 6-week window) ahead of the selected models on two targets: V-USE by 0.060 nats (M2a, -2.948 vs Trail6 -2.888) and V-HEAVY by 0.074 nats (M2b, -2.212 vs -2.138) on the dev selection window. The cause is that the pre-registered M1 grid has no short enough half-life (the best H sat at the lowest grid value, H = 3). With that grid the minimum-data search returns "never" for both targets at both horizons, so they would be DROP-FORECAST by design. The dev numbers were seen before A4 was written, so A4 is a response to dev results and not a blind choice; dev seeds are never evidence of performance, and the registered seeds were not used to motivate it.
+
+**The change (the only one).** The half-life grid of M1 is extended from H in {3, 6, 12, inf} to H in {3, 6, 12, inf, 1, 2, "win6"}:
+- (a) **shorter half-lives**: H = 1 and H = 2 weeks (same weights 0.5^(k / H) as section 4);
+- (b) **a hard-window member** "win6": weight 1 for lag k = 0..5 (the six most recent weeks, the same trailing weeks as the baseline Trail6) and weight 0 for older weeks, with M1's own calibration: reference share pi_all from all history, prior strength kappa in {2, 6, 20}, concentration cap phi_4 and phi_8 from {8, 16, 32, 64, 128, inf}, all exactly as for the other H values.
+M2a and M2b are defined in section 4 as using "M1's H and kappa", so their H grid is extended in the same way and by the same three values; nothing else about M2a, M2b (kappa_p and kappa_s grids, base choice) changes. M3 is unchanged. The new values are listed AFTER the old ones, so the section 4 tie rule (ties go to the first listed value) keeps the old value on an exact tie. The selection procedure is run again unchanged on the same dev worlds and the same selection window: joint choice of (H, kappa, [kappa_p, kappa_s]) with phi_4, phi_8 chosen separately by mean exact log score; simplicity order M1, M2a, M2b, (M3); a more complex candidate replaces a simpler one only if better by more than 0.005 nats with a cluster-bootstrap lower bound above 0; the learning-curve study and the rule search of section 5.1 (grids, feasibility tests, cost, tie rule, one-step safety, "never" when nothing is feasible) are run again unchanged on the newly selected models. The new `selection.json` and `mindata_rule.json` supersede those of Amendment M (15.2); the text of 15.2 stays as written and its archived JSON files are kept in `results_v6/dev/amendment_m_archive/`. Re-running with the original grid reproduces the old `selection.json` byte for byte (sha256 4865fe32...), checked.
+
+**What does NOT change.** The evaluation design (section 6: seeds, origins, horizons, units, metrics), the null world and its criteria (section 7), the pass margins, the K1, R1, U1, N criteria, the verdict logic and the per-horizon rule (section 8), the claim definitions and their constants (section 9), the baselines (Persist3, Trail6, AllMean, LinTrend12 and their calibration), the definition of "best baseline" (the baseline with the highest mean log score on the same units, so a selected hard-window member is still compared against Trail6 and the others), the minimum-data search procedure, the dev seeds, the app permissions of section 14. The generator and the v5 files are untouched.
+
+**An honest consequence, stated in advance.** A hard-window member is essentially the Trail6 baseline: it counts the same six weeks and differs only by the prior of kappa pseudo-sessions at the all-history share and by its own (jointly chosen) caps. For any target where it is selected, the skill d against the best calibrated baseline is therefore about 0 by construction. The S1 margin of section 8 (d >= +0.02 with lower bound > 0) cannot be met in that case, so **ADOPT is unattainable by construction for a target where the hard-window member is selected**; the best possible verdict is **KEEP-EXPERIMENTAL via non-inferiority (S2)**, and only if K1, NF1, NF2 and the minimum-data rule also hold; otherwise it stays DROP-FORECAST. Consequently no claim type (trend, level, dose), which needs ADOPT, can be enabled for such a target. The same holds, with a small chance of exceeding the baseline, for very short half-lives (H = 1, 2), which are close to a short hard window. What the product shown to users is in that case: a **"simple recent-average forecast"** (the share of the last six weeks, carried forward) with a calibrated band, and the app must label it exactly so ("simple recent-average forecast"; never "model", never "AI", never a trend arrow or an effect word), under the permanent EXPERIMENTAL ribbon of section 14. This is a smaller promise than a forecasting model and is not presented as one. The registered run can still end in DROP-FORECAST for these targets.
+
+**Evidence that no registered seed has been analysed (checked at the time of A4).** `data_v6/eval/` exists (975 files, seeds 7101-7105 and null 7199, generated once between 2026-12-02 00:23:59 and 00:24:07 by `generate --v6 --final` after Amendment M, as announced there; gitignored, deterministic) with manifest sha256 `cb8285080f7b65c13bab3e12a5bae83593e0b72ab28aed320ba6e11fe499e1e7` (SHA-256 over sorted file paths and file hashes). No file under `results_v6/`, `docs/`, `tests/`, `scripts/` or `src/` that refers to those seeds or was written from them exists; no `m3_*`, `rows_*` or summary file for seeds 71xx exists; `results_v6/` was last committed before the registered data were generated (git 711afc7 at 00:23:21, 4883abe at 00:30:41) and git history holds no result for a 71xx seed; no file in `data_v6/eval` has a modification time later than the generation burst. The coder's build notes record that the registered files were generated and never opened. The CLI refuses those seeds without `--final`.
+
+### 15.4 Amendment A4 frozen numbers (dated 2026-12-02; supersede the numbers of 15.2)
+
+Numbers of the dev selection and the learning-curve study re-run with the candidate set of 15.3 (the A4 text), dev seeds 7001-7003 / 7099 only, same procedure. `results_v6/dev/selection.json` and `mindata_rule.json` below replace the two files of 15.2 (archived in `results_v6/dev/amendment_m_archive/`; the text of 15.2 is unchanged). `--final` (CLI and `analyze_final`) refuses to run unless these two hashes match the files on disk and the v5 frozen files are unchanged.
+
+**A4 outcome on the dev seeds (7001-7003 / 7099 only; same selection window and procedure as 15.2; nothing here is evidence of performance).** Mean exact log score per unit on the selection window (1173 / 1133 / 1126 units; V-IMP per rating):
+
+| target | chosen model (A4) | parameters | score | best calibrated baseline | chosen minus best baseline | at 15.2 |
+|---|---|---|---|---|---|---|
+| V-USE | M1 | H = 2, kappa 2, phi_4 64, phi_8 16 | -2.9352 | Trail6 -2.8883 | -0.0469 | M2a, H 3: -0.060 |
+| V-IMP | M2b (base M1) | H 12, kappa 20, kappa_s 40, phi_4 64, phi_8 64 | -1.0493 | AllMean -1.0545 | +0.0053 | unchanged |
+| V-HEAVY | M2b (base M1) | H = 2, kappa 6, kappa_s 40, phi_4 32, phi_8 16 | -2.2069 | Trail6 -2.1378 | -0.0691 | M2b, H 3: -0.074 |
+
+- **The hard-window member was not selected for any target, and the A4 hard-window member is not essentially Trail6.** The text of 15.3 says its skill against the best baseline would be about 0 by construction; the dev numbers show otherwise: under M1's calibration the prior of kappa pseudo-sessions at the ALL-HISTORY share is not neutral when the last six weeks hold few sessions (the all-history share is stale under a rising usage curve), so the best win6 setting scores -2.9408 (V-USE, kappa 2) and -2.2488 (V-HEAVY, kappa 20), i.e. about 0.05 and 0.11 nats below Trail6. The consequence stated in 15.3 for a SELECTED hard-window member (no ADOPT, at best KEEP-EXPERIMENTAL, label "simple recent-average forecast") remains the rule should it ever be selected; it was not selected here.
+- **Minimum-data rule (same search and one-step safety): V-USE "never" at h = 4 and 8; V-HEAVY "never" at h = 4 and 8; V-IMP unchanged: h = 4 and h = 8 each W 10, S8 15, R12 15** (feasible before the safety step: W 8, S8 10, R12 10; n 1855 / 1759 units, d +0.007 / +0.008, lower bounds +0.005 / +0.005). For V-USE and V-HEAVY the best grid points have d against the best baseline of -0.017 (V-USE h = 4), -0.021 (h = 8), -0.011 (V-HEAVY h = 4), -0.029 (h = 8), all below the requirement d >= 0, so no point is feasible. Consequently V-USE and V-HEAVY remain DROP-FORECAST by design after A4, unless a further amendment changes the candidate set before the registered run.
+- **Dress rehearsal of the registered procedure on the dev worlds (descriptive only):** V-USE h = 4 and 8: DROP-FORECAST (rule never); V-HEAVY h = 4 and 8: DROP-FORECAST (rule never); V-IMP h = 4: KEEP-EXPERIMENTAL (d +0.0035, LB +0.0013, S2 K1 R1 U1 N pass, S1 fails) and h = 8: KEEP-EXPERIMENTAL (d +0.0038, LB +0.0019). Below the rule (not shown) the chosen models score d -0.041 (V-USE h = 4), -0.048 (h = 8), -0.020 (V-HEAVY h = 4), -0.080 (h = 8) against the best baseline.
+- Claims, the null world and the verdict logic are those of sections 7-9, unchanged. Re-running the selection with the original grid (A4 off) reproduces the 15.2 `selection.json` byte for byte. Full tables: `results_v6/dev/selection.json`, `mindata_rule.json`, `calibration_grid.csv`, `rule_search_grid.csv`, `docs/20c_V6_MINDATA_RULE.md`, `docs/22_V6_BUILD_NOTES.md` section 10.
+- **Open point for the lead (not decided here):** if a usable usage forecast is wanted, a member with a flat (Beta(1,1)) reference, which is exactly Trail6 with its own phi, would have d = 0 and could at best reach KEEP-EXPERIMENTAL by S2; it needs its own amendment (A5) made before the registered seeds are analysed.
+- The frozen JSON below carries the hashes that `--final` checks (it supersedes the hashes of 15.2): `sha256_selection_json`, `sha256_mindata_rule_json`, the chosen model and parameters per target, baseline phi, the rule, and the sha256 of every `src/rcl` file and of `synth_v5.py`.
+
+
+```json
+{
+  "baseline_phi": {
+    "V-HEAVY": {
+      "AllMean": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "LinTrend12": {
+        "phi4": 8.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      },
+      "Trail6": {
+        "phi4": 64.0,
+        "phi8": 16.0
+      }
+    },
+    "V-IMP": {
+      "AllMean": {
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "LinTrend12": {
+        "phi4": 8.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      },
+      "Trail6": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      }
+    },
+    "V-USE": {
+      "AllMean": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "LinTrend12": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "Trail6": {
+        "phi4": 32.0,
+        "phi8": 16.0
+      }
+    }
+  },
+  "chosen_model": {
+    "V-HEAVY": "M2b",
+    "V-IMP": "M2b",
+    "V-USE": "M1"
+  },
+  "freshness_weeks": 2,
+  "minimum_data_rule": {
+    "V-HEAVY": {
+      "4": null,
+      "8": null
+    },
+    "V-IMP": {
+      "4": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      },
+      "8": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      }
+    },
+    "V-USE": {
+      "4": null,
+      "8": null
+    }
+  },
+  "parameters": {
+    "V-HEAVY": {
+      "M1": {
+        "H": 2.0,
+        "kappa": 6.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      },
+      "M2a": {
+        "H": 2.0,
+        "kappa": 6.0,
+        "kappa_p": 30.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      },
+      "M2b": {
+        "H": 2.0,
+        "base": "M1",
+        "kappa": 6.0,
+        "kappa_s": 40.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      }
+    },
+    "V-IMP": {
+      "M1": {
+        "H": 12.0,
+        "kappa": 20.0,
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "M2a": {
+        "H": "inf",
+        "kappa": 20.0,
+        "kappa_p": 30.0,
+        "phi4": 64.0,
+        "phi8": 32.0
+      },
+      "M2b": {
+        "H": 12.0,
+        "base": "M1",
+        "kappa": 20.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "M3": {
+        "c": 1.25
+      }
+    },
+    "V-USE": {
+      "M1": {
+        "H": 2.0,
+        "kappa": 2.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "M2a": {
+        "H": 2.0,
+        "kappa": 2.0,
+        "kappa_p": 3.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "M2b": {
+        "H": 2.0,
+        "base": "M1",
+        "kappa": 2.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      }
+    }
+  },
+  "sha256_mindata_rule_json": "5d6211b3f0f7101f3e6c39b13fdc5f865166927b3d31bfbc392a72225617cdea",
+  "sha256_selection_json": "cdfded475e2c6738f29369218ddcbb26fd61a4289e2d19d78f6c9e08051f9ddd",
+  "sha256_src": {
+    "__init__.py": "2f29bf074583409f6f2973d3633e0db50c0401f573929cf28303712b0628adf9",
+    "arr.py": "f6d4b96144edbe7309c798fe54815ff284dbb4769a1a6ffa93c3ab317ac589aa",
+    "arr_ext.py": "8df7ee792647e92a5b95ee7444ccefda80c2f836570e270ce61bb52f4604f0c3",
+    "arr_real.py": "2959dc384917b6cf1b87da89c1259aa8c7e28f599904cd5e65a3fc66065942bf",
+    "baselines.py": "f012ddb252bfd772765a6494667c7bc9052fadde654521b418b9142589ef0f9d",
+    "cli.py": "c2e7e7187c9d388f071116d0b1f56c8eddf8ce706b041a2fe489c91da6f0dad7",
+    "devstudy_v6.py": "3cfa4caca91675dfa70c00b7868201ad347d4bb11828ec2f79a2b045eb5dbb58",
+    "evaluate.py": "9c76125a6bb0c43f7010f0f89001d83fc23e810bf36e707156a975d12efbd3f1",
+    "evaluate_ext.py": "728cbad7291d7c177c11b9b6fef33212579a8b1c085acc7734826448950d50b9",
+    "evaluate_v4.py": "e9332fd1287ae1feb4c3496c889ce058a6d927d8ce217356361d13e080e624c0",
+    "evaluate_v5.py": "d1d13713683c9ff7b27ff5dfea317a51aa6132f8db62f73fcf818417f308432d",
+    "evaluate_v6.py": "04ee044fea48dfa0edbcd3adc996cbc0b87bae5d157f56612a7d43636d37dbae",
+    "forecast_v5.py": "73341cf0d1a80569e82dac891ec67fae5a4cfa036228b2de11f95b0c5ddeed79",
+    "forecast_v6.py": "d963e4686a00edec3b3e4dbca02e8f20f71cd28bd4a6ad744d2a3bd150d38047",
+    "generate.py": "8a43c7fa1779546607c05bc77e5e2c3a6fd43bcd0732f50241fc6ad233f09a11",
+    "ingest.py": "76525fadc87d8cdbe4578da3e19bd1f3ebfaea6dcdd4cf19705b37bfcc7ab907",
+    "ingest_ext.py": "8eed1b7cb7fe9daf5db1e41874e9be6fb8d34099455a5fa5cf958d3c09295398",
+    "pipeline.py": "7b4b91a34c1ac9580466145717dc453bcf627eaa17907d01f6f182886773f502",
+    "pipeline_ext.py": "367cebb27639e788d7a4d03539522f5ea76fac36dcaa28b5ae52ea928aabe89a",
+    "pipeline_real.py": "84313e001fb8d6f4026afad2dd6312f98d17ee3b5e3654aea2a17336e839c8fe",
+    "pipeline_v4.py": "26372c58834f07cfa68260e23c3815b0615c98f6c7b8883fc62618e847ee14df",
+    "portfolio_ext.py": "e8203ece9b0d8a5d25007c7f90d14d28975010ca3c528996ebef6c75b1db1253",
+    "portfolio_real.py": "7f8f53eb514fbd2f822eff487465e1842438c87b152871616748dcafc9756054",
+    "portfolio_v4.py": "621a102e6370f64ea17e801f0374a61cd67881d1a0bb2b82e58a0283a241ee53",
+    "prioritize.py": "e068e656bef2febf14b654df94146ce3f787af0501ca4e799754d9bbcf554589",
+    "resilience.py": "e99d5aa9a32b12962d7b4095e3dbfff1b480ef7c06b47bc61006998ecb065b67",
+    "resilience_ext.py": "8b53812d1b90e9cc97185c4a75214d9ea82670555b1ee79f88e158d1f1ecff89",
+    "resilience_real.py": "f06b58c754dec747399dd49306ec336fa885704fa8a6e847e1b903ec8141b223",
+    "schema.py": "c45ab0255be9ab6c6f2587b93d9c3cb0091fb6d9720b70cfec827e2a664017f0",
+    "synth.py": "d4cf14b6676ca80aaf5712dd5df119b6aa0a46211b43f666d1f51b2ccb96fcd4",
+    "synth_ext.py": "573268294b4c2293f3fb260afca5386e3257cfd1d4651dd6307e1aa2718ba204",
+    "synth_v5.py": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158",
+    "synth_v6.py": "a2faea052c4cd4078e352558de0eb2da20d2c3a1bd9eddece046a137ca666c38",
+    "viz.py": "68cc3cb5247455d121e8ebb81d3a1513abf9c48ccf33c6a54fd4be586fa3ce28"
+  },
+  "sha256_synth_v5": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158"
+}
+```

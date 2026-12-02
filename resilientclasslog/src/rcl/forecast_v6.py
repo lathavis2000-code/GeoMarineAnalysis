@@ -27,6 +27,7 @@ from . import forecast_v5 as F5
 from .forecast_v5 import Mulberry32, fnv1a32          # noqa: F401  (re-exported: the JS port mirrors these)
 
 INF = math.inf
+WIN6 = "win6"      # Amendment A4: hard trailing window of 6 weeks as a value of H (weight 1 for lag < 6, else 0)
 TARGETS = ("V-USE", "V-IMP", "V-HEAVY")
 IMP3 = ("hindered", "same", "helped")
 DOSES3 = ("little", "half", "most")
@@ -41,7 +42,8 @@ BIG = 1e7                                               # concentration above wh
 # constants (ONE block; the HTML app carries the same block as `FC6`)
 # ---------------------------------------------------------------------------------------------------------
 FC6 = dict(
-    H_GRID=(3.0, 6.0, 12.0, INF), KAPPA_GRID=(2.0, 6.0, 20.0), PHI_GRID=(8.0, 16.0, 32.0, 64.0, 128.0, INF),
+    H_GRID=(3.0, 6.0, 12.0, INF), H_GRID_A4_EXTRA=(1.0, 2.0, WIN6), WINDOW_A4=6,   # A4 members are listed AFTER the old grid (ties keep the old value)
+    KAPPA_GRID=(2.0, 6.0, 20.0), PHI_GRID=(8.0, 16.0, 32.0, 64.0, 128.0, INF),
     KAPPA_P_GRID=(3.0, 10.0, 30.0), KAPPA_S_GRID=(0.0, 5.0, 15.0, 40.0), INFLATION_GRID=(1.0, 1.25, 1.5, 2.0),
     BASE=dict(persist=3, trail=6, lin=12, ridge=0.1, floor=0.02, conc_min=1.0),
     M3=dict(u_sd=0.6, s_sd=0.2, mu_s=(0.0, 0.15), cap=0.75, lin=(0.0, 0.75), B=200, mix_weeks=12),
@@ -253,8 +255,18 @@ def unlocked(A, o, target, h, rule=None):
 # ---------------------------------------------------------------------------------------------------------
 # predictive distributions (closed form) and exact discrete scores
 # ---------------------------------------------------------------------------------------------------------
+def h_grid(a4=True):
+    """Half-life grid of M1 (and of M2a / M2b, which use M1's H): the pre-registered values, then (Amendment A4) H = 1, 2 and
+    the hard 6-week window. a4=False returns the original grid of 20b section 4."""
+    return tuple(FC6["H_GRID"]) + (tuple(FC6["H_GRID_A4_EXTRA"]) if a4 else ())
+
+
 def decay_weights(t_now, H):
     lag = t_now - np.arange(t_now + 1)
+    if isinstance(H, str):
+        if H != WIN6:
+            raise ValueError(f"unknown H {H!r}")
+        return (lag < FC6["WINDOW_A4"]).astype(float)               # A4 hard window: the same trailing weeks as Trail6
     return np.ones(t_now + 1) if H == INF else 0.5 ** (lag / H)
 
 
@@ -762,6 +774,14 @@ def app_permission(verdict_, claims_enabled=None, synthetic=False):
                 tag="", claims={k: bool(verdict_ == "ADOPT" and claims_enabled.get(k)) for k in ("trend", "level", "dose")})
 
 
+def product_label(selection_params):
+    """Plain-words name of the product (Amendment A4): a selected hard-window member is essentially the Trail6 baseline, so the
+    app must call it a 'simple recent-average forecast', never a model; every other choice keeps 'recent weeks, carried forward'."""
+    if isinstance(selection_params, dict) and selection_params.get("H") == WIN6:
+        return "simple recent-average forecast"
+    return "recent weeks, carried forward"
+
+
 def display_forecast(A, o, target, h, verdict_=None, rule=None, selection=None, pi_school=None, synthetic=False,
                      claims_enabled=None):
     """The ONLY entry point the app uses to obtain a band. Returns None whenever the screen must not show a forecast:
@@ -782,4 +802,5 @@ def display_forecast(A, o, target, h, verdict_=None, rule=None, selection=None, 
     n_exp = expected_block_size(cnt.sum(axis=1), o - 1)
     j = event_index(target)
     band = share_quantiles(pred.marginal_pmf(n_exp, j))
-    return dict(band=band, n_exp=n_exp, permission=perm, progress=prog, mean=float(pred.mean()[j]))
+    return dict(band=band, n_exp=n_exp, permission=perm, progress=prog, mean=float(pred.mean()[j]),
+                label=product_label(par))

@@ -121,6 +121,10 @@ def _analyze_v6(a):
         D.append_amendment_m(root)
         print("Amendment M appended to docs/20b_V6_PREREGISTRATION.md")
         return
+    if a.amend_a4:
+        D.append_amendment_a4(root, open(a.amend_a4).read())
+        print("Amendment A4 frozen numbers (15.4) appended to docs/20b_V6_PREREGISTRATION.md")
+        return
     nm = lambda s, nl: E.world_name(s, nl)
     load = lambda s, nl: E.load_world(os.path.join(a.out, nm(s, nl)))
     if a.final:
@@ -235,6 +239,8 @@ def main(argv=None):
         p.add_argument("--calibrate", action="store_true", help="--v6 --dev analyze: calibration + model selection -> selection.json")
         p.add_argument("--learning", action="store_true", help="--v6 --dev analyze: learning-curve study + minimum-data rule")
         p.add_argument("--rehearse", action="store_true", help="--v6 --dev analyze: run the registered procedure on DEV worlds (smoke)")
+        p.add_argument("--amend-a4", default=None, metavar="RESULTS_MD",
+                       help="--v6: append the frozen numbers of Amendment A4 (15.4) to docs/20b once, with this results text file")
         p.add_argument("--amend-m", action="store_true", help="--v6: append Amendment M to docs/20b (once, after the dev study)")
     v = sub.add_parser("validate", help="validate an AI Class Log CSV and print the load report")
     v.add_argument("file")

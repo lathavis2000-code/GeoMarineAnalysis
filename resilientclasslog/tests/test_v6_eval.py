@@ -291,3 +291,48 @@ def test_analyze_final_chain_runs_on_dev_worlds_after_amendment_m(tmp_path):
     assert summ["integrity"]["v5_files_unchanged"] and len(summ["integrity"]["sha256_src"]) > 10
     assert set(summ["verdicts"]) == {f"{t}|{h}" for t in F.TARGETS for h in (4, 8)}
     assert os.path.exists(os.path.join(out, "summary.json"))
+
+
+def test_a4_guard_checks_the_a4_hashes_and_needs_15_3_before_15_4(tmp_path):
+    root = str(tmp_path / "root")
+    os.makedirs(os.path.join(root, "docs"))
+    os.makedirs(os.path.join(root, "results_v6", "dev"))
+    os.makedirs(os.path.join(root, "src"))
+    shutil.copytree(os.path.join(ROOT, "src", "rcl"), os.path.join(root, "src", "rcl"), ignore=shutil.ignore_patterns("__pycache__"))
+    pre = os.path.join(ROOT, "docs", "20b_V6_PREREGISTRATION.md")
+    txt = open(pre).read()
+    base = txt[:txt.find("### 15.2 Amendment M")]
+    doc = os.path.join(root, "docs", "20b_V6_PREREGISTRATION.md")
+    open(doc, "w").write(base)
+    for f in ("selection.json", "mindata_rule.json"):
+        if not os.path.exists(os.path.join(ROOT, "results_v6", "dev", f)):
+            pytest.skip("dev study not run yet")
+        shutil.copy(os.path.join(ROOT, "results_v6", "dev", f), os.path.join(root, "results_v6", "dev", f))
+    D.append_amendment_m(root, date_str="2026-12-01")
+    with pytest.raises(SystemExit) as e:                                       # 15.4 needs the 15.3 text first
+        D.append_amendment_a4(root, "results")
+    assert "15.3" in str(e.value)
+    open(doc, "a").write("\n### 15.3 Amendment A4 (dated 2026-12-02; test stand-in)\n")
+    with pytest.raises(SystemExit) as e:                                       # text without numbers: --final refuses
+        D.check_amendment_m(root)
+    assert "frozen numbers" in str(e.value)
+    # the dev files change (the A4 re-run) -> the old Amendment M hashes no longer match, A4 numbers do
+    p = os.path.join(root, "results_v6", "dev", "selection.json")
+    open(p, "a").write("\n")
+    D.append_amendment_a4(root, "results text", date_str="2026-12-02")
+    with pytest.raises(SystemExit):
+        D.append_amendment_a4(root, "again")                                   # only once
+    out = D.check_amendment_m(root)
+    assert out["_checked_against"] == "Amendment A4" and out["sha256_selection_json"] == sha(p)
+    open(p, "a").write(" ")
+    with pytest.raises(SystemExit) as e:
+        D.check_amendment_m(root)
+    assert "does not match the hash in Amendment A4" in str(e.value)
+    assert open(doc).read().startswith(base)                                   # nothing above was edited
+
+
+def test_real_20b_a4_text_precedes_numbers_and_earlier_text_is_untouched():
+    pre = open(os.path.join(ROOT, "docs", "20b_V6_PREREGISTRATION.md")).read()
+    if D.A4_MARK not in pre:
+        pytest.skip("A4 numbers not appended yet")
+    assert pre.index("### 15.2 Amendment M") < pre.index("Amendment A4 (dated") < pre.index(D.A4_MARK)

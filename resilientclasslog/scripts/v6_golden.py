@@ -27,6 +27,11 @@ FIXED = dict(M1=dict(H=6.0, kappa=6.0), M2a=dict(H=6.0, kappa=6.0, kappa_p=10.0)
              M2b=dict(H=12.0, kappa=6.0, kappa_s=15.0, base="M1"))
 
 
+# Amendment A4 members (docs/20b section 15.3): extra keys only, the older golden entries are untouched
+FIXED_A4 = {"M1_H2": ("M1", dict(H=2.0, kappa=6.0)), "M1_win6": ("M1", dict(H="win6", kappa=6.0)),
+            "M2a_win6": ("M2a", dict(H="win6", kappa=6.0, kappa_p=10.0))}
+
+
 def _l(a):
     return np.asarray(a).tolist()
 
@@ -75,6 +80,12 @@ def build():
                             e["logscore_block"] = F.logscore(pred, bc, tg)
                             e["block_counts"] = _l(bc)
                         t["models"][f"{m}|{h}|{'inf' if phi == float('inf') else int(phi)}"] = e
+                for nm, (m, par) in FIXED_A4.items():
+                    pred = F.predict(m, A, o, h, tg, par, 32.0, pis, cnt, cells)
+                    j = F.event_index(tg)
+                    t.setdefault("models_a4", {})[f"{nm}|{h}|32"] = dict(
+                        alpha=_l(F.model_alpha(m, A, o, tg, par, pis, cnt, cells)), capped=_l(pred.par),
+                        band=F.share_quantiles(pred.marginal_pmf(n_exp, j)))
                 for b in F.BASELINES:
                     phi = 32.0
                     pred = F.baseline_predict(b, cnt, o, h, phi, tg)
@@ -88,6 +99,7 @@ def build():
                     d = F.display_forecast(A, o, tg, h, verdict, rule["rule"], sel["targets"][tg], pis, synthetic=True)
                     t["display"][f"{verdict}|{h}|synthetic"] = None if d is None else dict(band=d["band"], tag=d["permission"]["tag"],
                                                                                             ribbon=d["permission"]["ribbon"])
+            t["product_label"] = F.product_label(sel["targets"][tg]["params"])
             tr = F.trend_claim(cnt, o, tg, 0.5 if tg != "V-IMP" else 0.1)
             t["claims"]["trend"] = tr
             if tg == "V-IMP":
