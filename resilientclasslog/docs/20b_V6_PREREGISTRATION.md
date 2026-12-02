@@ -183,3 +183,212 @@ SYNTHETIC DEMO (generated sandbox data, never touches real storage): the forecas
 
 ### 15.1 Amendment M (pre-announced; to be appended by the coder/reviser BEFORE `generate --v6 --final`)
 Contains only: sha256 of `results_v6/dev/selection.json` and `results_v6/dev/mindata_rule.json`; the chosen model per target; (H, kappa, kappa_p or kappa_s, phi_4, phi_8) per model and target; c for M3; the minimum-data thresholds (W, S8, R12, F) per target and horizon; the sha256 of all `src/` files and of `synth_v5.py`; the date; evidence that no registered seed has been generated (no `data_v6/eval`, no `seed_710x` or `null_seed_7199` directory, CLI refusal). Nothing else may change. Any other amendment needs a dated reason, is appended below, is made before the registered seeds are generated, and may not alter thresholds or rules in sections 6-9.
+
+### 15.2 Amendment M (dated 2026-12-02; appended by the coder BEFORE `generate --v6 --final`, as pre-announced in 15.1)
+
+Contains only the numbers fixed from development seeds 7001-7003 / 7099 (selection window and learning-curve study of sections 4 and 5.1, run by `python -m rcl.cli analyze --v6 --dev --calibrate` and `--learning`). No threshold, rule or constant of sections 6-9 is changed. Full tables: `results_v6/dev/selection.json`, `results_v6/dev/mindata_rule.json`, `docs/20c_V6_MINDATA_RULE.md`.
+
+Evidence that no registered seed has been generated or analysed at the time of this amendment: no directory `data_v6/eval`, no `seed_710x` or `null_seed_7199` directory under data_v6 or results_v6 (check: {"registered_dirs_found": [], "data_v6_eval_exists": false}); the CLI refuses seeds 7101-7105 and 7199 without `--final`, and `--final` refuses to run unless this amendment exists and the two JSON hashes below match.
+
+```json
+{
+  "baseline_phi": {
+    "V-HEAVY": {
+      "AllMean": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "LinTrend12": {
+        "phi4": 8.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      },
+      "Trail6": {
+        "phi4": 64.0,
+        "phi8": 16.0
+      }
+    },
+    "V-IMP": {
+      "AllMean": {
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "LinTrend12": {
+        "phi4": 8.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      },
+      "Trail6": {
+        "phi4": 32.0,
+        "phi8": 32.0
+      }
+    },
+    "V-USE": {
+      "AllMean": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "LinTrend12": {
+        "phi4": 16.0,
+        "phi8": 8.0
+      },
+      "Persist3": {
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "Trail6": {
+        "phi4": 32.0,
+        "phi8": 16.0
+      }
+    }
+  },
+  "chosen_model": {
+    "V-HEAVY": "M2b",
+    "V-IMP": "M2b",
+    "V-USE": "M2a"
+  },
+  "freshness_weeks": 2,
+  "minimum_data_rule": {
+    "V-HEAVY": {
+      "4": null,
+      "8": null
+    },
+    "V-IMP": {
+      "4": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      },
+      "8": {
+        "R12": 15,
+        "S8": 15,
+        "W": 10
+      }
+    },
+    "V-USE": {
+      "4": null,
+      "8": null
+    }
+  },
+  "parameters": {
+    "V-HEAVY": {
+      "M1": {
+        "H": 3.0,
+        "kappa": 6.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "M2a": {
+        "H": 3.0,
+        "kappa": 6.0,
+        "kappa_p": 30.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      },
+      "M2b": {
+        "H": 3.0,
+        "base": "M1",
+        "kappa": 6.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 16.0
+      }
+    },
+    "V-IMP": {
+      "M1": {
+        "H": 12.0,
+        "kappa": 20.0,
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "M2a": {
+        "H": "inf",
+        "kappa": 20.0,
+        "kappa_p": 30.0,
+        "phi4": 64.0,
+        "phi8": 32.0
+      },
+      "M2b": {
+        "H": 12.0,
+        "base": "M1",
+        "kappa": 20.0,
+        "kappa_s": 40.0,
+        "phi4": 64.0,
+        "phi8": 64.0
+      },
+      "M3": {
+        "c": 1.25
+      }
+    },
+    "V-USE": {
+      "M1": {
+        "H": 3.0,
+        "kappa": 2.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      },
+      "M2a": {
+        "H": 3.0,
+        "kappa": 2.0,
+        "kappa_p": 3.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      },
+      "M2b": {
+        "H": 3.0,
+        "base": "M2a",
+        "kappa": 2.0,
+        "kappa_p": 3.0,
+        "kappa_s": 40.0,
+        "phi4": 32.0,
+        "phi8": 16.0
+      }
+    }
+  },
+  "sha256_mindata_rule_json": "249db7b30fd0bc4be663679d6caf43f56d65c0d61637a516021ffd2554526681",
+  "sha256_selection_json": "4865fe32535097417487d7522153156d5a1695ee2d55de2bf8319299fa6765cd",
+  "sha256_src": {
+    "__init__.py": "2f29bf074583409f6f2973d3633e0db50c0401f573929cf28303712b0628adf9",
+    "arr.py": "f6d4b96144edbe7309c798fe54815ff284dbb4769a1a6ffa93c3ab317ac589aa",
+    "arr_ext.py": "8df7ee792647e92a5b95ee7444ccefda80c2f836570e270ce61bb52f4604f0c3",
+    "arr_real.py": "2959dc384917b6cf1b87da89c1259aa8c7e28f599904cd5e65a3fc66065942bf",
+    "baselines.py": "f012ddb252bfd772765a6494667c7bc9052fadde654521b418b9142589ef0f9d",
+    "cli.py": "aba59dfdb2b860ef25594315ced1973655980108aef0427ddac643096bc3fba4",
+    "devstudy_v6.py": "f5f9b36cfda54f24c76c16f96b397750f7d0eed763b7f142e3b181fbac0116c2",
+    "evaluate.py": "9c76125a6bb0c43f7010f0f89001d83fc23e810bf36e707156a975d12efbd3f1",
+    "evaluate_ext.py": "728cbad7291d7c177c11b9b6fef33212579a8b1c085acc7734826448950d50b9",
+    "evaluate_v4.py": "e9332fd1287ae1feb4c3496c889ce058a6d927d8ce217356361d13e080e624c0",
+    "evaluate_v5.py": "d1d13713683c9ff7b27ff5dfea317a51aa6132f8db62f73fcf818417f308432d",
+    "evaluate_v6.py": "04ee044fea48dfa0edbcd3adc996cbc0b87bae5d157f56612a7d43636d37dbae",
+    "forecast_v5.py": "73341cf0d1a80569e82dac891ec67fae5a4cfa036228b2de11f95b0c5ddeed79",
+    "forecast_v6.py": "5eebc97f7a52dc24660175a623b7388b8deb4193b8f0babb05d833c2422c17f7",
+    "generate.py": "8a43c7fa1779546607c05bc77e5e2c3a6fd43bcd0732f50241fc6ad233f09a11",
+    "ingest.py": "76525fadc87d8cdbe4578da3e19bd1f3ebfaea6dcdd4cf19705b37bfcc7ab907",
+    "ingest_ext.py": "8eed1b7cb7fe9daf5db1e41874e9be6fb8d34099455a5fa5cf958d3c09295398",
+    "pipeline.py": "7b4b91a34c1ac9580466145717dc453bcf627eaa17907d01f6f182886773f502",
+    "pipeline_ext.py": "367cebb27639e788d7a4d03539522f5ea76fac36dcaa28b5ae52ea928aabe89a",
+    "pipeline_real.py": "84313e001fb8d6f4026afad2dd6312f98d17ee3b5e3654aea2a17336e839c8fe",
+    "pipeline_v4.py": "26372c58834f07cfa68260e23c3815b0615c98f6c7b8883fc62618e847ee14df",
+    "portfolio_ext.py": "e8203ece9b0d8a5d25007c7f90d14d28975010ca3c528996ebef6c75b1db1253",
+    "portfolio_real.py": "7f8f53eb514fbd2f822eff487465e1842438c87b152871616748dcafc9756054",
+    "portfolio_v4.py": "621a102e6370f64ea17e801f0374a61cd67881d1a0bb2b82e58a0283a241ee53",
+    "prioritize.py": "e068e656bef2febf14b654df94146ce3f787af0501ca4e799754d9bbcf554589",
+    "resilience.py": "e99d5aa9a32b12962d7b4095e3dbfff1b480ef7c06b47bc61006998ecb065b67",
+    "resilience_ext.py": "8b53812d1b90e9cc97185c4a75214d9ea82670555b1ee79f88e158d1f1ecff89",
+    "resilience_real.py": "f06b58c754dec747399dd49306ec336fa885704fa8a6e847e1b903ec8141b223",
+    "schema.py": "c45ab0255be9ab6c6f2587b93d9c3cb0091fb6d9720b70cfec827e2a664017f0",
+    "synth.py": "d4cf14b6676ca80aaf5712dd5df119b6aa0a46211b43f666d1f51b2ccb96fcd4",
+    "synth_ext.py": "573268294b4c2293f3fb260afca5386e3257cfd1d4651dd6307e1aa2718ba204",
+    "synth_v5.py": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158",
+    "synth_v6.py": "a2faea052c4cd4078e352558de0eb2da20d2c3a1bd9eddece046a137ca666c38",
+    "viz.py": "68cc3cb5247455d121e8ebb81d3a1513abf9c48ccf33c6a54fd4be586fa3ce28"
+  },
+  "sha256_synth_v5": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158"
+}
+```

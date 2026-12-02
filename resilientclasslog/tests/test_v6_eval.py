@@ -247,3 +247,47 @@ def test_null_world_trend_claims_rarely_fire_with_permutation_calibration(small_
     tr = rows[rows.claim == "trend"]
     assert len(tr) > 20
     assert tr.issued.mean() <= 0.10
+
+
+def test_frozen_dev_files_are_sane_and_selection_rule_was_followed():
+    dev = os.path.join(ROOT, "results_v6", "dev")
+    if not os.path.exists(os.path.join(dev, "mindata_rule.json")):
+        pytest.skip("dev study not run")
+    sel = json.load(open(os.path.join(dev, "selection.json")))
+    rule = json.load(open(os.path.join(dev, "mindata_rule.json")))
+    for c in sel["comparisons"]:
+        assert c["replaced"] == bool(c["diff"] > 0.005 and c["lo"] > 0)               # champion-challenger rule of 20b section 4
+    for tg in F.TARGETS:
+        ch = sel["spec"][tg]["chosen"]
+        assert ch in sel["spec"][tg]["candidates"] and sel["targets"][tg]["model"] == ch
+        for b in F.BASELINES:
+            assert sel["spec"][tg]["baselines"][b]["phi4"] in [8, 16, 32, 64, 128, "inf"]
+    # the rule is a conjunction of the grid values, one safety step above a feasible point, or 'never'
+    G = F.FC6["RULE_GRID"]
+    for tg in F.TARGETS:
+        for h in ("4", "8"):
+            r = rule["rule"][tg][h]
+            f = rule["feasible_before_safety"][f"{tg}|{h}"]
+            assert (r is None) == (f is None)
+            if r is not None:
+                assert r["W"] in G["W"] and r["S8"] in G["S8"] and r["W"] >= f["W"] and r["S8"] >= f["S8"]
+                assert r["W"] == G["W"][min(G["W"].index(f["W"]) + 1, len(G["W"]) - 1)]
+    # calibration sanity on dev: the shown V-IMP units have honest observed coverage and no harm in the dev null world
+    if rule["rule"]["V-IMP"]["4"] is not None:
+        sh = rule["rule_checks"]["V-IMP|4|structured"]["shown"]
+        assert 0.74 <= sh["cov80"] <= 0.86 and 0.92 <= sh["cov95"] <= 0.98
+        nl = rule["rule_checks"]["V-IMP|4|null"]["shown"]
+        assert nl["d"] >= -0.01
+
+
+def test_analyze_final_chain_runs_on_dev_worlds_after_amendment_m(tmp_path):
+    """The registered entry point (Amendment M check, frozen constants, integrity record) exercised on DEV data only."""
+    doc = open(os.path.join(ROOT, "docs", "20b_V6_PREREGISTRATION.md")).read()
+    if "Amendment M (dated" not in doc:
+        pytest.skip("Amendment M not appended yet")
+    out = str(tmp_path / "final_smoke")
+    os.makedirs(out)
+    summ = E.analyze_final(os.path.join(ROOT, "data_v6", "dev"), out, [7001], 7099, workers=1, max_teachers=6, log=lambda *_: None)
+    assert summ["integrity"]["v5_files_unchanged"] and len(summ["integrity"]["sha256_src"]) > 10
+    assert set(summ["verdicts"]) == {f"{t}|{h}" for t in F.TARGETS for h in (4, 8)}
+    assert os.path.exists(os.path.join(out, "summary.json"))
