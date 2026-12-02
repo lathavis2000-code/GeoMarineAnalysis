@@ -8,3 +8,9 @@ __pycache__/
 *.pyc
 # v5 synthetic data is regenerable and deterministic: python -m rcl.cli generate --v5 [--final]
 resilientclasslog/data_v5/
+# v6 synthetic data is regenerable and deterministic (about 18 MB dev, about 45 MB registered): python -m rcl.cli generate --v6 [--final]
+resilientclasslog/data_v6/
+# v6 regenerable caches (M3 ensembles, per-unit rows of the dev study and of runs)
+resilientclasslog/results_v6/**/m3_*.npz
+resilientclasslog/results_v6/**/learning_rows.csv.gz
+resilientclasslog/results_v6/**/rows_*.csv.gz
