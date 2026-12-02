@@ -3,7 +3,7 @@ import { createRequire } from "module"; import path from "path"; import url from
 const require = createRequire("/opt/node-tools/node_modules/");
 export const { chromium } = require("playwright");
 export const here = path.dirname(url.fileURLToPath(import.meta.url));
-export const APP = "file://" + path.resolve(here, "../starter/ai_class_log_v6_proposed.html");
+export const APP = "file://" + path.resolve(here, "../starter/ai_class_log_v6_proposed.html") + "#rcltest";   // D-c: the test hook works only with this hash
 export const SHOTS = path.join(here, "shots_v6"); fs.mkdirSync(SHOTS, { recursive: true });
 export const VIEWPORTS = [{ w: 390, h: 844 }, { w: 1280, h: 800 }];
 export const THEMES = ["light", "dark"];
@@ -19,7 +19,7 @@ export const STATES = {
   "F-MIN": { tab: "fore", fixture: "min", verdict: "ADOPT" },
   "F-PARTIAL": { tab: "fore", fixture: "partial", verdict: "ADOPT" },
 };
-export const EXPECT_WORDS = { "R-RICH": 44, "R-DEMO": 50, "R-EMPTY": 19, "F-RICH": 39, "F-DEMO": 49, "F-HISTORY": 38, "F-MIN": 30, "F-PARTIAL": 30 };
+export const EXPECT_WORDS = { "R-RICH": 49, "R-DEMO": 52, "R-EMPTY": 19, "F-RICH": 39, "F-DEMO": 45, "F-HISTORY": 41, "F-MIN": 30, "F-PARTIAL": 32 };   // STRICT rule (fix round D-a, includes the class menu value); R-DEMO stays 2 over 50 and is reported as such
 
 export async function launch() { return chromium.launch(); }
 export async function open(browser, o = {}) {
@@ -45,12 +45,13 @@ export async function gotoState(page, name) {
 /* ---- the counting rule of docs/21 section 3.1, run inside the page ---- */
 export const WC_SRC = `(() => {
   const root = document.querySelector("[data-state]"); if (!root) return null;
-  const SKIP = 'nav.tabs, [aria-hidden="true"], .sr, .ax, title, desc, [hidden], .toast, #vzTip, #toastHost, script, style, option';
+  const SKIP = 'nav.tabs, [aria-hidden="true"], .sr, title, desc, [hidden], .toast, #vzTip, #toastHost, script, style, option';
   const items = [];
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (tw.nextNode()) {
     const n = tw.currentNode, t = n.textContent.replace(/\\s+/g, " ").trim(); if (!t) continue;
     const el = n.parentElement; if (!el || el.closest(SKIP)) continue;
+    if (el.closest(".ax") && /^Now$/.test(t)) continue;      // fix round (D-a): STRICT rule, every visible word counts except numeric axis ticks (tokens without a letter) and the printed "Now" tick
     const det = el.closest("details"); if (det && !det.open && !el.closest("summary")) continue;
     const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") continue;
     items.push(t);
@@ -59,7 +60,7 @@ export const WC_SRC = `(() => {
   const seen = new Set(), words = [], lines = [];
   for (const t of items) {
     const norm = t.replace(/\\d+/g, "#");
-    if (/^Need # more (lessons|ratings)$/.test(norm)) { if (seen.has(norm)) continue; seen.add(norm); }   // a message template that repeats on several rows is counted once
+    // fix round (D-a): no de-duplication; a repeated template is read again by the reader
     lines.push(t);
     t.split(" ").forEach(w => { if (/\\p{L}/u.test(w)) words.push(w); });
   }

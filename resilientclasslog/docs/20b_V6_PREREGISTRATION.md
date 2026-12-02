@@ -893,3 +893,18 @@ Numbers of the dev selection and the learning-curve study re-run with the candid
   "sha256_synth_v5": "c14872f4544c873f2be4d4f792d838ca2e62ab60fcf36847351d2966ef259158"
 }
 ```
+
+### 15.7 Amendment F (integrity freeze; dated 2026-12-02; appended by the fixer BEFORE any registered seed is analysed; append-only)
+
+This amendment is an INTEGRITY FREEZE. It changes no statistic, model, threshold, seed, criterion, verdict rule or analysis step; nothing in sections 1 to 14 or in Amendments M, A4 and A5 is altered, and `src/rcl/forecast_v6.py`, `synth_v6.py`, `evaluate_v6.py` and every other module that computes a number are byte-identical to the state frozen in 15.6. Its only purpose is to make silent edits impossible between the freeze and the registered run (test report 23-13, debug report 24 section 5).
+
+What the guard now checks. `generate --v6 --final` and `analyze --v6 --final` read `results_v6/dev/freeze.json` and refuse unless all of these still match:
+1. the SHA-256 of every `src/rcl/*.py` file (all v6 source files, and every v5 and earlier module in the same folder), including `cli.py` itself;
+2. the SHA-256 of this document (`docs/20b_V6_PREREGISTRATION.md`) including this amendment (the hash cannot be written into this text; it lives in the freeze file);
+3. the SHA-256 of `tests/golden_v6/golden_v6.json`;
+4. the SHA-256 of the three page scripts `rcl6-constants`, `rclfore6-src` and `rclviz` of `starter/ai_class_log_v6_proposed.html` (the block `rcl6-registered` is the only part of the page that may change after the run, by design);
+5. at analysis only: the listing of `data_v6/eval` (sorted relative paths and sizes, read from the directory listing, no file content) and the absence of a non-empty `results_v6/final` (a second registered run needs its own amendment);
+6. as before: Amendment M, A4 and A5 text, and the hashes of `selection.json`, `mindata_rule.json` and the five frozen v5 files (section 15.6).
+The data manifest already recorded in 15.3 (sha256 `cb8285080f7b65c13bab3e12a5bae83593e0b72ab28aed320ba6e11fe499e1e7`, over file paths and file hashes of the 975 files) is copied into the freeze file as a recorded value; it is not recomputed by the guard, because computing it reads the registered files and no registered file was opened for this amendment.
+
+Any later edit to a pinned file requires a new dated amendment and a new freeze file; the numbers in 15.6 are not touched by this amendment. The changes made by the fixer around this amendment (page and test changes, docs/25) do not touch any registered number.

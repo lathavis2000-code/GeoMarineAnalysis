@@ -95,12 +95,109 @@ def _root():
     return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
+# ---------------------------------------------------------------------------------------------------------------------------------
+# v6 integrity freeze (docs/25 fix 23-13; docs/20b section 15.7, Amendment F). INTEGRITY ONLY: no statistic, model, seed or threshold changes.
+# `--final` (generate and analyze) refuses unless every pin in results_v6/dev/freeze.json still matches.
+# ---------------------------------------------------------------------------------------------------------------------------------
+FREEZE_REL = os.path.join("results_v6", "dev", "freeze.json")
+FREEZE_APP = os.path.join("starter", "ai_class_log_v6_proposed.html")
+FREEZE_APP_SCRIPTS = ("rcl6-constants", "rclfore6-src", "rclviz")        # every script of the page except rcl6-registered (the only block edited after the run)
+
+
+def _sha_bytes(b):
+    import hashlib
+    return hashlib.sha256(b).hexdigest()
+
+
+def _sha_path(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _app_script_hashes(root):
+    import re
+    html = open(os.path.join(root, FREEZE_APP), encoding="utf8").read()
+    out = {}
+    for sid in FREEZE_APP_SCRIPTS:
+        m = re.search(r'<script id="%s">(.*?)</script>' % re.escape(sid), html, re.S)
+        if not m:
+            raise SystemExit(f"refusing --final: script {sid} not found in {FREEZE_APP}")
+        out[sid] = _sha_bytes(m.group(1).encode("utf8"))
+    return out
+
+
+def _eval_listing(root):
+    """Sorted relative paths and sizes of data_v6/eval, from the directory listing only (file contents are NOT read here)."""
+    base = os.path.join(root, "data_v6", "eval")
+    rows = []
+    for dp, _dn, fns in os.walk(base):
+        for fn in fns:
+            full = os.path.join(dp, fn)
+            rows.append((os.path.relpath(full, base).replace(os.sep, "/"), os.path.getsize(full)))
+    rows.sort()
+    return len(rows), _sha_bytes("".join(f"{r}\t{n}\n" for r, n in rows).encode("utf8"))
+
+
+def freeze_pins(root, with_eval=True):
+    pins = {"purpose": "integrity freeze (docs/20b 15.7, Amendment F); no statistical change",
+            "src_sha256": {f: _sha_path(os.path.join(root, "src", "rcl", f)) for f in sorted(os.listdir(os.path.join(root, "src", "rcl"))) if f.endswith(".py")},
+            "doc_20b_sha256": _sha_path(os.path.join(root, "docs", "20b_V6_PREREGISTRATION.md")),
+            "golden_v6_sha256": _sha_path(os.path.join(root, "tests", "golden_v6", "golden_v6.json")),
+            "app_scripts_sha256": _app_script_hashes(root)}
+    if with_eval:
+        n, h = _eval_listing(root)
+        pins["eval_listing"] = {"files": n, "sha256_paths_and_sizes": h}
+    return pins
+
+
+def write_freeze(root, registered_manifest=None):
+    pins = freeze_pins(root)
+    pins["eval_registered_manifest_sha256_recorded_in_20b"] = registered_manifest
+    with open(os.path.join(root, FREEZE_REL), "w") as f:
+        json.dump(pins, f, indent=1, sort_keys=True)
+        f.write("\n")
+    return pins
+
+
+def check_freeze(root, data=False):
+    """Raise SystemExit when any frozen pin differs. data=True (analysis) also pins the directory listing of data_v6/eval and refuses a second final run."""
+    path = os.path.join(root, FREEZE_REL)
+    if not os.path.exists(path):
+        raise SystemExit(f"refusing --final: {FREEZE_REL} (the integrity freeze, docs/20b 15.7) does not exist")
+    want = json.load(open(path))
+    got = freeze_pins(root, with_eval=data)
+    for f, h in want["src_sha256"].items():
+        if got["src_sha256"].get(f) != h:
+            raise SystemExit(f"refusing --final: src/rcl/{f} changed since the integrity freeze")
+    extra = sorted(set(got["src_sha256"]) - set(want["src_sha256"]))
+    if extra:
+        raise SystemExit(f"refusing --final: new src/rcl files since the integrity freeze: {extra}")
+    for key, what in (("doc_20b_sha256", "docs/20b_V6_PREREGISTRATION.md"), ("golden_v6_sha256", "tests/golden_v6/golden_v6.json")):
+        if got[key] != want[key]:
+            raise SystemExit(f"refusing --final: {what} changed since the integrity freeze")
+    for sid, h in want["app_scripts_sha256"].items():
+        if got["app_scripts_sha256"].get(sid) != h:
+            raise SystemExit(f"refusing --final: page script {sid} changed since the integrity freeze (only rcl6-registered may change)")
+    if data:
+        if got["eval_listing"] != want["eval_listing"]:
+            raise SystemExit("refusing --final: the file listing (paths, sizes) of data_v6/eval differs from the freeze")
+        fin = os.path.join(root, "results_v6", "final")
+        if os.path.isdir(fin) and os.listdir(fin):
+            raise SystemExit("refusing --final: results_v6/final already exists (a registered run was already made; a disclosed re-run needs a new amendment)")
+    return want
+
+
 def _gen_v6(a):
     from . import synth_v6 as S6
     S6.check_registered(list(a.seed) + ([a.null_seed] if a.null_seed >= 0 else []), a.final)
     if a.final:
         from .devstudy_v6 import check_amendment_m
         check_amendment_m(_root())
+        check_freeze(_root())
     nt = a.n_teachers if a.n_teachers is not None else (S6.N_REG if a.final else S6.N_DEV)
     nn = a.n_null_teachers if a.n_null_teachers is not None else (S6.N_REG_NULL if a.final else S6.N_DEV_NULL)
     S6.generate_all_v6(a.out, a.seed, a.null_seed if a.null_seed >= 0 else None, nt, nn)
@@ -137,6 +234,8 @@ def _analyze_v6(a):
     load = lambda s, nl: E.load_world(os.path.join(a.out, nm(s, nl)))
     if a.final:
         D.check_amendment_m(root)
+        fr = check_freeze(root, data=True)
+        print("integrity freeze verified:", len(fr["src_sha256"]), "src files, 20b, golden, page scripts, eval listing")
         F6.load_frozen(os.path.join(root, "results_v6", "dev"))
         from .evaluate_v6 import analyze_final
         analyze_final(a.out, res, a.seed, a.null_seed, workers=a.workers, max_teachers=a.max_teachers)

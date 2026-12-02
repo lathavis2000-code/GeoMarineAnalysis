@@ -112,12 +112,12 @@ for (const vp of VIEWPORTS) for (const th of THEMES) {
     const eff = [...document.querySelectorAll('[data-chart="seemed"] svg:first-of-type text')].map(t => t.textContent);
     return { lv, sj, eff };
   });
-  R.ok(JSON.stringify(o.lv) === JSON.stringify(["No AI", "Teacher only", "A little", "About half", "Most"]), `T24 AI rows order ${o.lv}`);
+  R.ok(JSON.stringify(o.lv) === JSON.stringify(["No AI", "Teacher", "A little", "Half", "Most", "Unknown"]), `T24 AI rows order (fix round: shorter labels and the sixth row Unknown, 23-03) ${o.lv}`);
   const st = await page.evaluate(() => RCLApp.nowStats(RCLApp.lessonModel(RCLApp.srcData().entries)));
   const bars = st.subjects.filter(s => !s.need), sorted = [...bars].sort((a, b) => b.share - a.share || (a.name < b.name ? -1 : 1));
   R.ok(JSON.stringify(bars.map(s => s.name)) === JSON.stringify(sorted.map(s => s.name)), `T24 By subject sorted by share then A to Z: ${bars.map(s => s.name)}`);
   R.ok(st.subjects.slice(bars.length).every(s => s.need > 0), "T24 subjects short of lessons come last");
-  R.ok(JSON.stringify(st.eff.map(r => r.label)) === JSON.stringify(["All", "A little AI", "About half", "Most of the lesson"]), "T24 effect rows order");
+  R.ok(JSON.stringify(st.eff.map(r => r.label)) === JSON.stringify(["All", "A little", "Half", "Most"]), "T24 effect rows order (fix round: text cut list)");
   // T25
   await page.evaluate(() => { RCLApp.useFixture("thresh"); }); await page.waitForTimeout(80);
   const t25 = await page.evaluate(() => { const s = RCLApp.nowStats(RCLApp.lessonModel(RCLApp.srcData().entries)); return { math: s.subjects.find(x => x.name === "Math"), most: s.eff[3], text: document.querySelector('[data-chart="subjects"]').textContent, seemed: document.querySelector('[data-chart="seemed"]').textContent, mathBar: !!document.querySelector('[data-mark="sj-math"]'), mostBars: s.eff[3].need }; });

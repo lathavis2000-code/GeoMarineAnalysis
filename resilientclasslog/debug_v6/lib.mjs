@@ -3,7 +3,7 @@ import { createRequire } from "module"; import path from "path"; import url from
 const require = createRequire("/opt/node-tools/node_modules/");
 export const { chromium } = require("playwright");
 export const here = path.dirname(url.fileURLToPath(import.meta.url));
-export const APP = process.env.DBG_APP ? "file://" + process.env.DBG_APP : "file://" + path.resolve(here, "../starter/ai_class_log_v6_proposed.html");
+export const APP = process.env.DBG_APP ? "file://" + process.env.DBG_APP : "file://" + path.resolve(here, "../starter/ai_class_log_v6_proposed.html") + "#rcltest";
 export async function open(browser, { w = 390, dark = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 700 ? 844 : 800 }, colorScheme: dark ? "dark" : "light" });
   const page = await ctx.newPage(); const errs = [];

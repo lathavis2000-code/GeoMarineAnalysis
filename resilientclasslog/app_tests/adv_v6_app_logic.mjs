@@ -22,11 +22,11 @@ const mondayOf = (s) => { const d = new Date(s + "T12:00:00Z"); const wd = (d.ge
   for (const vu of VER) for (const vi of VER) for (const [sn, today] of [["same week", lastDate], ["+1 week", addDays(lastMon, 7)], ["+2 weeks (stale)", addDays(lastMon, 14)], ["+9 weeks", addDays(lastMon, 63)]]) {
     await page.evaluate(([vu, vi, t]) => { RCLApp.setVerdict({ use: vu, imp: vi }); RCLApp.setToday(t); }, [vu, vi, today]); await tab(page, "fore");
     const p = await probe(page); const stale = sn.includes("stale") || sn === "+9 weeks";
-    const wantUse = !stale && (vu === "ADOPT" || vu === "KEEP-EXPERIMENTAL"), wantImpRows = !stale && wantUse && (vi === "ADOPT" || vi === "KEEP-EXPERIMENTAL");
+    const wantUse = !stale && (vu === "ADOPT" || vu === "KEEP-EXPERIMENTAL"), wantImpRows = !stale && (vi === "ADOPT" || vi === "KEEP-EXPERIMENTAL");   /* fix round (23-01): the ratings chart follows its OWN verdict (docs/20b section 14 is per target); it no longer depends on the usage verdict */
     const lab = `S1 use=${vu} imp=${vi} ${sn}`;
     R.ok((p.fline > 0) === wantUse, `${lab}: forecast line drawn=${p.fline > 0} expected ${wantUse} (state ${p.state})`);
     R.ok((p.nextRows > 0) === wantImpRows, `${lab}: 'Next N weeks' rows drawn=${p.nextRows > 0} expected ${wantImpRows} (state ${p.state})`);
-    if (!(vu === "ADOPT" || vu === "KEEP-EXPERIMENTAL")) R.ok(p.fline === 0 && p.range === 0 && p.nextRows === 0, `${lab}: leak of forecast marks with non-allowed use verdict`);
+    if (!(vu === "ADOPT" || vu === "KEEP-EXPERIMENTAL")) R.ok(p.fline === 0 && p.range === 0, `${lab}: leak of usage forecast marks with non-allowed use verdict`);   /* fix round: scoped to chart A */
     if (vu === "KEEP-EXPERIMENTAL" && wantUse) R.ok(p.tag.includes("Experimental"), `${lab}: missing Experimental ribbon: ${p.tag}`);
   }
   // reset hooks

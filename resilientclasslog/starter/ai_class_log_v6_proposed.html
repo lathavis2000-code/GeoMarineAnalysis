@@ -1,5 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>AI Class Log (PROPOSED v5)</title><!-- v5-patched -->
+<!doctype html><html lang="en"><head><meta charset=utf8><title>AI Class Log (PROPOSED v6)</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!-- v5-patched -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: one narrow column, phone first. A single "Log" screen where the fastest path is one tap
@@ -24,7 +24,7 @@
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --eh: #0072B2; --es: #5E6E7A; --ex: #B84700; --seg-ink: #FFFFFF;
   --accent-edge: #4A9090; --accent-fill: #D8E7E7;
-  --ai-t-fill: #EDE7F8; --ai-t-line: #5A3FA3; --ai1: #8B6FD0; --ai2: #5A3FA3; --ai3: #2E1A66; --ai-ink: #FFFFFF;
+  --ux: #6F7782; --ai-t-fill: #EDE7F8; --ai-t-line: #5A3FA3; --ai1: #8B6FD0; --ai2: #5A3FA3; --ai3: #2E1A66; --ai-ink: #FFFFFF;
   --s-ela: #89312F; --s-math: #4E6053; --s-science: #2FA094; --s-social-studies: #877A49; --s-world-languages: #769C03; --s-arts: #72304D; --s-cte: #01515F; --s-special-ed: #9E0478; --s-other: #AD8262;
   --g68: #14212A; --g912: #7A5600;
 }
@@ -36,7 +36,7 @@
     --bad: #F08C80; --bad-soft: #3A1A17; --focus: #7FA8FF;
   --eh: #56B4E9; --es: #9AA9B3; --ex: #F29A5B; --seg-ink: #0D161B;
   --accent-edge: #409B9A; --accent-fill: #1E3C42;
-  --ai-t-fill: #2A2146; --ai-t-line: #A184FF; --ai1: #7F5FE8; --ai2: #A184FF; --ai3: #D2C2FF; --ai-ink: #0D161B;
+  --ux: #98A1AC; --ai-t-fill: #2A2146; --ai-t-line: #A184FF; --ai1: #7F5FE8; --ai2: #A184FF; --ai3: #D2C2FF; --ai-ink: #0D161B;
   --s-ela: #DC5E59; --s-math: #A0EEA2; --s-science: #69F3D3; --s-social-studies: #F2D76C; --s-world-languages: #B1B7A9; --s-arts: #BE728A; --s-cte: #2F9BB2; --s-special-ed: #E3B3D4; --s-other: #B5987F;
   --g68: #E6EEF2; --g912: #E3B94F;
     color-scheme: dark;
@@ -45,7 +45,7 @@
 :root[data-theme="dark"] {
   --eh: #56B4E9; --es: #9AA9B3; --ex: #F29A5B; --seg-ink: #0D161B;
   --accent-edge: #409B9A; --accent-fill: #1E3C42;
-  --ai-t-fill: #2A2146; --ai-t-line: #A184FF; --ai1: #7F5FE8; --ai2: #A184FF; --ai3: #D2C2FF; --ai-ink: #0D161B;
+  --ux: #98A1AC; --ai-t-fill: #2A2146; --ai-t-line: #A184FF; --ai1: #7F5FE8; --ai2: #A184FF; --ai3: #D2C2FF; --ai-ink: #0D161B;
   --s-ela: #DC5E59; --s-math: #A0EEA2; --s-science: #69F3D3; --s-social-studies: #F2D76C; --s-world-languages: #B1B7A9; --s-arts: #BE728A; --s-cte: #2F9BB2; --s-special-ed: #E3B3D4; --s-other: #B5987F;
   --g68: #E6EEF2; --g912: #E3B94F;
   --bg: #0D161B; --surface: #15222A; --ink: #E6EEF2; --muted: #93A5B0; --line: #26373F;
@@ -225,7 +225,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
 .k-eh { fill: var(--eh); } .k-es { fill: var(--es); } .k-ex { fill: var(--ex); }
 .k-u0 { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
 .k-ut { fill: var(--ai-t-fill); stroke: var(--ai-t-line); stroke-width: 1.5; }
-.k-u1 { fill: var(--ai1); } .k-u2 { fill: var(--ai2); } .k-u3 { fill: var(--ai3); }
+.k-ux { fill: var(--ux); } .k-u1 { fill: var(--ai1); } .k-u2 { fill: var(--ai2); } .k-u3 { fill: var(--ai3); }
 .k-g68 { fill: var(--g68); } .k-g912 { fill: var(--g912); }
 .k-sj-ela { fill: var(--s-ela); } .k-sj-math { fill: var(--s-math); } .k-sj-science { fill: var(--s-science); } .k-sj-social-studies { fill: var(--s-social-studies); } .k-sj-world-languages { fill: var(--s-world-languages); }
 .k-sj-arts { fill: var(--s-arts); } .k-sj-cte { fill: var(--s-cte); } .k-sj-special-ed { fill: var(--s-special-ed); } .k-sj-other { fill: var(--s-other); }
@@ -250,6 +250,7 @@ nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-co
 .vz-i { width: 26px; height: 26px; border-radius: 50%; border: 1.6px solid var(--muted); color: var(--muted); display: grid; place-items: center; font: italic 700 0.9rem var(--font-display); }
 .vz-info ul { position: absolute; right: 0; top: 46px; z-index: 6; width: min(300px, 80vw); margin: 0; padding: 12px 14px 12px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-size: 0.85rem; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
 .vz.card h3 { font-size: 0.95rem; }
+.vz-ttl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .vz.card.ghostcard > svg { opacity: .5; }
 .chip svg.vz-lg { width: 20px; height: 14px; }
 .btn svg { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
@@ -1440,6 +1441,10 @@ window.RCL6_CONSTANTS = (function () {
   };
 })();
 window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS + 12);
+/* 23-10: the constants cannot be changed from the console (deep freeze); the verdicts are edited only in the rcl6-registered block */
+(function fz(o) { Object.getOwnPropertyNames(o).forEach(function (k) { var v = o[k]; if (v && typeof v === "object" && !Object.isFrozen(v)) fz(v); }); Object.freeze(o); })(window.RCL6_REGISTERED);
+(function fz(o) { Object.getOwnPropertyNames(o).forEach(function (k) { var v = o[k]; if (v && typeof v === "object" && !Object.isFrozen(v)) fz(v); }); Object.freeze(o); })(window.RCL6_FROZEN);
+Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANTS);
 </script>
 <script id="rclfore6-src">
 /* window.RCLFore6: the v6 forecast port (docs/22_V6_BUILD_NOTES.md section 6, src/rcl/forecast_v6.py). SYNTHETIC-data research prototype, not validated.
@@ -1887,6 +1892,8 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   function forecast(table, opts) {
     opts = opts || {};
     var V = opts.verdict || C.VERDICT, verdict = { use: V.use == null ? null : V.use, imp: V.imp == null ? null : V.imp, heavy: V.heavy == null ? null : V.heavy };
+    /* 23-09: a baseline product (F6) can never be ADOPT (docs/20b 15.5): ADOPT is clamped to KEEP-EXPERIMENTAL for it, so the ribbon follows the product, not the verdict */
+    ["use", "imp", "heavy"].forEach(function (k) { var tg = FZ.targets[{ use: "V-USE", imp: "V-IMP", heavy: "V-HEAVY" }[k]]; if (verdict[k] === "ADOPT" && tg && isBaselineProduct(tg.model, tg.params)) verdict[k] = "KEEP-EXPERIMENTAL"; });
     var synthetic = !!opts.synthetic, mins = opts.mins || null, rule = FZ.rule;
     var maxW = -1; (table || []).forEach(function (r) { if (r.week > maxW) maxW = r.week; });
     var tNow = Math.max(maxW, opts.nowWeek != null ? opts.nowWeek : -1), o = tNow + 1;
@@ -1912,7 +1919,9 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     var needW = Math.max(maxNeed("V-USE", "W") || 0, maxNeed("V-IMP", "W") || 0), needL = Math.max(maxNeed("V-USE", "S8") || 0, maxNeed("V-IMP", "S8") || 0), needR = maxNeed("V-IMP", "R12") || 0;
     out.gate = { weeks: { have: vU.W, need: needW }, lessons: { have: vU.S8, need: needL, window: C.LESSON_WINDOW }, rated: { have: vI.R12, need: needR, window: C.RATED_WINDOW },
       usageOk: !!gU.ok, mixOk: !!gI.ok, fresh: vU.F, stale: !vU.F, neverUse: !!gU.never, neverImp: !!gI.never };
-    out.missing = { weeks: Math.max(0, needW - vU.W), lessons: Math.max(0, needL - vU.S8), rated: Math.max(0, needR - vI.R12), stale: !vU.F };
+    /* 23-15: the device date is behind the data (opts.clockBehind, real data only): not fresh, reason "clock" */
+    if (opts.clockBehind && !synthetic) { out.gate.usageOk = false; out.gate.mixOk = false; out.gate.fresh = false; out.gate.stale = true; out.gate.clock = true; vU = Object.assign({}, vU, { F: false }); }
+    out.missing = { weeks: Math.max(0, needW - vU.W), lessons: Math.max(0, needL - vU.S8), rated: Math.max(0, needR - vI.R12), stale: !vU.F, clock: !!out.gate.clock };
     out.missing.text = missingText(out.missing) + (!vU.F ? (missingText(out.missing) ? "; " : "") + "log a lesson this week or last week" : "");
     out.rule = { use: ruleText("V-USE", 4), imp: ruleText("V-IMP", 4) };
     out.labels = { use: productLabel(FZ.targets["V-USE"].params, FZ.targets["V-USE"].model), imp: productLabel(FZ.targets["V-IMP"].params, FZ.targets["V-IMP"].model) };
@@ -1986,8 +1995,8 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 
   var EFF = [["eh", "Helped"], ["es", "Same"], ["ex", "Got in the way"]];
-  var LEVELS = [["u0", "No AI"], ["ut", "Teacher only"], ["u1", "A little"], ["u2", "About half"], ["u3", "Most"]];
-  var KEYS = { eh: "Helped", es: "Same", ex: "Got in the way", u0: "No AI", ut: "Teacher only", u1: "A little", u2: "About half", u3: "Most", logged: "Logged", forecast: "Forecast", range: "Likely range", now: "Now" };
+  var LEVELS = [["u0", "No AI"], ["ut", "Teacher"], ["u1", "A little"], ["u2", "Half"], ["u3", "Most"], ["ux", "Unknown"]];
+  var KEYS = { eh: "Helped", es: "Same", ex: "Got in the way", u0: "No AI", ut: "Teacher", u1: "A little", u2: "Half", u3: "Most", ux: "Unknown", logged: "Logged", forecast: "Recent average", range: "Likely range", now: "Now" };
   var GLYPH_OF = { eh: "up", es: "circle", ex: "down", u0: "ring", ut: "dot", u1: "bar1", u2: "bar2", u3: "bar3", g68: "square", g912: "diamond" };
 
   /* glyph centred at (x, y); s = half size. Returns SVG markup. */
@@ -2038,14 +2047,14 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
 
   /* ---- AI in lessons: five labelled bars ---- */
   function svgLevelBars(o) {
-    var cw = o.cw, x0 = 132, zone = Math.max(60, cw - x0 - 44), h = 4 + 5 * 32 + 2, out = "", i;
+    var cw = o.cw, x0 = 132, zone = Math.max(60, cw - x0 - 44), nr = o.rows.length, h = 4 + nr * 32 + 2, out = "", i;
     out = open(cw, h, "AI in lessons", o.aria);
-    out += '<line x1="' + x0 + '" y1="4" x2="' + x0 + '" y2="' + (4 + 5 * 32) + '" class="axl"/>';
+    out += '<line x1="' + x0 + '" y1="4" x2="' + x0 + '" y2="' + (4 + nr * 32) + '" class="axl"/>';
     o.rows.forEach(function (r, i) {
       var y = 4 + i * 32, cy = y + 16, w = zone * r.share, k = r.k, bw = Math.max(0, w);
       out += txt(0, cy + 4.5, r.label);
       if (bw >= 1) {
-        out += '<g data-mark="' + k + '" data-direct="true" data-glyph="' + GLYPH_OF[k] + '"><rect x="' + x0 + '" y="' + (y + 6) + '" width="' + r1(bw) + '" height="20" rx="2" class="k-' + k + '"/>';
+        out += '<g data-mark="' + k + '" data-direct="true" data-glyph="' + (GLYPH_OF[k] || "none") + '"><rect x="' + x0 + '" y="' + (y + 6) + '" width="' + r1(bw) + '" height="20" rx="2" class="k-' + k + '"/>';
         var need = k === "u0" ? 18 : k === "ut" ? 16 : glyphW(k) + 12;
         if (bw >= need) out += glyph(k, x0 + 6 + glyphW(k) / 2 + 2, cy, 5);
         out += '</g>';
@@ -2063,7 +2072,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     o.rows.forEach(function (r, i) {
       var y = 4 + i * 32, cy = y + 16, sl = slug(r.name);
       out += dotMark(sl, 6, cy) + txt(18, cy + 4.5, r.name, "ax");
-      if (r.need > 0) out += txt(x0 + 8, cy + 4.5, "Need " + r.need + " more lessons", "mu");
+      if (r.need > 0) out += txt(x0 + 8, cy + 4.5, "Need " + r.need, "mu");
       else {
         var w = zone * r.share;
         out += '<rect x="' + x0 + '" y="' + (y + 6) + '" width="' + r1(Math.max(w, 1)) + '" height="20" rx="2" class="k-sj-' + sl + '" data-mark="sj-' + sl + '" data-direct="true"/>';
@@ -2084,7 +2093,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
       var w = zone * p.sh, dw = w - (j < parts.length - 1 ? 2 : 0); if (dw < 1) { x += w; return; }
       out += '<g data-mark="' + p.k + '" data-direct="false" data-glyph="' + GLYPH_OF[p.k] + '"><rect x="' + r1(x) + '" y="' + y + '" width="' + r1(dw) + '" height="' + h + '" class="k-' + p.k + '"/>';
       if (dw >= 24) out += glyph(p.k, x + 11, y + h / 2, 5);
-      if (dw >= 44) out += txt(x + 21, y + h / 2 + 4, pct(p.sh) + "%", "segt");
+      if (dw >= 21 + 7 * (pct(p.sh) + "%").length + 6) out += txt(x + 21, y + h / 2 + 4, pct(p.sh) + "%", "segt");   /* 23-04: a label is printed only if it fits (7 px per character, 6 px spare) */
       out += '</g>'; x += w;
     });
     return out;
@@ -2101,7 +2110,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     o.rows.forEach(function (r, i) {
       var y = 4 + i * 44, cy = y + 22, lines = wrap2(r.label, 15);
       lines.forEach(function (ln, j) { out += txt(0, lines.length === 1 ? cy + 4.5 : cy - 4 + j * 17, ln); });
-      if (r.need > 0) out += txt(x0, cy + 4.5, "Need " + r.need + " more lessons", "mu");
+      if (r.need > 0) out += txt(x0, cy + 4.5, "Need " + r.need, "mu");
       else if (r.c) out += segBar(r.c, x0, zone, cy - 11, 22);
     });
     o.rows.forEach(function (r, i) { if (r.tip) out += rowHit(4 + i * 44 + 22, cw, r.tip, i === 0); });
@@ -2110,7 +2119,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   /* ---- Subject and grade: groups, one line per grade ---- */
   function svgSubjectGrade(o) {
     var cw = o.cw, x0 = 84, zone = Math.max(60, cw - x0), y = 2, out = "", tips = [];
-    if (!o.groups.length) { var h0 = 40; return open(cw, h0, "Subject and grade", o.aria) + txt(0, 24, "Need " + o.need + " more lessons", "mu") + "</svg>"; }
+    if (!o.groups.length) { var h0 = 40; return open(cw, h0, "Subject and grade", o.aria) + txt(0, 24, "Need " + o.need, "mu") + "</svg>"; }
     var total = 2; o.groups.forEach(function (g) { total += 26 + g.lines.length * 28; });
     out = open(cw, total + 2, "Subject and grade", o.aria);
     o.groups.forEach(function (g) {
@@ -2120,7 +2129,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
         var ly = y + 14, gk = ln.grade === "6-8" ? "g68" : "g912";
         out += '<g data-mark="' + gk + '" data-direct="true" data-glyph="' + GLYPH_OF[gk] + '">' + (gk === "g68" ? '<rect x="18" y="' + (ly - 5) + '" width="10" height="10" class="k-g68"/>' : '<path d="M23 ' + (ly - 6.5) + 'L29.5 ' + ly + 'L23 ' + (ly + 6.5) + 'L16.5 ' + ly + 'z" class="k-g912"/>') + '</g>';
         out += txt(36, ly + 4.5, ln.grade, "ax");
-        if (ln.need > 0) out += txt(x0, ly + 4.5, "Need " + ln.need + " more lessons", "mu");
+        if (ln.need > 0) out += txt(x0, ly + 4.5, "Need " + ln.need, "mu");
         else out += segBar(ln.c, x0, zone, ly - 9, 18);
         tips.push([ly, ln.tip]);
         y += 28;
@@ -2132,7 +2141,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
 
   /* ---- Forecast chart A: AI use ---- */
   function svgUseForecast(o) {
-    var cw = o.cw, h = o.h || (cw >= 480 ? 300 : 220), ml = 34, mr = 44, mt = 12, mb = 28, iw = cw - ml - mr, ih = h - mt - mb, xmin = -12, xmax = 8;
+    var cw = o.cw, h = o.h || (cw >= 480 ? 300 : 220), ml = 44, mr = 44, mt = 12, mb = 28, iw = cw - ml - mr, ih = h - mt - mb, xmin = -12, xmax = 8;
     function X(off) { return ml + iw * (off - xmin) / (xmax - xmin); }
     function Y(v) { return mt + ih * (1 - v); }
     var out = open(cw, h, "AI use", o.aria), i;
@@ -2160,7 +2169,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   }
   /* empty frames: axes only, no marks (hence no legend) */
   function frameUse(cw) {
-    var h = cw >= 480 ? 220 : 150, ml = 34, mr = 44, mt = 8, mb = 8, ih = h - mt - mb, out = '<svg class="vz-svg" viewBox="0 0 ' + cw + " " + h + '" width="' + cw + '" height="' + h + '" aria-hidden="true" focusable="false">';
+    var h = cw >= 480 ? 220 : 150, ml = 44, mr = 44, mt = 8, mb = 8, ih = h - mt - mb, out = '<svg class="vz-svg" viewBox="0 0 ' + cw + " " + h + '" width="' + cw + '" height="' + h + '" aria-hidden="true" focusable="false">';
     [0, 0.5, 1].forEach(function (t) { out += '<path d="M' + ml + " " + r1(mt + ih * (1 - t)) + "H" + (cw - mr) + '" class="' + (t === 0 ? "axl" : "gridl") + '"/>'; });
     return out + '<path d="M' + ml + " " + mt + "V" + (mt + ih) + '" class="axl"/></svg>';
   }
@@ -2417,7 +2426,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   };
 
   /* ---------- LOG view ---------- */
-  var BANNER = '<div class="vbanner" role="note">PROPOSED v5, untested with teachers, research prototype</div>';
+  var BANNER = '<div class="vbanner" role="note">PROPOSED v6, untested with teachers, research prototype</div>';
   var BANNER_S = '<div class="vbanner" role="note">Research prototype</div>';       // D11: the two visual screens carry the long form in their info sheet
   function chipBtn(action, v, label, on, extra) {
     return '<button class="chip' + (extra || "") + '" data-a="' + action + '" data-v="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(label) + '</button>';
@@ -2439,7 +2448,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     var out = ['<div class="stack">', BANNER, h];
     if (lostNote) out.push('<div class="banner" role="alert">' + esc(lostNote) + ' <button class="btn sm quiet" data-a="tab" data-v="setup">Setup</button></div>');
     if (notice) { out.push('<div class="hint" role="status">' + esc(notice) + '</div>'); notice = ""; }
-    if (migrated && !lostNote) out.push('<div class="hint">Your ' + migrated + ' data was copied into this proposed v5 app. The ' + migrated + ' app data was not changed.</div>');
+    if (migrated && !lostNote) out.push('<div class="hint">Your ' + migrated + ' data was copied into this proposed v6 app. The ' + migrated + ' app data was not changed.</div>');
     if (S.date !== TODAY) out.push('<div class="hint row between"><span>Editing an earlier day (' + esc(shortDate(S.date)) + ').</span><button class="btn sm quiet" data-a="today">Back to today</button></div>');
     if (!storageOK) out.push('<div class="banner">This browser is blocking saving, so entries will be lost when you close it. Use Copy backup in Setup before you leave.</div>');
     if (!D.classes.length) {
@@ -2760,7 +2769,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
 
     out.push('<div class="stack-sm"><h2>Clear all data</h2><p class="small muted">Removes every class and entry stored on this device, including any test data. This cannot be undone.</p>' + confirmBtn("wipe", "Clear all data") + '</div>');
     out.push('<div class="stack-sm"><h2>Testing (for developers and researchers)</h2><p class="small muted">Not part of normal use. Everything here is made-up data kept in memory only.</p>' + sbView() + '</div>');
-    out.push('<p class="small muted">Proposed v5 prototype for research on AI use in US secondary classrooms (grades 6 to 12). Not tested with teachers. Do not enter student names or any identifying details.</p></div>');
+    out.push('<p class="small muted">Proposed v6 prototype for research on AI use in US secondary classrooms (grades 6 to 12). Not tested with teachers. Do not enter student names or any identifying details.</p></div>');
     return out.join("");
   }
 
@@ -3382,7 +3391,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   window.RCLFore = Fore;
   var Viz = window.RCLViz, F6 = window.RCLFore6, C6 = window.RCL6_CONSTANTS;
   var NOW_MIN_LESSONS = C6.NOW_MIN_LESSONS, NOW_MIN_RATED = C6.NOW_MIN_RATED;
-  var V6 = { src: "real", demo: null, world: "rising", fix: null, cls: "all", vz: {}, mins: null, today: null, tipTimer: null, wkey: "" };
+  var V6 = { src: "real", demo: null, world: "rising", fix: null, cls: "all", vz: {}, mins: null, today: null, tipTimer: null, wkey: "", testVerdict: null };
 
   /* ---------- school-rule events attach to the first session of each class on or after the event date (unchanged from v5) ---------- */
   function attachPol(entries, events) {
@@ -3505,7 +3514,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     });
     var subjects = Object.keys(sj).map(function (k) { var s = sj[k]; s.share = s.n ? s.k / s.n : 0; s.need = Math.max(0, NOW_MIN_LESSONS - s.n); return s; });
     subjects.sort(function (a, b) { return (b.need > 0) - (a.need > 0) === 0 ? (b.share - a.share || (a.name < b.name ? -1 : 1)) : (a.need > 0) - (b.need > 0); });
-    var rowsEff = [["All", "all"], ["A little AI", "u1"], ["About half", "u2"], ["Most of the lesson", "u3"]].map(function (r, i) { var c = eff[i], t = c[0] + c[1] + c[2]; return { label: r[0], key: r[1], c: c, n: t, need: Math.max(0, NOW_MIN_RATED - t) }; });
+    var rowsEff = [["All", "all"], ["A little", "u1"], ["Half", "u2"], ["Most", "u3"]].map(function (r, i) { var c = eff[i], t = c[0] + c[1] + c[2]; return { label: r[0], key: r[1], c: c, n: t, need: Math.max(0, NOW_MIN_RATED - t) }; });
     var order = {}; subjects.forEach(function (s, i) { order[s.name] = i; });
     var groups = Object.keys(sg).sort(function (a, b) { return order[a] - order[b]; }).map(function (name) {
       var lines = BANDS.filter(function (b) { return sg[name][b]; }).map(function (b) { var c = sg[name][b], t = c[0] + c[1] + c[2]; return { grade: b, c: c, n: t, need: Math.max(0, NOW_MIN_RATED - t) }; });
@@ -3522,8 +3531,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   function ribbon(sd) { return sd.synth ? '<div class="synbanner rb" role="note">SYNTHETIC</div>' : ""; }
   function srcChips(sd) {
     if (!V6.demo) return "";
-    return '<div class="row"><div class="chips" role="group" aria-label="Data source">' + chipBtn("src", "real", "My data", V6.src === "real") + chipBtn("src", "demo", "Demo", V6.src === "demo") + '</div>' +
-      (sd.synth ? '<button class="btn sm danger" data-a="democlear">Clear demo</button>' : "") + '</div>';
+    return sd.synth ? '<div class="row"><button class="btn sm danger" data-a="democlear">Clear demo</button></div>' : "";   /* the My data / Demo switch is gone (word budget); Clear demo returns to My data */
   }
   function cardW(part) {
     var app = document.getElementById("app"), w = app ? app.clientWidth : 358, vw = document.documentElement.clientWidth, col = w;
@@ -3532,11 +3540,12 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   }
   function infoSheet() {
     var lines = ["Your own logs, on this device only.", "Impressions, not test scores.", "Shows what was logged, not what caused it.", "Forecasts are a research prototype.", "Demo data is made up.", "Not tested on real classrooms."];
+    if (S.tab === "fore") lines.push("This is not a prediction of AI's effect. It repeats what was logged recently.", "Likely range: where the next 4 weeks will probably land, 8 times in 10. It is the range of the 4-week share, not of one week.");
     return '<details class="vz-info"><summary aria-label="About this screen"><span class="vz-i" aria-hidden="true">i</span></summary><ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join("") + '</ul></details>';
   }
   function vzCard(id, title, body, tableHtml, o) {
     o = o || {}; var open = !!V6.vz[id];
-    return '<section class="card vz stack-sm' + (o.cls ? " " + o.cls : "") + '" data-chart="' + id + '"' + (title ? ' aria-labelledby="h-' + id + '"' : ' aria-label="' + esc(o.label || id) + '"') + '><div class="row between">' + (title ? '<h3 id="h-' + id + '">' + esc(title) + '</h3>' : '<span></span>') +
+    return '<section class="card vz stack-sm' + (o.cls ? " " + o.cls : "") + '" data-chart="' + id + '"' + (title ? ' aria-labelledby="h-' + id + '"' : ' aria-label="' + esc(o.label || id) + '"') + '><div class="row between">' + (title ? '<span class="vz-ttl"><h3 id="h-' + id + '">' + esc(title) + '</h3>' + (o.tag ? tagHtml(o.tag) : "") + '</span>' : '<span></span>') +
       (tableHtml ? '<button class="iconbtn vz-tb" data-a="vztab" data-v="' + id + '" aria-expanded="' + open + '" aria-controls="t-' + id + '" aria-label="Show table">' + ICON.table + '</button>' : "") + '</div>' + body +
       (tableHtml ? '<div class="vz-tw" id="t-' + id + '"' + (open ? "" : " hidden") + '>' + tableHtml + '</div>' : "") + '</section>';
   }
@@ -3563,16 +3572,18 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     }
     var N = st.N, head = st.ai === 0 ? "No AI in lessons" : "AI in " + (ten(st.ai, N) || 1) + " of 10 lessons";
     // AI in lessons
-    var lv = [["u0", "No AI"], ["ut", "Teacher only"], ["u1", "A little"], ["u2", "About half"], ["u3", "Most"]], ux = st.cnt.ux;
-    var lrows = lv.map(function (r) { var c = st.cnt[r[0]]; return { k: r[0], label: r[1], share: c / N, n: c, tip: r[1] + " " + Math.round(100 * c / N) + "%, " + c + " of " + N + " lessons" }; });
-    var aLv = "AI in lessons, last " + C6.LESSON_WINDOW + " weeks, " + N + " lessons. No AI " + Math.round(100 * st.cnt.u0 / N) + " percent. Teacher only " + Math.round(100 * st.cnt.ut / N) + ". A little " + Math.round(100 * st.cnt.u1 / N) + ". About half " + Math.round(100 * st.cnt.u2 / N) + ". Most " + Math.round(100 * st.cnt.u3 / N) + "." + (ux ? " Amount not recorded " + Math.round(100 * ux / N) + "." : "");
-    var tLv = Viz.tbl("AI in lessons, last " + C6.LESSON_WINDOW + " weeks", ["AI use", "Lessons", "Share"], lrows.map(function (r) { return [r.label, String(r.n), Math.round(100 * r.share) + "%"]; }).concat(ux ? [["Amount not recorded (student AI)", String(ux), Math.round(100 * ux / N) + "%"]] : []));
+    var ux = st.cnt.ux, lv = [["u0", "No AI", "No AI"], ["ut", "Teacher", "Teacher only"], ["u1", "A little", "A little"], ["u2", "Half", "About half"], ["u3", "Most", "Most"]].concat(ux ? [["ux", "Unknown", "Student AI, amount not recorded"]] : []);   /* 23-03: the sixth row makes the bars add up to 100 % and the headline countable */
+    var lrows = lv.map(function (r) { var c = st.cnt[r[0]]; return { k: r[0], label: r[1], share: c / N, n: c, tip: r[2] + " " + Math.round(100 * c / N) + "%, " + c + " of " + N + " lessons" }; });
+    var aLv = "AI in lessons, last " + C6.LESSON_WINDOW + " weeks, " + N + " lessons. No AI " + Math.round(100 * st.cnt.u0 / N) + " percent. Teacher only " + Math.round(100 * st.cnt.ut / N) + ". A little " + Math.round(100 * st.cnt.u1 / N) + ". About half " + Math.round(100 * st.cnt.u2 / N) + ". Most " + Math.round(100 * st.cnt.u3 / N) + "." + (ux ? " Unknown amount, student AI " + Math.round(100 * ux / N) + "." : "");
+    var tLv = Viz.tbl("AI in lessons, last " + C6.LESSON_WINDOW + " weeks", ["AI use", "Lessons", "Share"], lrows.map(function (r) { return [r.label, String(r.n), Math.round(100 * r.share) + "%"]; }).concat(ux ? [["Unknown (student AI, amount not recorded)", String(ux), Math.round(100 * ux / N) + "%"]] : []));
     var cardLv = vzCard("levels", "", Viz.svgLevelBars({ cw: cw, rows: lrows, aria: aLv }), tLv, { label: "AI in lessons" });
     // By subject
-    var srows = st.subjects.map(function (s) { return { name: s.name, share: s.share, need: s.need, tip: s.need ? s.name + ": need " + s.need + " more lessons" : s.name + " " + Math.round(100 * s.share) + "%, " + s.k + " of " + s.n + " lessons" }; });
-    var aSj = "Student AI use by subject. " + st.subjects.map(function (s, i) { return s.need ? s.name + ": need " + s.need + " more lessons." : s.name + " " + Math.round(100 * s.share) + (i === 0 ? " percent" : "") + " of " + s.n + (i === 0 ? " lessons." : "."); }).join(" ");
+    var shown = {}, bySize = st.subjects.slice().sort(function (a, b) { return b.n - a.n || (a.name < b.name ? -1 : 1); }).slice(0, 5); bySize.forEach(function (s) { shown[s.name] = 1; });   /* at most 5 subjects are drawn (largest by lessons); all are in the table */
+    var subjShown = st.subjects.filter(function (s) { return shown[s.name]; }), moreNote = st.subjects.length > 5 ? " The " + subjShown.length + " largest of " + st.subjects.length + " subjects are drawn; the table has all." : "";
+    var srows = subjShown.map(function (s) { return { name: s.name, share: s.share, need: s.need, tip: s.need ? s.name + ": need " + s.need + " more lessons" : s.name + " " + Math.round(100 * s.share) + "%, " + s.k + " of " + s.n + " lessons" }; });
+    var aSj = "Student AI use by subject." + moreNote + " " + subjShown.map(function (s) { return s.need ? s.name + ": need " + s.need + " more lessons." : s.name + " " + Math.round(100 * s.share) + " percent of " + s.n + " lessons."; }).join(" ");
     var tSj = Viz.tbl("Student AI use by subject", ["Subject", "Lessons", "With student AI", "Share"], st.subjects.map(function (s) { return [s.name, String(s.n), String(s.k), s.need ? "Need " + s.need + " more lessons" : Math.round(100 * s.share) + "%"]; }));
-    var cardSj = vzCard("subjects", "By subject", Viz.svgSubjectBars({ cw: cw, rows: srows, aria: aSj }), tSj);
+    var cardSj = vzCard("subjects", "Subjects", Viz.svgSubjectBars({ cw: cw, rows: srows, aria: aSj }), tSj);
     // How it seemed
     var erows = st.eff.map(function (r) { return { label: r.label, c: r.c, need: r.need, tip: r.need ? r.label + ": need " + r.need + " more lessons" : effTip(r.label, r.c) }; });
     var aEf = "How lessons seemed. Impressions, not test scores. " + st.eff.map(function (r, i) { return r.need ? r.label + ": need " + r.need + " more lessons." : effAriaRow(r.label, r.c, i === 0); }).join(" ");
@@ -3580,12 +3591,13 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
     var svgE = Viz.svgSeemed({ cw: cw, rows: erows, title: "How it seemed", aria: aEf });
     // Subject and grade
     var gneed = st.groups.length ? 0 : NOW_MIN_RATED;
-    var grows = st.groups.map(function (g) { return { name: g.name, lines: g.lines.map(function (l) { return { grade: l.grade, c: l.c, need: l.need, tip: l.need ? g.name + " grade " + l.grade + ": need " + l.need + " more lessons" : effTip(g.name + " grade " + l.grade, l.c) }; }) }; });
-    var aSg = "How lessons seemed by subject and grade. " + (st.groups.length ? st.groups.map(function (g) { return g.lines.map(function (l, i) { return l.need ? g.name + " grade " + l.grade + ": need " + l.need + " more lessons." : g.name + " grade " + l.grade + ": " + pctS(l.c, 0) + " percent helped, " + pctS(l.c, 1) + " same, " + pctS(l.c, 2) + " got in the way."; }).join(" "); }).join(" ") : "Need " + gneed + " more lessons.");
+    var gShown = {}; st.groups.slice().sort(function (a, b) { var f = function (g) { return g.lines.reduce(function (t, l) { return t + l.n; }, 0); }; return f(b) - f(a) || (a.name < b.name ? -1 : 1); }).slice(0, 5).forEach(function (g) { gShown[g.name] = 1; });
+    var grows = st.groups.filter(function (g) { return gShown[g.name]; }).map(function (g) { return { name: g.name, lines: g.lines.map(function (l) { return { grade: l.grade, c: l.c, need: l.need, tip: l.need ? g.name + " grade " + l.grade + ": need " + l.need + " more lessons" : effTip(g.name + " grade " + l.grade, l.c) }; }) }; });
+    var aSg = "How lessons seemed by subject and grade. " + (st.groups.length ? st.groups.filter(function (g) { return gShown[g.name]; }).map(function (g) { return g.lines.map(function (l, i) { return l.need ? g.name + " grade " + l.grade + ": need " + l.need + " more lessons." : g.name + " grade " + l.grade + ": " + pctS(l.c, 0) + " percent helped, " + pctS(l.c, 1) + " same, " + pctS(l.c, 2) + " got in the way."; }).join(" "); }).join(" ") : "Need " + gneed + " more lessons.");
     var tSg = Viz.tbl("How lessons seemed by subject and grade", ["Subject", "Grade", "Rated", "Helped", "Same", "Got in the way"], st.groups.reduce(function (a, g) { return a.concat(g.lines.map(function (l) { return l.need ? [g.name, l.grade, String(l.n), "Need " + l.need + " more lessons", "", ""] : [g.name, l.grade, String(l.n)].concat([0, 1, 2].map(function (j) { return l.c[j] + " (" + pctS(l.c, j) + "%)"; })); })); }, []));
     var svgG = Viz.svgSubjectGrade({ cw: cw, groups: grows, need: gneed, aria: aSg });
     var keys = drawnKeys(svgE + svgG, "eh|es|ex"), legend = Viz.legendFor(keys, ["eh", "es", "ex"]);
-    var body = HONEST_LINE + legend + svgE + '<h3 class="vz-h3b" id="h-subgrade">Subject and grade</h3>' + svgG;
+    var body = HONEST_LINE + legend + svgE + '<h3 class="vz-h3b" id="h-subgrade">By grade</h3>' + svgG;
     var cardEf = vzCard("seemed", "How it seemed", body, tEf + tSg);
     var tag = "";
     return '<div class="stack" data-state="' + state + '">' + header(sd, tag, head) + '<div class="vgrid r"><div class="col">' + cardLv + cardSj + '</div><div class="col">' + cardEf + '</div></div></div>';
@@ -3593,6 +3605,11 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
 
   /* ---------- FORECAST screen ---------- */
   function allowed(v) { return v === "ADOPT" || v === "KEEP-EXPERIMENTAL"; }
+  /* 23-10 / D-c: the registered verdicts are frozen constants. The test hook RCLApp.setVerdict only works when the page address ends in #rcltest (a plain hash survives where a query string does not), and then a visible banner says so. */
+  function testMode() { try { return window.location.hash === "#rcltest"; } catch (e) { return false; } }
+  function curVerdict() { var T = V6.testVerdict; return testMode() && T ? { use: T.use, imp: T.imp, heavy: C6.VERDICT.heavy } : C6.VERDICT; }
+  function testBanner() { var T = V6.testVerdict; return testMode() && T && (T.use != null || T.imp != null) ? '<div class="vbanner testbanner" role="note">Test setting, not a registered verdict</div>' : ""; }
+  var NOFC_LINE = '<p class="vz-honest" data-msg="history">No forecast. Logged data only.</p>';
   function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
   function tagHtml(t) { return t ? '<span class="tag warn illus">' + esc(capFirst(t)) + '</span>' : ""; }   // t comes from RCLFore6.forecast(...).tag
   /* "today" for the staleness rule: the real date, except for canned fixtures (their own last lesson) and the RCLApp.setToday test hook */
@@ -3606,65 +3623,73 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   function classList(entries) { var o = {}; entries.forEach(function (e) { if (e.cname) o[e.cname] = 1; }); return Object.keys(o).sort(); }
   function weekTag(off) { return off === 0 ? "Now" : String(off); }
   function viewForecast() {
-    var sd = srcData(), classes = classList(sd.entries), V = C6.VERDICT, vu = V.use, vi = V.imp, cls = classes.indexOf(V6.cls) > -1 ? V6.cls : "all";
+    var sd = srcData(), classes = classList(sd.entries), V = curVerdict(), cls = classes.indexOf(V6.cls) > -1 ? V6.cls : "all";
     var ents = cls === "all" ? sd.entries : sd.entries.filter(function (e) { return e.cname === cls; });
-    var M = lessonModel(ents), tNow = M.tNow, f = F6.forecast(Fore.tableFromEntries(attachPol(ents, sd.events)), { mins: V6.mins, synthetic: sd.synth, nowWeek: nowWeekFor(sd, M), verdict: V }), gate = f.gate;
+    var M = lessonModel(ents), tNow = M.tNow, today = todayFor(sd), lastD = ""; ents.forEach(function (e) { if (DATE_RE.test(e.date) && e.date > lastD) lastD = e.date; });
+    var clockBehind = !!(!sd.synth && today && lastD && dn(lastD) - dn(today) > 7);        /* 23-15: the device date is more than a week before the last lesson: the data cannot be called fresh */
+    var f = F6.forecast(Fore.tableFromEntries(attachPol(ents, sd.events)), { mins: V6.mins, synthetic: sd.synth, nowWeek: nowWeekFor(sd, M), verdict: V, clockBehind: clockBehind }), gate = f.gate, EV = f.verdict;   /* EV: verdicts as used (ADOPT clamped to KEEP for a baseline product) */
     var cwA = cardW("fa"), cwB = cardW("fb"); V6.wkey = [cardW("r"), cwA, cwB].join();
-    var allowU = f.show.use, allowI = f.show.imp, state;      /* RCLFore6 is the single gate: real data draws a forecast only for ADOPT / KEEP-EXPERIMENTAL with the minimum met and fresh */
-    if (!sd.synth && !allowed(vu)) state = "F-HISTORY";
-    else if (!gate.usageOk) state = "F-MIN";
-    else if (!gate.mixOk && (sd.synth || allowed(vi))) state = "F-PARTIAL";
-    else state = sd.synth ? "F-DEMO" : "F-RICH";
-    var tag = tagHtml(f.tag);
+    /* 23-01: one state per chart, derived from what the model returned (U, f.mix), never from the verdict alone:
+       FC = a forecast is drawn; HIST = no forecast for this target (verdict not ADOPT/KEEP), logged data only; WAIT = allowed, but the data are short or stale */
+    var U = f.usage, MX = f.mix;
+    var stA = U ? "FC" : (!sd.synth && !allowed(EV.use) ? "HIST" : "WAIT"), stB = MX ? "FC" : (!sd.synth && !allowed(EV.imp) ? "HIST" : "WAIT");
+    var state = stA === "WAIT" ? "F-MIN" : stB === "WAIT" ? "F-PARTIAL" : (stA === "FC" || stB === "FC") ? (sd.synth ? "F-DEMO" : "F-RICH") : "F-HISTORY";
+    var tag = sd.synth ? tagHtml(f.tag) : "";                                              /* demo: one page tag by the weaker verdict; real data: a tag on each card that draws a forecast */
     var sel = classes.length > 1 ? '<select class="vsel" id="v6cls" aria-label="Class" data-v6="cls"><option value="all"' + (cls === "all" ? " selected" : "") + '>All classes</option>' + classes.map(function (c) { return '<option value="' + esc(c) + '"' + (cls === c ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select>' : "";
+    var staleOnly = gate.stale && !f.missing.weeks && !f.missing.lessons, staleText = gate.clock ? "Check the date on this device." : "Log a lesson this week or last week.";
     if (state === "F-MIN") {
-      var g = gate, items = [{ key: "weeks", have: g.weeks.have, need: g.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: g.lessons.have, need: g.lessons.need, unit: "lessons", doneWord: "Lessons done" }, { key: "rated", have: g.rated.have, need: g.rated.need, unit: "ratings", doneWord: "Ratings done" }];
-      var ghosts = '<div class="vgrid f">' + vzCard("ghost-a", "AI use", Viz.frameUse(cwA), "", { cls: "ghostcard" }) + vzCard("ghost-b", "How it may seem", HONEST_LINE + Viz.frameSeemed(cwB), "", { cls: "ghostcard" }) + '</div>';
-      var staleOnly = gate.stale && !f.missing.weeks && !f.missing.lessons;
-      return '<div class="stack" data-state="F-MIN">' + header(sd, tag, "Not enough data yet") + '<div class="vgrid mid"><section class="card stack-sm" data-chart="progress" data-reason="' + (staleOnly ? "stale" : "thin") + '" aria-label="Data needed for a forecast"><p>' + (staleOnly ? "Log a lesson this week or last week." : "Log lessons each week. Bars fill up.") + '</p>' + Viz.progressRows(items) + (sd.synth ? "" : demoBtn()) + (staleOnly && !sd.synth ? '<button class="btn quiet" data-a="tab" data-v="log">Log a lesson</button>' : "") + '</section></div>' + ghosts + '</div>';
+      var g = gate, items = [{ key: "weeks", have: g.weeks.have, need: g.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: g.lessons.have, need: g.lessons.need, unit: "lessons", doneWord: "Lessons done" }];
+      if (stB !== "HIST") items.push({ key: "rated", have: g.rated.have, need: g.rated.need, unit: "ratings", doneWord: "Ratings done" });
+      var ghosts = '<div class="vgrid f">' + vzCard("ghost-a", "AI use", Viz.frameUse(cwA), "", { cls: "ghostcard" }) + vzCard("ghost-b", stB === "HIST" ? "How it seemed" : "How it may seem", HONEST_LINE + Viz.frameSeemed(cwB), "", { cls: "ghostcard" }) + '</div>';
+      return '<div class="stack" data-state="F-MIN">' + header(sd, tag, "Not enough data yet") + '<div class="vgrid mid"><section class="card stack-sm" data-chart="progress" data-reason="' + (staleOnly ? (gate.clock ? "clock" : "stale") : "thin") + '" aria-label="Data needed for a forecast"><p>' + (staleOnly ? staleText : "Log lessons each week. Bars fill up.") + '</p>' + Viz.progressRows(items) + (sd.synth ? "" : demoBtn()) + (staleOnly && !sd.synth ? '<button class="btn quiet" data-a="tab" data-v="log">Log a lesson</button>' : "") + '</section></div>' + ghosts + '</div>';
     }
-    // ---- chart A ----
+    // ---- chart A: FC or HIST ----
     var by = {}; M.list.forEach(function (l) { var a = by[l.wk] || (by[l.wk] = { n: 0, y: 0 }); a.n++; if (l.stu) a.y++; });
     var logged = []; for (var w = Math.max(0, tNow - 11); w <= tNow; w++) if (by[w]) logged.push({ off: w - tNow, share: by[w].y / by[w].n, n: by[w].n, tip: (w === tNow ? "Now" : "Week " + (w - tNow)) + ": " + Math.round(100 * by[w].y / by[w].n) + "% of " + by[w].n + " lessons" });
-    var fc = null, U = f.usage;
-    if (allowU && U) {       /* two 4-week blocks, each drawn flat across its weeks: weeks 1 to 4 (h = 4) and weeks 5 to 8 (h = 8) */
+    var fc = null, RANGE_TIP = " Likely range: where the next 4 weeks will probably land, 8 times in 10. It is the range of the 4-week share, not of one week.";
+    if (stA === "FC") {       /* two 4-week blocks, each drawn flat across its weeks: weeks 1 to 4 (h = 4) and weeks 5 to 8 (h = 8) */
       fc = { q10: U.q10, q50: U.q50, q90: U.q90, step: true, tips: {} };
-      [[4, "Next 4 weeks", U.h4], [8, "Weeks 5 to 8", U.h8]].forEach(function (b) { fc.tips[b[0]] = b[1] + ": " + Math.round(100 * b[2].q50) + "%, likely range " + Math.round(100 * b[2].q10) + " to " + Math.round(100 * b[2].q90) + "%"; });
+      [[4, "Next 4 weeks", U.h4], [8, "Weeks 5 to 8", U.h8]].forEach(function (b) { fc.tips[b[0]] = b[1] + ": recent average " + Math.round(100 * b[2].q50) + "%, likely range " + Math.round(100 * b[2].q10) + " to " + Math.round(100 * b[2].q90) + "%." + (b[0] === 4 ? RANGE_TIP : "") + " Not a prediction of AI's effect."; });
     }
     var latest = logged.length ? Math.round(100 * logged[logged.length - 1].share) : 0;
-    var aA = "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " " + capFirst(U.label) + ": " + Math.round(100 * U.h4.q50) + " percent over the next 4 weeks, likely range " + Math.round(100 * U.h4.q10) + " to " + Math.round(100 * U.h4.q90) + "; " + Math.round(100 * U.h8.q50) + " percent in weeks 5 to 8, likely range " + Math.round(100 * U.h8.q10) + " to " + Math.round(100 * U.h8.q90) + " percent." : "") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
+    var aA = "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " If recent weeks continue, recent average of the last 6 weeks: " + Math.round(100 * U.h4.q50) + " percent over the next 4 weeks, likely range " + Math.round(100 * U.h4.q10) + " to " + Math.round(100 * U.h4.q90) + "; " + Math.round(100 * U.h8.q50) + " percent in weeks 5 to 8, likely range " + Math.round(100 * U.h8.q10) + " to " + Math.round(100 * U.h8.q90) + " percent." : " No forecast. Logged data only.") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
     var svgA = Viz.svgUseForecast({ cw: cwA, logged: logged, fc: fc, aria: aA });
     var legA = Viz.legendFor(drawnKeys(svgA, "logged|forecast|range|now"), ["logged", "forecast", "range", "now"]);
     var rowsA = logged.map(function (p) { return [weekTag(p.off), Math.round(100 * p.share) + "%", "", "", ""]; });
     if (fc) for (var k = 1; k <= 8; k++) rowsA.push(["+" + k, "", Math.round(100 * fc.q50[k]) + "%", Math.round(100 * fc.q10[k]) + "%", Math.round(100 * fc.q90[k]) + "%"]);
-    var tA = Viz.tbl("AI use, share of lessons each week" + (fc ? ". Forecast: " + U.label + ", one value for weeks +1 to +4 and one for +5 to +8" : ""), ["Week", "Logged", "Forecast", "Range low", "Range high"], rowsA);
-    var cardA = vzCard("use", "AI use", '<p class="vz-sub">Share of lessons each week</p>' + svgA + legA, tA);
-    // ---- chart B ----
+    var tA = Viz.tbl("AI use, share of lessons each week" + (fc ? ". If recent weeks continue: the last 6 weeks carried forward, one value for weeks +1 to +4 and one for +5 to +8" : ". No forecast, logged data only"), ["Week", "Logged", "Recent average", "Range low", "Range high"], rowsA);
+    var cardA = vzCard("use", "AI use", '<p class="vz-sub">Share of lessons each week</p>' + svgA + legA + (fc ? "" : NOFC_LINE), tA, { tag: !sd.synth && fc ? "experimental" : "" });   /* a baseline product is always Experimental (23-09) */
+    // ---- chart B: FC, HIST or WAIT ----
     var c8 = [0, 0, 0]; M.list.forEach(function (l) { if (l.wk > tNow - C6.LESSON_WINDOW && l.cat > -1) c8[l.cat]++; });
-    var rated8 = c8[0] + c8[1] + c8[2], loggedLabel = "Logged", rowsB = [], tipsB = [];
-    var histOnly = !(allowI && f.mix);
+    var rated8 = c8[0] + c8[1] + c8[2], loggedLabel = "Logged", rowsB = [];
     rowsB.push(rated8 >= NOW_MIN_RATED ? { label: loggedLabel, c: c8, tip: effTip(loggedLabel, c8) } : { label: loggedLabel, need: NOW_MIN_RATED - rated8 });
-    if (!histOnly) {
-      [["Next 4 weeks", f.mix.h4], ["Next 8 weeks", f.mix.h8]].forEach(function (r) { var m = r[1], c = [m.h, m.s, m.x]; rowsB.push({ label: r[0], c: c, tip: r[0] + ": " + Math.round(100 * m.h) + "% helped (likely " + Math.round(100 * m.help_q10) + " to " + Math.round(100 * m.help_q90) + "), " + Math.round(100 * m.s) + "% same, " + Math.round(100 * m.x) + "% got in the way" }); });
+    if (stB === "FC") {
+      [["Next 4 weeks", MX.h4], ["Next 8 weeks", MX.h8]].forEach(function (r) { var m = r[1], c = [m.h, m.s, m.x]; rowsB.push({ label: r[0], c: c, tip: r[0] + ": " + Math.round(100 * m.h) + "% helped (likely range " + Math.round(100 * m.help_q10) + " to " + Math.round(100 * m.help_q90) + "), " + Math.round(100 * m.s) + "% same, " + Math.round(100 * m.x) + "% got in the way. Past ratings, newer weeks count more. Not a prediction of AI's effect." }); });
     }
-    var titleB = histOnly && state !== "F-PARTIAL" ? "How it seemed" : "How it may seem", cardB;
-    if (state === "F-PARTIAL") {
-      cardB = vzCard("seem", titleB, HONEST_LINE + Viz.progressRows([{ key: "rated", have: gate.rated.have, need: gate.rated.need, unit: "ratings", doneWord: "Ratings done" }], "Data needed for the ratings forecast"), "");
+    var titleB = stB === "HIST" ? "How it seemed" : "How it may seem", cardB;
+    var tagB = !sd.synth && stB === "FC" && (EV.imp === "KEEP-EXPERIMENTAL" || MX.baselineProduct) ? "experimental" : "";
+    if (stB === "WAIT") {
+      var wi = [{ key: "rated", have: gate.rated.have, need: gate.rated.need, unit: "ratings", doneWord: "Ratings done" }];
+      if (stA !== "FC") wi = [{ key: "weeks", have: gate.weeks.have, need: gate.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: gate.lessons.have, need: gate.lessons.need, unit: "lessons", doneWord: "Lessons done" }].concat(wi);
+      cardB = vzCard("seem", titleB, HONEST_LINE + (stA !== "FC" ? '<p>' + (staleOnly ? staleText : "Log lessons each week. Bars fill up.") + '</p>' : "") + Viz.progressRows(wi, "Data needed for the ratings forecast"), "");
     } else {
-      var aB = titleB + ". Impressions, not test scores. " + rowsB.map(function (r, i) { return r.need ? r.label + ": need " + r.need + " more lessons." : i === 0 ? r.label + ": " + pctS(r.c, 0) + " percent helped, " + pctS(r.c, 1) + " same, " + pctS(r.c, 2) + " got in the way." : r.label + ": " + pctS(r.c, 0) + ", " + pctS(r.c, 1) + ", " + pctS(r.c, 2) + "."; }).join(" ");
+      var aB = titleB + ". Impressions, not test scores. " + rowsB.map(function (r, i) { return r.need ? r.label + ": need " + r.need + " more lessons." : i === 0 ? r.label + ": " + pctS(r.c, 0) + " percent helped, " + pctS(r.c, 1) + " same, " + pctS(r.c, 2) + " got in the way." : r.label + ": " + pctS(r.c, 0) + ", " + pctS(r.c, 1) + ", " + pctS(r.c, 2) + "."; }).join(" ") + (stB === "HIST" ? " No forecast. Logged data only." : "");
       var svgB = Viz.svgSeemed({ cw: cwB, rows: rowsB, title: titleB, aria: aB }), legB = Viz.legendFor(drawnKeys(svgB, "eh|es|ex"), ["eh", "es", "ex"]);
-      var tB = Viz.tbl(titleB, ["Row", "Helped", "Same", "Got in the way", "Rated"], rowsB.map(function (r) { return r.need ? [r.label, "Need " + r.need + " more lessons", "", "", ""] : [r.label].concat([0, 1, 2].map(function (j) { return pctS(r.c, j) + "%"; })).concat([r.label === loggedLabel ? String(rated8) : ""]); }));
-      cardB = vzCard("seem", titleB, HONEST_LINE + legB + svgB, histOnly ? tB : tB.replace("</caption>", ". Forecast: " + esc(f.mix.label) + "</caption>"));
+      var tB = Viz.tbl(titleB + (stB === "FC" ? ". Past ratings, newer weeks count more" : ". No forecast, logged data only"), ["Row", "Helped", "Same", "Got in the way", "Rated"], rowsB.map(function (r) { return r.need ? [r.label, "Need " + r.need + " more lessons", "", "", ""] : [r.label].concat([0, 1, 2].map(function (j) { return pctS(r.c, j) + "%"; })).concat([r.label === loggedLabel ? String(rated8) : ""]); }));
+      cardB = vzCard("seem", titleB, HONEST_LINE + legB + svgB + (stB === "HIST" ? NOFC_LINE : ""), tB, { tag: tagB });
     }
+    /* headline: a function of what is drawn (23-01); wording per D-d: a flat recent average says what it does */
     var head;
-    if (state === "F-HISTORY") head = "No forecast yet";
-    else if (U && U.direction === "rise") head = "Next 4 weeks: AI use may rise.";            /* trend words only when the registered run enabled the trend claim (never for a baseline product) */
+    if (stA === "FC" && stB === "FC") head = "If recent weeks continue";
+    else if (stA === "FC") head = "AI use if recent weeks continue";
+    else if (stB === "FC") head = "Ratings if recent weeks continue";
+    else if (stA === "WAIT" || stB === "WAIT") head = "Not enough data yet";
+    else head = "No forecast available";
+    if (U && U.direction === "rise") head = "Next 4 weeks: AI use may rise.";            /* trend words only when the registered run enabled the trend claim (never for a baseline product) */
     else if (U && U.direction === "fall") head = "Next 4 weeks: AI use may fall.";
     else if (U && U.direction === "same") head = "Next 4 weeks: about the same.";
-    else head = capFirst(f.labels.use);                                                       // "Simple recent-average forecast": names what the chart shows, makes no claim
-    var msg = state === "F-HISTORY" ? '<p class="vz-honest" data-msg="history">Not validated yet. Showing logged data only.</p>' : "";
-    var after = state === "F-HISTORY" && !sd.synth ? demoBtn() : "";
-    return '<div class="stack" data-state="' + state + '">' + header(sd, tag, head, sel) + msg + '<div class="vgrid f"><div class="col">' + cardA + '</div><div class="col">' + cardB + '</div></div>' + after + '</div>';
+    var after = !sd.synth && stA !== "FC" && stB !== "FC" ? demoBtn() : "";      /* nothing forecast on real data: offer the demo */
+    return '<div class="stack" data-state="' + state + '" data-a="' + stA + '" data-b="' + stB + '">' + header(sd, tag, head, sel) + '<div class="vgrid f"><div class="col">' + cardA + '</div><div class="col">' + cardB + '</div></div>' + after + '</div>';
   }
 
   /* ---------- value chip (also announced politely) ---------- */
@@ -3690,10 +3715,12 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
       (V6.demo ? '<button class="btn danger" data-a="democlear">Clear demo</button>' : "") + '</section>';
   }
   function setVerdictHook(a, b) {
-    var V = C6.VERDICT;
+    if (!testMode()) return;                              /* no effect outside test mode (#rcltest) */
+    var V = V6.testVerdict || { use: null, imp: null };
     if (a && typeof a === "object") { V.use = a.use == null ? null : a.use; V.imp = a.imp == null ? null : a.imp; }
     else if (b !== undefined && (a === "use" || a === "imp")) V[a] = b;
     else { V.use = a == null ? null : a; V.imp = a == null ? null : a; }
+    V6.testVerdict = V;
     render();
   }
   window.RCLApp = {
@@ -3732,7 +3759,7 @@ window.RCL6_CONSTANTS.DEMO_WEEKS = Math.max(40, window.RCL6_CONSTANTS.MIN_WEEKS 
   function render() {
     var app = document.getElementById("app");
     app.className = "wrap" + (S.tab === "resil" || S.tab === "fore" ? " wide" : "");
-    app.innerHTML = S.tab === "log" ? viewLog() : S.tab === "history" ? viewHistory() : S.tab === "insights" ? viewInsights() : S.tab === "resil" ? viewNow() : S.tab === "fore" ? viewForecast() : viewSetup();
+    app.innerHTML = testBanner() + (S.tab === "log" ? viewLog() : S.tab === "history" ? viewHistory() : S.tab === "insights" ? viewInsights() : S.tab === "resil" ? viewNow() : S.tab === "fore" ? viewForecast() : viewSetup());
     document.getElementById("tabs").innerHTML = [["log", "Log", ICON.log], ["history", "History", ICON.hist], ["insights", "Insights", ICON.ins], ["resil", "Resilience", ICON.res], ["fore", "Forecast", ICON.fore], ["setup", "Setup", ICON.set]].map(function (t) {
       return '<button class="tab" data-a="tab" data-v="' + t[0] + '"' + (S.tab === t[0] ? ' aria-current="page"' : "") + '>' + t[2] + '<span>' + t[1] + '</span></button>';
     }).join("");

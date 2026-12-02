@@ -9,7 +9,7 @@ const VERD = [null, "DROP-FORECAST", "KEEP-EXPERIMENTAL", "ADOPT"], ALLOWED = v 
 const stateOf = page => page.evaluate(() => document.querySelector("[data-state]").dataset.state);
 const drawn = page => page.evaluate(() => ({
   fore: document.querySelectorAll('[data-chart=use] [data-mark=forecast]').length, range: document.querySelectorAll('[data-chart=use] [data-mark=range]').length,
-  rowsB: document.querySelectorAll('[data-chart=seem] [data-mark=eh]').length, tag: (document.querySelector(".tag.illus") || {}).textContent || "", ribbon: !!document.querySelector(".synbanner.rb"),
+  rowsB: document.querySelectorAll('[data-chart=seem] [data-mark=eh]').length, tag: (document.querySelector(".vhead .tag.illus") || {}).textContent || "", tagA: ((document.querySelector("[data-chart=use] .tag") || {}).textContent || "").trim(), tagB: ((document.querySelector("[data-chart=seem] .tag") || {}).textContent || "").trim(), ribbon: !!document.querySelector(".synbanner.rb"),
   legend: [...document.querySelectorAll('[data-chart=use] [data-legend]')].map(l => l.dataset.legend).join(","), marks: [...new Set([...document.querySelectorAll('[data-chart=use] [data-mark]')].map(m => m.dataset.mark))].sort().join(","),
   head: document.querySelector("h1").textContent }));
 
@@ -27,14 +27,18 @@ const drawn = page => page.evaluate(() => ({
     const d = await drawn(page), s = await stateOf(page), tag = `${name} use=${vu} imp=${vi}`; combos++;
     const wantA = ALLOWED(vu) && gU, wantB = ALLOWED(vi) && gI;
     R.ok((d.fore > 0 && d.range > 0) === wantA, `real ${tag}: chart A forecast drawn ${d.fore > 0} expected ${wantA}`);
-    const wantRows = s === "F-MIN" || s === "F-PARTIAL" ? 0 : wantB ? 3 : 1;
+    // fix round (23-01): the oracle is per chart. FC = forecast drawn, HIST = verdict not ADOPT/KEEP (logged data only), WAIT = allowed but data short or stale
+    const stA = wantA ? "FC" : !ALLOWED(vu) ? "HIST" : "WAIT", stB = wantB ? "FC" : !ALLOWED(vi) ? "HIST" : "WAIT";
+    const wantRows = s === "F-MIN" ? 0 : stB === "FC" ? 3 : stB === "HIST" ? 1 : 0;
     R.ok(d.rowsB === wantRows, `real ${tag}: chart B rows ${d.rowsB} expected ${wantRows} (state ${s})`);
     if (vu === "DROP-FORECAST" || vu === null) R.ok(d.fore === 0 && d.range === 0, `real ${tag}: DROP/unregistered must never draw a usage forecast`);
     if (vi === "DROP-FORECAST" || vi === null) R.ok(d.rowsB <= 1, `real ${tag}: DROP/unregistered must never draw ratings forecast rows`);
-    const wantState = !ALLOWED(vu) ? "F-HISTORY" : !gU ? "F-MIN" : (!gI && ALLOWED(vi)) ? "F-PARTIAL" : "F-RICH";
+    const wantState = stA === "WAIT" ? "F-MIN" : stB === "WAIT" ? "F-PARTIAL" : (stA === "FC" || stB === "FC") ? "F-RICH" : "F-HISTORY";
     R.ok(s === wantState, `real ${tag}: state ${s} expected ${wantState}`);
-    if (wantA) R.ok(d.head === "Simple recent-average forecast", `real ${tag}: headline "${d.head}"`);
-    R.ok(d.tag === ((wantA && vu === "KEEP-EXPERIMENTAL") || (wantB && vi === "KEEP-EXPERIMENTAL") ? "Experimental" : ""), `real ${tag}: tag "${d.tag}"`);
+    const wantHead = stA === "FC" && stB === "FC" ? "If recent weeks continue" : stA === "FC" ? "AI use if recent weeks continue" : stB === "FC" ? "Ratings if recent weeks continue" : (stA === "WAIT" || stB === "WAIT") ? "Not enough data yet" : "No forecast available";
+    R.ok(d.head === wantHead, `real ${tag}: headline "${d.head}" expected "${wantHead}"`);
+    // ribbons follow the product: usage (F6, baseline) is always Experimental when drawn, ADOPT included (23-09); ratings only for KEEP
+    R.ok(d.tag === "" && d.tagA === (wantA ? "Experimental" : "") && d.tagB === (wantB && vi === "KEEP-EXPERIMENTAL" ? "Experimental" : ""), `real ${tag}: tags page "${d.tag}" A "${d.tagA}" B "${d.tagB}"`);
     // legend equals the marks drawn
     if (wantA) R.ok(d.legend === "logged,forecast,range,now" && d.marks === "forecast,logged,now,range", `real ${tag}: legend ${d.legend} marks ${d.marks}`);
   }
@@ -58,7 +62,8 @@ const drawn = page => page.evaluate(() => ({
     const allowU = ["ADOPT", "KEEP-EXPERIMENTAL"].includes(r.vu), allowI = ["ADOPT", "KEEP-EXPERIMENTAL"].includes(r.vi);
     R.ok(r.usage === (r.syn || allowU) && r.mix === (r.syn || allowI), `forecast() use=${r.vu} imp=${r.vi} synthetic=${r.syn}: usage ${r.usage} mix ${r.mix}`);
     R.ok(r.claims === '{"use":null,"imp":null,"level":null,"dose":null}' && r.dir === (r.usage ? null : r.dir), `forecast() claims off ${r.claims} direction ${r.dir}`);
-    const tagWant = r.syn ? (!allowU || !allowI ? "illustration, model not validated" : (r.vu === "KEEP-EXPERIMENTAL" || r.vi === "KEEP-EXPERIMENTAL" ? "experimental" : "")) : ((allowU && r.vu === "KEEP-EXPERIMENTAL") || (allowI && r.vi === "KEEP-EXPERIMENTAL") ? "experimental" : "");
+    const vuE = r.vu === "ADOPT" ? "KEEP-EXPERIMENTAL" : r.vu;   // 23-09: ADOPT is clamped to KEEP for the baseline product F6
+    const tagWant = r.syn ? (!allowU || !allowI ? "illustration, model not validated" : (vuE === "KEEP-EXPERIMENTAL" || r.vi === "KEEP-EXPERIMENTAL" ? "experimental" : "")) : ((allowU && vuE === "KEEP-EXPERIMENTAL") || (allowI && r.vi === "KEEP-EXPERIMENTAL") ? "experimental" : "");
     R.ok(r.tag === tagWant, `forecast() tag "${r.tag}" expected "${tagWant}" (use=${r.vu} imp=${r.vi} synthetic=${r.syn})`);
   }
   await ctx.close();
@@ -118,7 +123,7 @@ const drawn = page => page.evaluate(() => ({
   for (const world of ["rising", "null"]) for (const v of VERD) {
     await page.evaluate(([v, world]) => { RCLApp.clearDemo(); RCLApp.setToday(null); RCLApp.setMins(null); RCLApp.setVerdict(v); RCLApp.setDemoWorld(world); RCLApp.useFixture(null); }, [v, world]);
     await page.click("[data-a=tab][data-v=fore]"); await page.click("[data-a=demo]"); await page.waitForSelector(".synbanner.rb");
-    const d = await drawn(page), s = await stateOf(page), want = ALLOWED(v) ? (v === "KEEP-EXPERIMENTAL" ? "Experimental" : "") : "Illustration, model not validated";
+    const d = await drawn(page), s = await stateOf(page), want = ALLOWED(v) ? "Experimental" : "Illustration, model not validated";   // 23-09: ADOPT on the baseline usage product is clamped to KEEP, so the page tag is Experimental
     R.ok(s === "F-DEMO" && d.fore > 0 && d.range > 0 && d.rowsB === 3 && d.ribbon && d.tag === want, `demo ${world} verdict ${v}: state ${s}, forecast ${d.fore}, rows ${d.rowsB}, ribbon ${d.ribbon}, tag "${d.tag}" expected "${want}"`);
     const g = await page.evaluate(() => { const sd = RCLApp.srcData(), f = RCLFore6.forecast(RCLFore.tableFromEntries(RCLApp.attachPol(sd.entries, [])), { synthetic: true }); return { w: f.gate.weeks, l: f.gate.lessons, r: f.gate.rated, u: f.gate.usageOk, m: f.gate.mixOk, miss: f.missing, weeks: RCLApp.v6.demo.entries.length }; });
     R.ok(g.u && g.m && g.miss.weeks === 0 && g.miss.lessons === 0 && g.miss.rated === 0, `demo ${world}: gate passed ${JSON.stringify(g)}`);
@@ -139,7 +144,7 @@ const drawn = page => page.evaluate(() => ({
   const { ctx, page } = await open(browser, { w: 1280 }); await page.goto("file://" + tmp); await page.waitForFunction(() => window.RCLApp && document.getElementById("app").children.length);
   await page.evaluate(() => { RCLApp.useFixture("rich"); }); await page.click("[data-a=tab][data-v=fore]");
   const d = await drawn(page), s = await stateOf(page);
-  R.ok(s === "F-RICH" && d.fore > 0 && d.rowsB === 3 && d.tag === "Experimental", `after the one-block edit real data draws the forecast: state ${s}, forecast ${d.fore}, rows ${d.rowsB}, tag "${d.tag}"`);
+  R.ok(s === "F-RICH" && d.fore > 0 && d.rowsB === 3 && d.tagA === "Experimental" && d.tagB === "", `after the one-block edit real data draws the forecast: state ${s}, forecast ${d.fore}, rows ${d.rowsB}, tag A "${d.tagA}" B "${d.tagB}" (23-09: tags are per card; ratings ADOPT has none)`);
   await ctx.close(); fs.unlinkSync(tmp);
 }
 
