@@ -79,14 +79,17 @@ export const forecastSnap = p => p.evaluate(() => {
   o.legend = [...app.querySelectorAll(".vz-legend")].map(e => e.innerText.replace(/\s+/g, " "));
   o.trendBtn = (() => { const b = app.querySelector("[data-a=trend]"); return b ? b.getAttribute("aria-pressed") : null; })();
   if (svg) {
-    const yAt = pct => { const t = [...svg.querySelectorAll("text.ax")].filter(e => /^(0|50|100)%$/.test(e.textContent)); const y0 = +t.find(e => e.textContent === "0%").getAttribute("y") - 4, y1 = +t.find(e => e.textContent === "100%").getAttribute("y") - 4; return y0 + (y1 - y0) * pct / 100; };
-    const t = [...svg.querySelectorAll("text.ax")].filter(e => /^(0|100)%$/.test(e.textContent)); const y0 = +t.find(e => e.textContent === "0%").getAttribute("y") - 4, y1 = +t.find(e => e.textContent === "100%").getAttribute("y") - 4;
+    const yAt = pct => { };
+    const t = [...svg.querySelectorAll("text.ax")].filter(e => /^(0|100)%$/.test(e.textContent)); const t0 = t.find(e => e.textContent === "0%"), t1 = t.find(e => e.textContent === "100%"); if (!t0 || !t1) return o; const y0 = +t0.getAttribute("y") - 4, y1 = +t1.getAttribute("y") - 4;
     const pct = y => Math.round((y0 - y) / (y0 - y1) * 1000) / 10;
     const nums = d => (d.match(/-?\d+(\.\d+)?/g) || []).map(Number);
     const ll = svg.querySelector("path.m-lline"); o.logged = ll ? (() => { const n = nums(ll.getAttribute("d")); const r = []; for (let i = 0; i < n.length; i += 2) r.push(pct(n[i + 1])); return r; })() : [];
     const fl = [...svg.querySelectorAll("path.m-fline")]; o.fline = fl.map(f => { const n = nums(f.getAttribute("d")); const r = []; for (let i = 0; i < n.length; i += 2) r.push([Math.round(n[i]), pct(n[i + 1])]); return r; });
     const rg = [...svg.querySelectorAll("path.m-range")]; o.range = rg.map(f => { const n = nums(f.getAttribute("d")); const ys = []; for (let i = 0; i < n.length; i += 2) ys.push(n[i + 1]); return [pct(Math.max(...ys)), pct(Math.min(...ys))]; });
     o.rangeRaw = rg.map(f => f.getAttribute("d"));
+    o.band = rg.map(f => { const n = nums(f.getAttribute("d")); const pts = []; for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]); const seg = (a, b) => { const q = pts.filter(q => q[0] >= a && q[0] <= b); return q.length ? [pct(Math.max(...q.map(x => x[1]))), pct(Math.min(...q.map(x => x[1])))] : null; }; return { b4: seg(0, 446), b8: seg(446.5, 9999) }; })[0] || null;
+    const tl = svg.querySelector("path.m-tline"); o.tline = tl ? (() => { const n = nums(tl.getAttribute("d")); const r = []; for (let i = 0; i < n.length; i += 2) r.push(pct(n[i + 1])); return r; })() : null;
+    o.tips = [...svg.querySelectorAll("circle.vz-hit")].map(c => c.getAttribute("data-tip")).filter(Boolean);
     o.val = [...svg.querySelectorAll("text.val")].map(e => e.textContent);
     o.aria = svg.getAttribute("aria-label");
     o.xlabels = [...svg.querySelectorAll("text.ax")].map(e => e.textContent).filter(s => !/%/.test(s));
@@ -95,3 +98,26 @@ export const forecastSnap = p => p.evaluate(() => {
   return o;
 });
 export const setTrend = async (p, on) => { const cur = await p.getAttribute("[data-a=trend]", "aria-pressed"); if ((cur === "true") !== on) { await p.click("[data-a=trend]"); await idle(p); await p.waitForTimeout(80); } };
+
+/* One line per tab: what a person reads about source and size. */
+export async function observe(p, label, o = {}) {
+  const r = { label };
+  for (const t of TABS) {
+    await tab(p, t); const x = await txt(p); r[t] = x;
+    if (t === "insights") { const b = p.getByRole("button", { name: /All time/ }); if (await b.count()) { await b.click(); await p.waitForTimeout(80); r.insightsAll = await txt(p); } }
+    if (o.shots) await shot(p, `${o.shots}_${t}`, false);
+  }
+  const pick = (s, re) => { const m = s.match(re); return m ? m[0] : null; };
+  const src = await p.evaluate(() => { const e = document.querySelector("[data-a=src][aria-pressed=true]"); return e ? e.innerText : null; });
+  const sum = {
+    label, srcPressed: src,
+    log: /Add your classes first/.test(r.log) ? "no classes" : (/demo|Demo data|read.?only|Switch to My data|Back to my data/i.test(r.log.split("\n").slice(3).join(" ")) ? "demo notice" : "classes: " + (r.log.match(/(\d+) of (\d+) logged/) || [""])[0]),
+    history: pick(r.history, /\d[\d,]* entr(y|ies)/) || (/No entries yet/.test(r.history) ? "No entries yet" : "?"),
+    insights: (/Nothing to show/.test(r.insights) ? "Nothing to show" : (pick(r.insightsAll || r.insights, /[\d,]+\nClass sessions? logged/) || "?").replace("\n", " ")),
+    resil: r.resil.split("\n").filter(l => /^(AI in|No AI in|Not enough|Add)/.test(l))[0] || r.resil.split("\n").slice(0, 3).join(" | "),
+    fore: r.fore.split("\n").filter(l => /^(If |Not enough|Paused)/.test(l))[0] || r.fore.split("\n").slice(0, 3).join(" | "),
+    ribbons: TABS.slice(0, 5).map(t => /SYNTHETIC/.test(r[t]) ? "S" : "-").join("") + (/SYNTHETIC DATA|SYNTHETIC\n/.test(r.setup) && /Demo data is on|Clear demo data/.test(r.setup) ? "S" : "-"),
+    setupDemo: /Clear demo data/.test(r.setup) ? "demo present" : "no demo", demoStats: pick(r.setup, /\d[\d,]* classrooms?, \d+ weeks, [\d,]+ sessions[^\n]*/),
+  };
+  return { sum, r };
+}
