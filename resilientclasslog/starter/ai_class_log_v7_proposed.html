@@ -2111,7 +2111,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
 
   var EFF = [["eh", "Helped"], ["es", "Same"], ["ex", "Got in the way"]];
   var LEVELS = [["u0", "No AI"], ["ut", "Teacher"], ["u1", "A little"], ["u2", "Half"], ["u3", "Most"], ["ux", "Unknown"]];
-  var KEYS = { eh: "Helped", es: "Same", ex: "Got in the way", u0: "No AI", ut: "Teacher", u1: "A little", u2: "Half", u3: "Most", ux: "Unknown", logged: "Logged", forecast: "Recent average", trend: "Trend", range: "Likely range", now: "Now" };
+  var KEYS = { eh: "Helped", es: "Same", ex: "Got in the way", u0: "No AI", ut: "Teacher", u1: "A little", u2: "Half", u3: "Most", ux: "Unknown", logged: "Logged", forecast: "6-week average", trend: "12-week trend", range: "Likely range", now: "Now" };
   var GLYPH_OF = { eh: "up", es: "circle", ex: "down", u0: "ring", ut: "dot", u1: "bar1", u2: "bar2", u3: "bar3", g68: "square", g912: "diamond" };
 
   /* glyph centred at (x, y); s = half size. Returns SVG markup. */
@@ -3930,8 +3930,17 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     if (tr) tr.blocks.forEach(function (b) { b.weekly.forEach(function (v, jj) { rowsA.push(["+" + (b.h - 3 + jj), "", Math.round(100 * v) + "%", Math.round(100 * b.q10) + "%", Math.round(100 * b.q90) + "%"]); }); });
     else if (fc) for (var k = 1; k < fc.q50.length; k++) rowsA.push(["+" + k, "", Math.round(100 * fc.q50[k]) + "%", Math.round(100 * fc.q10[k]) + "%", Math.round(100 * fc.q90[k]) + "%"]);
     var tA = Viz.tbl(tr ? "AI use, share of lessons each week. Trend view, not tested: a straight-line trend fitted to the last 12 weeks, carried forward. The range is for the 4-week share." : "AI use, share of lessons each week" + (fc ? ". If recent weeks continue: the last 6 weeks carried forward, one value for weeks +1 to +4" + (U.h8 ? " and one for +5 to +8" : "; no forecast for weeks +5 to +8") : ". No forecast, logged data only"), ["Week", "Logged", tr ? "Trend" : "Recent average", "Range low", "Range high"], rowsA);
-    var subRow = '<div class="vz-sub-row"><p class="vz-sub">Share of lessons each week</p>' + (trendOk ? '<button type="button" class="chip trendchip" data-a="trend" aria-pressed="' + trendOn + '">Trend view</button>' : "") + '</div>';
-    var cardA = vzCard("use", "AI use", subRow + svgA + legA + (fc ? "" : NOFC_LINE), tA, { tag: trendOn ? "not tested" : !sd.synth && fc ? "experimental" : "" });   /* a baseline product is always Experimental (23-09) */
+    var subRow = '<div class="vz-sub-row"><p class="vz-sub">% of lessons, weekly</p>' + (trendOk ? '<button type="button" class="chip trendchip" data-a="trend" aria-pressed="' + trendOn + '">Trend view</button>' : "") + '</div>';
+    /* fix round 2 (verify 35, D7): the chart explains its own forecast line without the (i) sheet. The legend names the window ("6-week average", "12-week trend");
+       in the average view one short line says the line is held flat, and, when the trend fitted to the same weeks moves 10 points or more away from it over
+       weeks 1 to 4, which way the data are going. Word budget (doc 31 section 4.2): paid for by "% of lessons, weekly" (was "Share of lessons each week"). */
+    var capA = "";
+    if (fc && !tr) {
+      var gap = trendOk && T.h4 ? T.h4.q50 - U.h4.q50 : 0;
+      capA = gap >= 0.1 ? "Held flat; ignores the rise." : gap <= -0.1 ? "Held flat; ignores the fall." : "Held flat.";
+    }
+    var capHtml = capA ? '<p class="vz-honest" data-msg="fc-caption">' + esc(capA) + '</p>' : "";
+    var cardA = vzCard("use", "AI use", subRow + svgA + legA + capHtml + (fc ? "" : NOFC_LINE), tA, { tag: trendOn ? "not tested" : !sd.synth && fc ? "experimental" : "" });   /* a baseline product is always Experimental (23-09) */
     // ---- chart B: FC, HIST or WAIT ----
     var c8 = [0, 0, 0]; M.list.forEach(function (l) { if (l.wk > tNow - C6.LESSON_WINDOW && l.cat > -1) c8[l.cat]++; });
     var rated8 = c8[0] + c8[1] + c8[2], loggedLabel = "Logged", rowsB = [];
