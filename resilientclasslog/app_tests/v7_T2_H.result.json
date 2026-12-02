@@ -1,20 +1,19 @@
 {
- "pass": 448,
- "fail": 2,
+ "pass": 503,
+ "fail": 1,
  "fails": [
-  "H2 rule removed",
-  "H3 v2 entries copied (0 of 233)"
+  "H2 rule removed by tap, tap (after 2 taps removed=false; button reads \"Tap again to remove\" after 3 more taps)"
  ],
  "notes": [
   "H2 Forecast after rule change: F-RICH fc4 0.2833,0.4167,0.5667",
-  "H6 generate 400x60 + render Setup: 528 ms",
-  "H6 first open history: 104 ms",
-  "H6 first open insights: 112 ms",
-  "H6 first open resil: 119 ms",
-  "H6 first open fore: 403 ms",
-  "H6 first open log: 62 ms",
-  "H6 Show 200 more at 100k rows: 143 ms",
-  "H6 switch back to My data + History: 101 ms",
+  "H6 generate 400x60 + render Setup: 544 ms",
+  "H6 first open history: 108 ms",
+  "H6 first open insights: 129 ms",
+  "H6 first open resil: 124 ms",
+  "H6 first open fore: 417 ms",
+  "H6 first open log: 72 ms",
+  "H6 Show 200 more at 100k rows: 142 ms",
+  "H6 switch back to My data + History: 97 ms",
   "H6 JS heap after 400x60: NaN MB"
  ]
 }

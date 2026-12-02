@@ -208,6 +208,7 @@ export function expResil(entries) {
     const k = e.use === "none" ? "u0" : e.use === "teacher" ? "ut" : e.int === "little" ? "u1" : e.int === "half" ? "u2" : e.int === "most" ? "u3" : "ux"; lv[k]++;
     if (stu) { const c = e.comp === "helped" ? 0 : e.comp === "same" ? 1 : e.comp === "hindered" ? 2 : -1; if (c > -1) eff[c]++; }
   });
+  const gr = {}; m.win.forEach(({ e }) => { if (!(e.use === "students" || e.use === "both")) return; const c = e.comp === "helped" ? 0 : e.comp === "same" ? 1 : e.comp === "hindered" ? 2 : -1; if (c < 0) return; const k = e.subject + "|" + e.band; gr[k] = gr[k] || [0, 0, 0]; gr[k][c]++; }); o.gr = gr;
   o.lv = lv; o.eff = eff; o.ai = m.win.filter(({ e }) => e.use === "students" || e.use === "both").length;
   const sj = {}; m.win.forEach(({ e }) => { sj[e.subject] = sj[e.subject] || { n: 0, k: 0 }; sj[e.subject].n++; if (e.use === "students" || e.use === "both") sj[e.subject].k++; }); o.subj = sj;
   return o;
@@ -299,8 +300,14 @@ export async function checkResil(p, model, label, { demo = false } = {}) {
     Object.keys(lab).forEach(k => { if (k === "ux" && !x.lv.ux) return; ok((got[lab[k]] || 0) === x.lv[k], `${tag}: level ${lab[k]} ${got[lab[k]]} vs ${x.lv[k]}`); });
     const mm = /AI in (\d+) of 10 lessons/.exec(r.head); const exp10 = x.ai === 0 ? null : (Math.round(10 * x.ai / x.win) || 1);
     ok(x.ai === 0 ? /No AI in lessons/.test(r.head) : mm && +mm[1] === exp10, `${tag}: headline "${r.head}" vs ${x.ai}/${x.win} -> ${exp10}`);
+    ok(new Set(r.levels.map(row => row[0])).size === r.levels.length && !r.levels.some(row => /^Unknown \(/.test(row[0]) && r.levels.filter(q => q[0] === "Unknown").length), `${tag}: levels table has no duplicated Unknown row (${JSON.stringify(r.levels.map(q => q[0]))})`);
+    r.levels.forEach(row => { const k = Object.keys(lab).find(kk => lab[kk] === row[0]); if (k) ok(row[2] === Math.round(100 * x.lv[k] / x.win) + "%", `${tag}: level share ${row[0]} ${row[2]} vs ${Math.round(100 * x.lv[k] / x.win)}%`); });
+    r.subj.forEach(row => { const v = x.subj[row[0]]; if (v) ok(row[3] === (v.n < 5 ? "Need " + (5 - v.n) + " more lessons" : Math.round(100 * v.k / v.n) + "%"), `${tag}: subject share ${row[0]} "${row[3]}" vs ${v.k}/${v.n}`); });
+    const gx = {}; x.gr = gx; 
     const sj = {}; r.subj.forEach(row => { sj[row[0]] = [+row[1], +row[2]]; }); const xs = {}; Object.entries(x.subj).forEach(([k, v]) => xs[k] = [v.n, v.k]);
     ok(eqA(Object.keys(sj).sort().map(k => [k, sj[k]]), Object.keys(xs).sort().map(k => [k, xs[k]])), `${tag}: subjects ${JSON.stringify(sj)} vs ${JSON.stringify(xs)}`);
+    (r.grade || []).forEach(row => { const g = x.gr[row[0] + "|" + row[1]]; if (!g) { ok(false, `${tag}: grade row ${row[0]}/${row[1]} has no rated lessons in oracle`); return; } const t = g[0] + g[1] + g[2]; ok(+row[2] === t, `${tag}: grade rated ${row[0]} ${row[1]} ${row[2]} vs ${t}`); if (t >= 8) ok([0, 1, 2].every(j => row[3 + j] === g[j] + " (" + Math.round(100 * g[j] / t) + "%)"), `${tag}: grade cells ${row[0]} ${row[1]} ${JSON.stringify(row.slice(3))} vs ${g}`); else ok(/^Need \d+ more lessons$/.test(row[3]) && row[3] === "Need " + (8 - t) + " more lessons", `${tag}: grade need ${row[0]} ${row[1]} ${row[3]}`); });
+    ok((r.grade || []).length >= 1 || Object.keys(x.gr).length === 0, `${tag}: grade table present`);
     const all = r.seemed[0]; const rated = x.eff[0] + x.eff[1] + x.eff[2];
     if (rated >= 8) ok(+all[1] === rated && all[2].startsWith(String(x.eff[0])) && all[3].startsWith(String(x.eff[1])) && all[4].startsWith(String(x.eff[2])), `${tag}: How it seemed All ${JSON.stringify(all)} vs ${x.eff}`);
     else ok(+all[1] === rated && all[2] === "Need " + (8 - rated) + " more lessons", `${tag}: rated<8 row ${JSON.stringify(all)} vs rated ${rated}`);
