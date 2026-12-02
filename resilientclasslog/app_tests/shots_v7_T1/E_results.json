@@ -2,7 +2,7 @@
  "R-RICH 390l": {
   "state": "R-RICH",
   "words": 50,
-  "screenWords": 59,
+  "screenWords": 63,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -18,7 +18,7 @@
  "R-DEMO 390l": {
   "state": "R-DEMO",
   "words": 48,
-  "screenWords": 62,
+  "screenWords": 66,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -88,9 +88,9 @@
   "bg": "rgb(243, 246, 247)"
  },
  "F-DEMO-1 390l": {
-  "state": "F-PARTIAL",
-  "words": 40,
-  "screenWords": 53,
+  "state": "F-DEMO",
+  "words": 47,
+  "screenWords": 60,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -114,7 +114,7 @@
  "HISTORY-demo 390l": {
   "state": null,
   "words": null,
-  "screenWords": 2320,
+  "screenWords": 2272,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -122,7 +122,7 @@
  "INSIGHTS-demo 390l": {
   "state": null,
   "words": null,
-  "screenWords": 257,
+  "screenWords": 261,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -150,7 +150,7 @@
  "R-RICH 390d": {
   "state": "R-RICH",
   "words": 50,
-  "screenWords": 59,
+  "screenWords": 63,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -166,7 +166,7 @@
  "R-DEMO 390d": {
   "state": "R-DEMO",
   "words": 48,
-  "screenWords": 62,
+  "screenWords": 66,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -236,9 +236,9 @@
   "bg": "rgb(13, 22, 27)"
  },
  "F-DEMO-1 390d": {
-  "state": "F-PARTIAL",
-  "words": 40,
-  "screenWords": 53,
+  "state": "F-DEMO",
+  "words": 47,
+  "screenWords": 60,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -262,7 +262,7 @@
  "HISTORY-demo 390d": {
   "state": null,
   "words": null,
-  "screenWords": 2320,
+  "screenWords": 2272,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -270,7 +270,7 @@
  "INSIGHTS-demo 390d": {
   "state": null,
   "words": null,
-  "screenWords": 257,
+  "screenWords": 261,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -298,7 +298,7 @@
  "R-RICH 1280l": {
   "state": "R-RICH",
   "words": 50,
-  "screenWords": 59,
+  "screenWords": 63,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -314,7 +314,7 @@
  "R-DEMO 1280l": {
   "state": "R-DEMO",
   "words": 48,
-  "screenWords": 62,
+  "screenWords": 66,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -384,9 +384,9 @@
   "bg": "rgb(243, 246, 247)"
  },
  "F-DEMO-1 1280l": {
-  "state": "F-PARTIAL",
-  "words": 40,
-  "screenWords": 53,
+  "state": "F-DEMO",
+  "words": 47,
+  "screenWords": 60,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -410,7 +410,7 @@
  "HISTORY-demo 1280l": {
   "state": null,
   "words": null,
-  "screenWords": 2320,
+  "screenWords": 2272,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -418,7 +418,7 @@
  "INSIGHTS-demo 1280l": {
   "state": null,
   "words": null,
-  "screenWords": 257,
+  "screenWords": 261,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -446,7 +446,7 @@
  "R-RICH 1280d": {
   "state": "R-RICH",
   "words": 50,
-  "screenWords": 59,
+  "screenWords": 63,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -462,7 +462,7 @@
  "R-DEMO 1280d": {
   "state": "R-DEMO",
   "words": 48,
-  "screenWords": 62,
+  "screenWords": 66,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -532,9 +532,9 @@
   "bg": "rgb(13, 22, 27)"
  },
  "F-DEMO-1 1280d": {
-  "state": "F-PARTIAL",
-  "words": 40,
-  "screenWords": 53,
+  "state": "F-DEMO",
+  "words": 47,
+  "screenWords": 60,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -558,7 +558,7 @@
  "HISTORY-demo 1280d": {
   "state": null,
   "words": null,
-  "screenWords": 2320,
+  "screenWords": 2272,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -566,7 +566,7 @@
  "INSIGHTS-demo 1280d": {
   "state": null,
   "words": null,
-  "screenWords": 257,
+  "screenWords": 261,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"

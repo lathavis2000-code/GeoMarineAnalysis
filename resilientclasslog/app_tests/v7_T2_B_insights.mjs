@@ -52,12 +52,12 @@ const sorted = o => JSON.stringify(Object.fromEntries(Object.keys(o).sort().map(
 /* ---- B2 boundaries of the date ranges, one entry at a time ---- */
 {
   // 7-day: today-6 = 06-11 in, 06-10 out. 30-day: today-29 = 05-19 in, 05-18 out. today itself in. tomorrow: in? (no upper bound in code)
-  const cases = [["2026-06-17", "7", 1], ["2026-06-11", "7", 1], ["2026-06-10", "7", 0], ["2026-05-19", "30", 1], ["2026-05-18", "30", 0], ["2026-06-18", "7", 1, "future"], ["2026-06-24", "30", 1, "future"], ["2020-01-01", "all", 1]];
+  const cases = [["2026-06-17", "7", 1], ["2026-06-11", "7", 1], ["2026-06-10", "7", 0], ["2026-05-19", "30", 1], ["2026-05-18", "30", 0], ["2026-06-18", "7", 0, "future"], ["2026-06-24", "30", 0, "future"], ["2020-01-01", "all", 1]];
   for (const [date, range, expN, kind] of cases) {
     const ent = [E(date, "c1", { use: "teacher", t: ["plan"], mins: 10, ts: 1 })];
     const o = await open(b, { today: TODAY, store: T.docOf(ent) }); const i = await T.readInsights(o.page, range);
-    if (kind === "future") note(`future-dated entry ${date} (today ${TODAY}) is ${i.sessions ? "COUNTED" : "ignored"} in Insights ${range}`);
-    ok(i.sessions === expN || kind === "future", `B2 boundary ${date} in range ${range}: sessions ${i.sessions} vs ${expN}`);
+    if (kind === "future") { ok(i.sessions === 0, `B2 future-dated entry ${date} is not counted in Insights ${range}`); const fn = await o.page.evaluate(() => (document.querySelector("[data-future-note]") || {}).innerText || ""); ok(/1 entry is dated after today and not counted/.test(fn), `B2 the page says so: "${fn}"`); }   // fix log 34 (T2-5): before the fix the entry was COUNTED
+    ok(i.sessions === expN, `B2 boundary ${date} in range ${range}: sessions ${i.sessions} vs ${expN}`);
     await o.ctx.close();
   }
   // Same entries through a day-boundary: set clock to 06-18 and reload: the 06-11 entry must drop out of the 7-day chip

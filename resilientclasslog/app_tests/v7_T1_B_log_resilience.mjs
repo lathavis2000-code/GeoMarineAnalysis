@@ -38,8 +38,8 @@ async function compareRes(p, id, logged) {
   // subjects
   const exSj = o.subjects.slice().sort((a, c) => c.n - a.n || (a.name < c.name ? -1 : 1));
   const gotSj = Object.fromEntries(tSj.rows.map(x => [x[0], x.slice(1)]));
-  check(id + " subjects table", exSj.length === tSj.rows.length && exSj.every(s => { const g = gotSj[s.name]; return g && +g[0] === s.n && +g[1] === s.k && (s.need ? g[2] === `Need ${s.need} more lessons` : numOf(g[2]) === pct(s.k, s.n)); }), `subjects ${JSON.stringify(tSj.rows)} vs ${JSON.stringify(exSj)}`, { got: tSj.rows, exp: exSj });
-  check(id + " subjects: 'Need N' exact (N = 5 - lessons)", exSj.filter(s => s.need).every(s => gotSj[s.name] && gotSj[s.name][2] === `Need ${5 - s.n} more lessons`) && exSj.filter(s => !s.need).every(s => !/Need/.test(gotSj[s.name][2])), "thresholds at 5 lessons");
+  check(id + " subjects table", exSj.length === tSj.rows.length && exSj.every(s => { const g = gotSj[s.name]; return g && +g[0] === s.n && +g[1] === s.k && (s.need ? g[2] === `Need ${s.need} more lesson${s.need === 1 ? "" : "s"}` : numOf(g[2]) === pct(s.k, s.n)); }), `subjects ${JSON.stringify(tSj.rows)} vs ${JSON.stringify(exSj)}`, { got: tSj.rows, exp: exSj });
+  check(id + " subjects: 'Need N' exact (N = 5 - lessons)", exSj.filter(s => s.need).every(s => gotSj[s.name] && gotSj[s.name][2] === `Need ${5 - s.n} more lesson${5 - s.n === 1 ? "" : "s"}`) && exSj.filter(s => !s.need).every(s => !/Need/.test(gotSj[s.name][2])), "thresholds at 5 lessons");
   const sjTxt = r.svgText.subjects; const drawn = exSj.slice(0, 5);
   check(id + " subjects bars", drawn.every(s => s.need ? sjTxt.includes("Need " + s.need) : sjTxt.includes(s.name) && sjTxt.includes(pct(s.k, s.n) + "%")), `drawn texts ${sjTxt.join("|")} vs ${drawn.map(s => s.name + ":" + (s.need ? "Need " + s.need : pct(s.k, s.n) + "%")).join(",")}`);
   const sjRects = (await L.readSvgRects(p, "subjects")).filter(x => /^k-sj-/.test(x.cls || "") && x.w > 0 && x.y !== undefined);
@@ -47,12 +47,12 @@ async function compareRes(p, id, logged) {
   check(id + " subjects bar widths", wanted.every(w => gotW.some(g => near(g, w, 0.6))), `widths ${gotW} vs ${wanted.map(w => w.toFixed(1))}`);
   // how it seemed
   const exEf = o.eff;
-  check(id + " effect table", exEf.every((e, i) => { const g = tEf.rows[i]; if (!g || g[0] !== e.label || +g[1] !== e.n) return false; if (e.need) return g[2] === `Need ${e.need} more lessons`; return [0, 1, 2].every(j => numOf(g[2 + j].split(" ")[0]) === e.c[j] && near(numOf(g[2 + j].split("(")[1]), pct(e.c[j], e.n), 1)); }), `effect ${JSON.stringify(tEf.rows)} vs ${JSON.stringify(exEf)}`, { got: tEf.rows, exp: exEf });
+  check(id + " effect table", exEf.every((e, i) => { const g = tEf.rows[i]; if (!g || g[0] !== e.label || +g[1] !== e.n) return false; if (e.need) return g[2] === `Need ${e.need} more lesson${e.need === 1 ? "" : "s"}`; return [0, 1, 2].every(j => numOf(g[2 + j].split(" ")[0]) === e.c[j] && near(numOf(g[2 + j].split("(")[1]), pct(e.c[j], e.n), 1)); }), `effect ${JSON.stringify(tEf.rows)} vs ${JSON.stringify(exEf)}`, { got: tEf.rows, exp: exEf });
   const segs = r.svgText.seemed.filter(t => /^\d+%$/.test(t) || /^Need \d+$/.test(t));
   for (const e of exEf) if (e.need) check(id + ` effect row ${e.label}: Need ${e.need}`, r.svgText.seemed.includes("Need " + e.need), `bar text for ${e.label}`, r.svgText.seemed);
   // subject x grade
   const exSg = o.groups; const gotSg = tSg ? tSg.rows : [];
-  check(id + " subject-grade table", exSg.length === gotSg.length && exSg.every(g => { const row = gotSg.find(x => x[0] === g.subject && x[1] === g.band); if (!row || +row[2] !== g.n) return false; if (g.need) return row[3] === `Need ${g.need} more lessons`; return [0, 1, 2].every(j => numOf(row[3 + j].split(" ")[0]) === g.c[j]); }), `groups ${JSON.stringify(gotSg)} vs ${JSON.stringify(exSg)}`, { got: gotSg, exp: exSg });
+  check(id + " subject-grade table", exSg.length === gotSg.length && exSg.every(g => { const row = gotSg.find(x => x[0] === g.subject && x[1] === g.band); if (!row || +row[2] !== g.n) return false; if (g.need) return row[3] === `Need ${g.need} more lesson${g.need === 1 ? "" : "s"}`; return [0, 1, 2].every(j => numOf(row[3 + j].split(" ")[0]) === g.c[j]); }), `groups ${JSON.stringify(gotSg)} vs ${JSON.stringify(exSg)}`, { got: gotSg, exp: exSg });
   return { r, o };
 }
 

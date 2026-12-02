@@ -1,0 +1,9 @@
+{
+ "pass": 52,
+ "fail": 0,
+ "fails": [],
+ "notes": [
+  "F7 progress texts [\"1 more rating\"]",
+  "F8 Trend toggle handler ms (unthrottled) 5"
+ ]
+}

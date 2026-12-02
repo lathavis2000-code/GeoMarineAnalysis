@@ -39,12 +39,12 @@ for (const c of [{ classrooms: 6, weeks: 40, seed: 7050, world: "rising" }, { cl
   await T.gen(p, { classrooms: 6, weeks: 40, seed: 7050, world: "rising" }); const base = (await dst()).hash;
   const bad = [{ classrooms: "0" }, { classrooms: "401" }, { classrooms: "x" }, { classrooms: "-3" }, { classrooms: "6.5" }, { classrooms: "" }, { weeks: "11" }, { weeks: "61" }, { weeks: "abc" }, { weeks: "" }, { seed: "abc" }, { seed: "-1" }, { seed: "1.5" }, { seed: "4294967296" }, { seed: "1e3" }, { seed: "0x10" }];
   for (const x of bad) {
-    await T.setForm(p, { classrooms: 6, weeks: 40, seed: 7050 }); await T.setForm(p, x); const v0 = await T.ver(p); await p.click("[data-a=demogen]"); await p.waitForTimeout(40);
+    await T.setForm(p, { classrooms: 6, weeks: 40, seed: 7050 }); await T.setForm(p, x); const v0 = await T.ver(p); await p.click("[data-a=demogen]"); await T.idle(p); await p.waitForTimeout(40);
     const h = (await T.dstats(p)).hash, err = await p.$eval("#demoErr", e => e.hidden ? "" : e.textContent);
     ok(h === base && err.length > 0, `G3 reject ${JSON.stringify(x)}: hash unchanged ${h === base}, message "${err}"`);
   }
   for (const x of [{ seed: "0" }, { seed: "4294967295" }, { classrooms: "1" }, { classrooms: "400" }, { weeks: "12" }, { weeks: "60" }, { seed: "" }, { classrooms: " 7 " }, { seed: " 12 " }]) {
-    await T.setForm(p, { classrooms: 6, weeks: 40, seed: 7050 }); await T.setForm(p, x); await p.click("[data-a=demogen]"); await p.waitForTimeout(100);
+    await T.setForm(p, { classrooms: 6, weeks: 40, seed: 7050 }); await T.setForm(p, x); await p.click("[data-a=demogen]"); await T.idle(p); await p.waitForTimeout(100);
     const err = await p.$eval("#demoErr", e => e.hidden ? "" : e.textContent); ok(!err, `G3 accept ${JSON.stringify(x)} (${err})`);
     const st = await T.dstats(p); if (x.seed === "") ok(st.seed === "7050", "G3 empty seed = 7050");
   }
@@ -79,7 +79,7 @@ for (const c of [{ classrooms: 6, weeks: 40, seed: 7050, world: "rising" }, { cl
 {
   for (const c of [{ classrooms: 1, weeks: 12, seed: 1 }, { classrooms: 1, weeks: 12, seed: 2 }]) {
     await T.gen(p, c); const S = await T.demoEntries(p); const r = await T.readResil(p), f = await T.readFore(p); note(`G6 ${c.classrooms}x${c.weeks} s${c.seed}: ${S.length} sessions, Resilience ${r.state} (${r.win} in window), Forecast ${f.state}`);
-    ok(r.chip === S.length + " lessons" && f.chip === S.length + " lessons", `G6 chips "${r.chip}" "${f.chip}" vs ${S.length}`);
+    ok(r.chip === S.length.toLocaleString("en-US") + (S.length === 1 ? " lesson" : " lessons") && f.chip === S.length.toLocaleString("en-US") + (S.length === 1 ? " lesson" : " lessons"), `G6 chips "${r.chip}" "${f.chip}" vs ${S.length}`);
     if (r.state === "R-EMPTY") ok(/This demo is too small/.test(r.text) && /Setup/.test(r.text), "G6 R-EMPTY says the demo is too small");
     if (f.state === "F-MIN") ok(/Add classrooms or weeks in Setup/.test(f.text), "G6 F-MIN says Add classrooms or weeks");
   }

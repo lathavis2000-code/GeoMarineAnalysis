@@ -1,13 +1,11 @@
 {
- "pass": 219,
- "fail": 1,
- "fails": [
-  "G3 double tap Resilience: levels table lists the Unknown group once ([\"No AI\",\"Teacher\",\"A little\",\"Half\",\"Most\",\"Unknown\",\"Unknown (student AI, amount not recorded)\"])"
- ],
+ "pass": 220,
+ "fail": 0,
+ "fails": [],
  "notes": [
   "G4 pager rows after switching to My data: 196 of 196 (was 600 in demo)",
-  "G4 pager rows after switching back to demo: 200 of 10041",
-  "G6 1x12 s1: 52 sessions, Resilience R-DEMO (36 in window), Forecast F-PARTIAL",
-  "G6 1x12 s2: 48 sessions, Resilience R-DEMO (34 in window), Forecast F-DEMO"
+  "G4 pager rows after switching back to demo: 200 of 10042",
+  "G6 1x12 s1: 51 sessions, Resilience R-DEMO (32 in window), Forecast F-DEMO",
+  "G6 1x12 s2: 52 sessions, Resilience R-DEMO (35 in window), Forecast F-DEMO"
  ]
 }

@@ -1,20 +1,17 @@
 {
- "pass": 642,
- "fail": 2,
- "fails": [
-  "H1 after restore (no reload) Resilience: levels table lists the Unknown group once ([\"No AI\",\"Teacher\",\"A little\",\"Half\",\"Most\",\"Unknown\",\"Unknown (student AI, amount not recorded)\"])",
-  "H2 rule removed by tap, tap (after 2 taps removed=false; button reads \"Tap again to remove\" after 3 more taps)"
- ],
+ "pass": 644,
+ "fail": 0,
+ "fails": [],
  "notes": [
   "H2 Forecast after rule change: F-RICH fc4 0.2833,0.4167,0.5667",
-  "H6 generate 400x60 + render Setup: 540 ms",
-  "H6 first open history: 103 ms",
-  "H6 first open insights: 114 ms",
+  "H6 generate 400x60 + render Setup: 596 ms",
+  "H6 first open history: 115 ms",
+  "H6 first open insights: 144 ms",
   "H6 first open resil: 123 ms",
-  "H6 first open fore: 409 ms",
-  "H6 first open log: 67 ms",
-  "H6 Show 200 more at 100k rows: 142 ms",
-  "H6 switch back to My data + History: 111 ms",
+  "H6 first open fore: 379 ms",
+  "H6 first open log: 74 ms",
+  "H6 Show 200 more at 100k rows: 153 ms",
+  "H6 switch back to My data + History: 94 ms",
   "H6 JS heap after 400x60: NaN MB"
  ]
 }

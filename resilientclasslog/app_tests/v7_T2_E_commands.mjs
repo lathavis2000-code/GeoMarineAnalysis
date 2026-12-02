@@ -114,7 +114,8 @@ ok(o.errs.length === 0, "E console " + o.errs); ok(o.net.length === 0, "E networ
   const o2 = await open(b, { today: TODAY, store: T.docOf(ents) }), q = o2.page;
   const h = await T.readHistory(q), i = await T.readInsights(q, "all"), r = await T.readResil(q), f = await T.readFore(q);
   note(`E9 ${bad.length} entries with empty band or subject: History ${h.total}, Insights ${i.sessions}, Resilience lessons ${r.total}, Forecast lessons ${f.total}`);
-  ok(h.total === i.sessions && h.total === r.total && h.total === f.total, `E9 counts agree across tabs with unclassified entries: ${h.total}/${i.sessions}/${r.total}/${f.total}`);
+  ok(h.total === i.sessions && r.total === f.total && h.total - r.total === bad.length, `E9 History/Insights count all (${h.total}/${i.sessions}); Resilience/Forecast leave out the ${bad.length} unclassified (${r.total}/${f.total})`);
+  for (const t of ["resil", "fore"]) { await tab(q, t); const nn = await q.evaluate(() => { const e = document.querySelector("[data-unclassified]"); return e ? { n: +e.dataset.unclassified, t: e.innerText.replace(/\s+/g, " ") } : null; }); ok(nn && nn.n === bad.length && new RegExp(bad.length + " entries have no grade or subject").test(nn.t), `E9 ${t} says so, with the count: ${nn && nn.t}`); }   // fix log 34 (T2-2, T3-03): before the fix the difference was silent
   await o2.ctx.close();
 }
 await b.close(); T.summary("E");

@@ -24,7 +24,8 @@ async function open(w, dark) {
   await page.goto(APP); await page.waitForFunction(() => window.RCLApp && document.getElementById("app").children.length);
   return { ctx, page, errs, net };
 }
-const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await p.waitForTimeout(60); };
+const idle = p => p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 60000 });   // fix log 34: big demos are made in slices and the first big Forecast is drawn after a Working frame
+const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await idle(p); await p.waitForTimeout(60); };
 const attr = (p, sel, a) => p.evaluate(([s, a]) => { const e = document.querySelector(s); return e ? e.getAttribute(a) : null; }, [sel, a]);
 const ver = p => p.evaluate(() => +document.getElementById("app").dataset.ver);
 const store = p => p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
@@ -41,7 +42,7 @@ async function setForm(p, f) {
   for (const k of ["classrooms", "weeks", "seed"]) if (f[k] != null) await p.fill(`#demoForm input[name=${k}]`, String(f[k]));
   if (f.world) await p.check(`#demoForm input[name=world][value=${f.world}]`);
 }
-async function gen(p, f) { await setForm(p, f); await p.click("[data-a=demogen]"); await p.waitForTimeout(80); }
+async function gen(p, f) { await setForm(p, f); await p.click("[data-a=demogen]"); await idle(p); await p.waitForTimeout(80); }
 const stats = p => p.evaluate(() => { const e = document.getElementById("demoStats"); return e ? { ...e.dataset } : null; });
 async function fcNums(p) {            // registered and trend q50 of the 4- and 8-week blocks, plus logged change
   await tab(p, "fore");

@@ -29,7 +29,8 @@ export async function open(b, { w = 1280, dark = false, today = TODAY0, store = 
   return { ctx, page, errs, net };
 }
 export async function reload(page) { await page.reload(); await page.waitForFunction(() => document.getElementById("app") && document.getElementById("app").children.length); }
-export const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await p.waitForTimeout(40); };
+export const idle = p => p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 });   // fix log 34: big demos are made in slices, the first big Forecast is drawn after a Working frame
+export const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await idle(p); await p.waitForTimeout(40); };
 export const ver = p => p.evaluate(() => +document.getElementById("app").dataset.ver);
 export const src = p => p.evaluate(() => document.getElementById("app").dataset.src);
 export const stored = p => p.evaluate(k => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }, KEY);
@@ -174,7 +175,7 @@ export function expTags(e) {
   return t;
 }
 export function expInsights(entries, range, today) {
-  const all = entries.filter(e => range === "all" || e.date >= addD(today, -(+range - 1)));
+  const all = entries.filter(e => range === "all" || (e.date >= addD(today, -(+range - 1)) && e.date <= today));   // fix log 34: Last 7/30 days never include a later date
   const o = { n: all.length };
   if (!all.length) return o;
   const ai = all.filter(e => e.use !== "none"), tu = all.filter(e => e.use === "teacher" || e.use === "both"), su = all.filter(e => e.use === "students" || e.use === "both");
@@ -264,12 +265,13 @@ export async function checkHistory(p, model, label, { demo = false, today = TODA
   return h;
 }
 export async function checkInsights(p, model, today, label, ranges = ["7", "30", "all"], { demo = false } = {}) {
+  if (demo) today = model.reduce((m, e) => e.date > m ? e.date : m, "");       // fix log 34 (T3-07): a demo counts back from its own last day
   for (const r of ranges) {
     const i = await readInsights(p, r), x = expInsights(model, r, today), tag = `${label} Insights[${r}]`;
     ok(i.sessions === x.n, `${tag}: sessions ${i.sessions} vs ${x.n}`);
     ok(i.banner === demo && i.src === (demo ? "demo" : "mine"), `${tag}: source/banner (${i.src}, ${i.banner})`);
     if (!x.n) { ok(i.empty, `${tag}: empty state shown`); continue; }
-    ok(+i.statN === x.n, `${tag}: big count ${i.statN}`);
+    ok(+String(i.statN).replace(/,/g, "") === x.n, `${tag}: big count ${i.statN}`);      // fix log 34: thousands separators
     ok(i.statAny === x.any, `${tag}: any AI ${i.statAny} vs ${x.any}`);
     ok(i.statMins === x.minsLabel, `${tag}: teacher time ${i.statMins} vs ${x.minsLabel} (${x.mins} min)`);
     const m1 = /Teacher AI use in (\d+)% of sessions\. Student AI use in (\d+)%\./.exec(i.statSmall); ok(m1 && +m1[1] === x.tpct && +m1[2] === x.spct, `${tag}: teacher/student pct "${i.statSmall}" vs ${x.tpct}/${x.spct}`);
@@ -279,21 +281,21 @@ export async function checkInsights(p, model, today, label, ranges = ["7", "30",
     ok(eqA(barsToMap(i.students, L.s), x.students), `${tag}: student uses ${JSON.stringify(i.students)} vs ${JSON.stringify(x.students)}`);
     ok(eqA(barsToMap(i.tasks, L.task), x.tasks), `${tag}: task types`);
     ok(eqA(barsToMap(i.comp, L.comp), x.comp), `${tag}: understanding`);
-    const sm = {}; (i.subject || []).forEach(([t, n]) => { const mm = /^(.*) \((\d+) sessions?\)$/.exec(t); sm[mm ? mm[1] : t] = [mm ? +mm[2] : -1, parseInt(n)]; });
+    const sm = {}; (i.subject || []).forEach(([t, n]) => { const mm = /^(.*) \(([\d,]+) sessions?\)$/.exec(t); sm[mm ? mm[1] : t] = [mm ? +mm[2].replace(/,/g, "") : -1, parseInt(n)]; /* fix log 34: thousands separators */ });
     const xs = {}; Object.entries(x.subj).forEach(([k, v]) => xs[k] = [v.n, Math.round(100 * v.ai / v.n)]);
     ok(eqA(Object.keys(sm).sort().map(k => [k, sm[k]]), Object.keys(xs).sort().map(k => [k, xs[k]])), `${tag}: by subject ${JSON.stringify(sm)} vs ${JSON.stringify(xs)}`);
     ok(i.good === x.good + " good" && i.concern === x.concern + " concern", `${tag}: flag counts ${i.good}/${i.concern} vs ${x.good}/${x.concern}`);
     const fl = x.flags.slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 6);
     ok(i.flagList ? i.flagList.length === fl.length && i.flagList.every((s, k) => s.startsWith(short(fl[k].date))) : (fl.length === 0 && i.flagNone), `${tag}: flagged list dates ${JSON.stringify(i.flagList)} vs ${JSON.stringify(fl.map(f => short(f.date)))}`);
-    if (demo) ok(/made-up/.test(i.footer) && new RegExp("Based on " + x.n + " made-up").test(i.footer), `${tag}: demo footer "${i.footer}"`);
-    else ok(new RegExp("Based on " + x.n + " " + (x.n === 1 ? "entry" : "entries") + " stored on this device").test(i.footer), `${tag}: footer "${i.footer}"`);
+    if (demo) ok(/made-up/.test(i.footer) && new RegExp("Based on " + x.n.toLocaleString("en-US") + " made-up").test(i.footer), `${tag}: demo footer "${i.footer}"`);
+    else ok(new RegExp("Based on " + x.n.toLocaleString("en-US") + " " + (x.n === 1 ? "entry" : "entries") + " stored on this device").test(i.footer), `${tag}: footer "${i.footer}"`);
   }
 }
 export async function checkResil(p, model, label, { demo = false } = {}) {
   const r = await readResil(p), x = expResil(model), tag = `${label} Resilience`;
   ok(r.total === x.total, `${tag}: lessons total ${r.total} vs ${x.total}`); ok(r.win === x.win, `${tag}: window ${r.win} vs ${x.win}`);
   ok(r.ribbon === demo && r.src === (demo ? "demo" : "mine"), `${tag}: ribbon/src (${r.src},${r.ribbon})`);
-  if (demo) ok(r.chip === r.total + " lessons", `${tag}: count chip "${r.chip}"`);
+  if (demo) ok(r.chip === r.total.toLocaleString("en-US") + (r.total === 1 ? " lesson" : " lessons"), `${tag}: count chip "${r.chip}"`);
   if (x.win >= 5) {
     ok(r.state === (demo ? "R-DEMO" : "R-RICH"), `${tag}: state ${r.state}`);
     const lab = { u0: "No AI", ut: "Teacher", u1: "A little", u2: "Half", u3: "Most", ux: "Unknown" }, got = {}; r.levels.forEach(row => { got[row[0]] = +row[1]; });
@@ -302,14 +304,14 @@ export async function checkResil(p, model, label, { demo = false } = {}) {
     ok(x.ai === 0 ? /No AI in lessons/.test(r.head) : mm && +mm[1] === exp10, `${tag}: headline "${r.head}" vs ${x.ai}/${x.win} -> ${exp10}`);
     if (r.levels.some(q => q[0] === "Unknown") && !globalThis.__unkSeen) { globalThis.__unkSeen = 1; ok(r.levels.filter(q => /^Unknown/.test(q[0])).length === 1, `${tag}: levels table lists the Unknown group once (${JSON.stringify(r.levels.map(q => q[0]))})`); }
     r.levels.forEach(row => { const k = Object.keys(lab).find(kk => lab[kk] === row[0]); if (k) ok(row[2] === Math.round(100 * x.lv[k] / x.win) + "%", `${tag}: level share ${row[0]} ${row[2]} vs ${Math.round(100 * x.lv[k] / x.win)}%`); });
-    r.subj.forEach(row => { const v = x.subj[row[0]]; if (v) ok(row[3] === (v.n < 5 ? "Need " + (5 - v.n) + " more lessons" : Math.round(100 * v.k / v.n) + "%"), `${tag}: subject share ${row[0]} "${row[3]}" vs ${v.k}/${v.n}`); });
+    r.subj.forEach(row => { const v = x.subj[row[0]]; if (v) ok(row[3] === (v.n < 5 ? "Need " + (5 - v.n) + (5 - v.n === 1 ? " more lesson" : " more lessons") : Math.round(100 * v.k / v.n) + "%"), `${tag}: subject share ${row[0]} "${row[3]}" vs ${v.k}/${v.n}`); });
     const sj = {}; r.subj.forEach(row => { sj[row[0]] = [+row[1], +row[2]]; }); const xs = {}; Object.entries(x.subj).forEach(([k, v]) => xs[k] = [v.n, v.k]);
     ok(eqA(Object.keys(sj).sort().map(k => [k, sj[k]]), Object.keys(xs).sort().map(k => [k, xs[k]])), `${tag}: subjects ${JSON.stringify(sj)} vs ${JSON.stringify(xs)}`);
-    (r.grade || []).forEach(row => { const g = x.gr[row[0] + "|" + row[1]]; if (!g) { ok(false, `${tag}: grade row ${row[0]}/${row[1]} has no rated lessons in oracle`); return; } const t = g[0] + g[1] + g[2]; ok(+row[2] === t, `${tag}: grade rated ${row[0]} ${row[1]} ${row[2]} vs ${t}`); if (t >= 8) ok([0, 1, 2].every(j => row[3 + j] === g[j] + " (" + Math.round(100 * g[j] / t) + "%)"), `${tag}: grade cells ${row[0]} ${row[1]} ${JSON.stringify(row.slice(3))} vs ${g}`); else ok(/^Need \d+ more lessons$/.test(row[3]) && row[3] === "Need " + (8 - t) + " more lessons", `${tag}: grade need ${row[0]} ${row[1]} ${row[3]}`); });
+    (r.grade || []).forEach(row => { const g = x.gr[row[0] + "|" + row[1]]; if (!g) { ok(false, `${tag}: grade row ${row[0]}/${row[1]} has no rated lessons in oracle`); return; } const t = g[0] + g[1] + g[2]; ok(+row[2] === t, `${tag}: grade rated ${row[0]} ${row[1]} ${row[2]} vs ${t}`); if (t >= 8) ok([0, 1, 2].every(j => row[3 + j] === g[j] + " (" + Math.round(100 * g[j] / t) + "%)"), `${tag}: grade cells ${row[0]} ${row[1]} ${JSON.stringify(row.slice(3))} vs ${g}`); else ok(/^Need \d+ more lessons?$/.test(row[3]) && row[3] === "Need " + (8 - t) + (8 - t === 1 ? " more lesson" : " more lessons"), `${tag}: grade need ${row[0]} ${row[1]} ${row[3]}`); });
     ok((r.grade || []).length >= 1 || Object.keys(x.gr).length === 0, `${tag}: grade table present`);
     const all = r.seemed[0]; const rated = x.eff[0] + x.eff[1] + x.eff[2];
     if (rated >= 8) ok(+all[1] === rated && all[2].startsWith(String(x.eff[0])) && all[3].startsWith(String(x.eff[1])) && all[4].startsWith(String(x.eff[2])), `${tag}: How it seemed All ${JSON.stringify(all)} vs ${x.eff}`);
-    else ok(+all[1] === rated && all[2] === "Need " + (8 - rated) + " more lessons", `${tag}: rated<8 row ${JSON.stringify(all)} vs rated ${rated}`);
+    else ok(+all[1] === rated && all[2] === "Need " + (8 - rated) + (8 - rated === 1 ? " more lesson" : " more lessons"), `${tag}: rated<8 row ${JSON.stringify(all)} vs rated ${rated}`);
   } else ok(r.state === "R-EMPTY", `${tag}: expected R-EMPTY got ${r.state} (window ${x.win})`);
   return r;
 }
@@ -317,7 +319,7 @@ export async function checkFore(p, model, label, { demo = false } = {}) {
   const f = await readFore(p), x = expForeWeeks(model), tag = `${label} Forecast`;
   ok(f.total === x.total, `${tag}: lessons total ${f.total} vs ${x.total}`);
   ok(f.ribbon === demo && f.src === (demo ? "demo" : "mine"), `${tag}: ribbon/src (${f.src},${f.ribbon})`);
-  if (demo) ok(f.chip === f.total + " lessons", `${tag}: count chip "${f.chip}"`);
+  if (demo) ok(f.chip === f.total.toLocaleString("en-US") + (f.total === 1 ? " lesson" : " lessons"), `${tag}: count chip "${f.chip}"`);
   if (f.lw != null) {
     ok(f.lw === x.lw && f.ll === x.ll, `${tag}: logged weeks/lessons ${f.lw}/${f.ll} vs ${x.lw}/${x.ll}`);
     const got = f.rows.filter(r => r[1]).map(r => [r[0] === "Now" ? 0 : +r[0], parseInt(r[1])]), exp = x.rows.map(r => [r.off, r.pct]);
@@ -339,7 +341,7 @@ export async function setForm(p, f) {
   for (const k of ["classrooms", "weeks", "seed"]) if (f[k] != null) await p.fill(`#demoForm input[name=${k}]`, String(f[k]));
   if (f.world) await p.check(`#demoForm input[name=world][value=${f.world}]`);
 }
-export async function gen(p, f) { await setForm(p, f); await p.click("[data-a=demogen]"); await p.waitForTimeout(60); }
+export async function gen(p, f) { await setForm(p, f); await p.click("[data-a=demogen]"); await p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 }); await p.waitForTimeout(60); }
 export const dstats = p => p.evaluate(() => { const e = document.getElementById("demoStats"); return e ? { ...e.dataset, text: e.textContent } : null; });
 export const demoEntries = p => p.evaluate(() => RCLApp.demo.get() ? RCLApp.demo.get().entries : null);
 export const sourceSwitch = async (p, v) => { await p.click(`[data-a=src][data-v=${v}]`); await p.waitForTimeout(60); };

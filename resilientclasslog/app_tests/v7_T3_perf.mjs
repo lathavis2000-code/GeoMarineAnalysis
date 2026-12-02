@@ -10,7 +10,8 @@ async function run(rate) {
   await p.addInitScript(() => { window.__lt = []; try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__lt.push(Math.round(e.duration)))).observe({ entryTypes: ["longtask"] }); } catch (e) { } });
   await p.goto(APP); await p.waitForFunction(() => window.RCLApp && document.getElementById("app").children.length);
   const cdp = await ctx.newCDPSession(p); if (rate > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate });
-  const timed = (sel) => p.evaluate((sel) => { const t = performance.now(); document.querySelector(sel).click(); return Math.round(performance.now() - t); }, sel);
+  const idle = () => p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 });   // fix log 34: big demos are made in slices; the first big Forecast is drawn after a Working frame
+  const timed = async (sel) => { const t = await p.evaluate((sel) => { const t = performance.now(); document.querySelector(sel).click(); return Math.round(performance.now() - t); }, sel); await idle(); return t; };   // synchronous handler time (the freeze); long tasks are checked below
   const M = {};
   await p.click("[data-a=tab][data-v=setup]"); await p.fill("#demoForm input[name=classrooms]", "400"); await p.fill("#demoForm input[name=weeks]", "60"); await p.fill("#demoForm input[name=seed]", "400");
   M.generate = await timed("[data-a=demogen]"); await p.waitForTimeout(200);
@@ -35,16 +36,17 @@ for (const rate of [1, 4]) { const M = R[rate];
   for (const k of Object.keys(M).filter(k => /^first_/.test(k))) chk(`P first render ${k} x${rate} < 1000 ms`, M[k] < 1000, `${k} = ${M[k]} ms`);
   chk(`P generate 400x60 x${rate} < 3000 ms (design I16)`, M.generate < 3000, `generate = ${M.generate} ms`); chk(`P generate 400x60 x${rate} freeze < 1000 ms (task limit)`, M.generate < 1000, `generate = ${M.generate} ms main thread`);
   for (const k of Object.keys(M).filter(k => /^(again_|fore_tableToggle|hist_more|insights_range|researchers_open|src_to|clear_demo|undo_demo|wipe|fore_trend)/.test(k))) chk(`P ${k} x${rate} < 1000 ms`, M[k] < 1000, `${k} = ${M[k]} ms`);
+  chk(`P no long task over 1000 ms x${rate} (fix log 34: the real freeze measure; before the fix 1068 to 1344 ms at x4)`, M.maxLong < 1000, `longest task ${M.maxLong} ms, all ${JSON.stringify(M.longtasks)}`);
   chk(`P no errors x${rate}`, M.errs.length === 0, M.errs.join("|")); }
 /* memory: 20 generate/clear cycles at 100x40, 5 cycles at 400x60 */
 async function heap(p) { return p.evaluate(async () => { for (let i = 0; i < 3; i++) { gc(); await new Promise(r => setTimeout(r, 30)); } return Math.round(performance.memory.usedJSHeapSize / 1048576 * 10) / 10; }); }
 { const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage(); await p.goto(APP); await p.waitForFunction(() => window.RCLApp);
   const h0 = await heap(p); const hs = [];
-  for (let c = 0; c < 20; c++) { await p.click("[data-a=tab][data-v=setup]"); await p.fill("#demoForm input[name=classrooms]", "100"); await p.fill("#demoForm input[name=weeks]", "40"); await p.fill("#demoForm input[name=seed]", String(c)); await p.click("[data-a=demogen]"); for (const t of ["fore", "resil", "history", "insights"]) await tab(p, t); await tab(p, "setup"); await p.click("[data-a=democlear]"); if (c % 5 === 4) hs.push(await heap(p)); }
+  for (let c = 0; c < 20; c++) { await p.click("[data-a=tab][data-v=setup]"); await p.fill("#demoForm input[name=classrooms]", "100"); await p.fill("#demoForm input[name=weeks]", "40"); await p.fill("#demoForm input[name=seed]", String(c)); await p.click("[data-a=demogen]"); await p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 }); for (const t of ["fore", "resil", "history", "insights"]) await tab(p, t); await tab(p, "setup"); await p.click("[data-a=democlear]"); if (c % 5 === 4) hs.push(await heap(p)); }
   const h1 = await heap(p); note(`heap after 20 cycles of 100x40: start ${h0} MB, checkpoints ${hs.join(", ")}, end ${h1} MB`); chk("P memory growth over 20 generate/clear cycles < 20 MB", h1 - h0 < 20, `growth ${(h1 - h0).toFixed(1)} MB`);
-  const g0 = await heap(p); for (let c = 0; c < 5; c++) { await p.click("[data-a=tab][data-v=setup]"); await p.fill("#demoForm input[name=classrooms]", "400"); await p.fill("#demoForm input[name=weeks]", "60"); await p.fill("#demoForm input[name=seed]", String(c)); await p.click("[data-a=demogen]"); for (const t of ["fore", "history"]) await tab(p, t); await tab(p, "setup"); await p.click("[data-a=democlear]"); }
+  const g0 = await heap(p); for (let c = 0; c < 5; c++) { await p.click("[data-a=tab][data-v=setup]"); await p.fill("#demoForm input[name=classrooms]", "400"); await p.fill("#demoForm input[name=weeks]", "60"); await p.fill("#demoForm input[name=seed]", String(c)); await p.click("[data-a=demogen]"); await p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 }); for (const t of ["fore", "history"]) await tab(p, t); await tab(p, "setup"); await p.click("[data-a=democlear]"); }
   const g1 = await heap(p); note(`heap after 5 cycles of 400x60: ${g0} -> ${g1} MB`); chk("P memory growth over 5 cycles of 400x60 < 20 MB", g1 - g0 < 20, `growth ${(g1 - g0).toFixed(1)} MB`);
   // a demo held in memory: how big is it
-  await p.fill("#demoForm input[name=seed]", "1"); await p.click("[data-a=demogen]"); const g2 = await heap(p); note(`heap with a 400x60 demo held: ${g2} MB`);
+  await p.fill("#demoForm input[name=seed]", "1"); await p.click("[data-a=demogen]"); await p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 }); const g2 = await heap(p); note(`heap with a 400x60 demo held: ${g2} MB`);
   await ctx.close(); }
 await b.close(); process.exit(done("v7_T3_perf") ? 1 : 0);

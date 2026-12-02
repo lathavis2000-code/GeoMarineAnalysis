@@ -23,7 +23,7 @@ const STATES = {
   "SETUP-demo": async p => { await demo(p, 6, 40, 7050, "rising"); await L.tab(p, "setup"); },
   "SETUP-mine": async p => { await L.tab(p, "setup"); }
 };
-async function demo(p, c, w, s, wd) { await L.tab(p, "setup"); await p.fill("#demoForm input[name=classrooms]", String(c)); await p.fill("#demoForm input[name=weeks]", String(w)); await p.fill("#demoForm input[name=seed]", String(s)); await p.check(`#demoForm input[name=world][value=${wd}]`); await p.click("[data-a=demogen]"); await p.waitForTimeout(100); }
+async function demo(p, c, w, s, wd) { await L.tab(p, "setup"); await p.fill("#demoForm input[name=classrooms]", String(c)); await p.fill("#demoForm input[name=weeks]", String(w)); await p.fill("#demoForm input[name=seed]", String(s)); await p.check(`#demoForm input[name=world][value=${wd}]`); await p.click("[data-a=demogen]"); await L.idle(p); await p.waitForTimeout(100); }
 const SHOT_SET = new Set(["R-DEMO", "F-DEMO", "F-DEMO-trend", "R-RICH", "F-RICH", "F-RICH-trend", "F-PARTIAL", "F-MIN", "R-EMPTY", "LOG-mine", "LOG-demo", "HISTORY-demo", "INSIGHTS-demo", "SETUP-demo", "F-DEMO-400"]);
 for (const [w, dark] of [[390, false], [390, true], [1280, false], [1280, true]]) {
   for (const [name, fn] of Object.entries(STATES)) {

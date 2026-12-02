@@ -30,7 +30,8 @@ export async function open(browser, o = {}) {
   await page.waitForFunction(() => document.getElementById("app") && document.getElementById("app").children.length);
   return { ctx, page, errs, net };
 }
-export const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await p.waitForTimeout(30); };
+export const idle = p => p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 });   // fix log 34: big demos are made in slices, the first big Forecast is drawn after a Working frame
+export const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await idle(p); await p.waitForTimeout(30); };
 export const attr = (p, sel, a) => p.evaluate(([s, a]) => { const e = document.querySelector(s); return e ? e.getAttribute(a) : null; }, [sel, a]);
 export const ver = p => p.evaluate(() => +document.getElementById("app").dataset.ver);
 export const store = p => p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
@@ -115,7 +116,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
 /* nowIso = device date for real data (null for demo: the model then ends at the last logged week) */
 export function oracleFore(entries, nowIso, o = {}) {
   const M = lessonList(entries), maxW = M.tMax; if (maxW < 0) return { empty: true };
-  const nowW = nowIso && isFinite(M.ref) ? Math.floor((mon(dn(nowIso)) - M.ref) / 7) : -1, tNow = Math.max(maxW, nowW);
+  const nowW = nowIso && isFinite(M.ref) ? Math.floor((mon(dn(nowIso)) - M.ref) / 7) : -1, tNow = nowW - maxW >= 2 ? nowW : maxW;   // fix log 34 (D3): Now = the last logged week; the device week only counts when the last lesson is 2 or more weeks old (stale)
   const n = [], y = [], rated = [], cat = []; for (let t = 0; t <= tNow; t++) { n.push(0); y.push(0); rated.push(0); cat.push([0, 0, 0]); }
   for (const l of M.list) { n[l.wk]++; if (l.stu) y[l.wk]++; if (l.cat > -1) { rated[l.wk]++; cat[l.wk][l.cat]++; } }
   let W = 0; n.forEach(v => { if (v > 0) W++; });
@@ -139,20 +140,32 @@ export function oracleFore(entries, nowIso, o = {}) {
   const c8 = [0, 0, 0]; for (const l of M.list) if (l.wk > maxW - 8 && l.cat > -1) c8[l.cat]++; out.c8 = c8;
   // Trend view: logistic ridge fit (ridge 0.1) to the last 12 weeks ending at tNow, x = t - tNow
   const lo = Math.max(0, tNow - 11), xs = [], ys = [], ns = []; for (let t = lo; t <= tNow; t++) { xs.push(t - tNow); ys.push(y[t]); ns.push(n[t]); }
-  let b0 = 0, b1 = 0; const rg = 0.1;
+  let b0 = 0, b1 = 0; const rg = 0.1; const ysum = ys.reduce((x, y2) => x + y2, 0), nsum = ns.reduce((x, y2) => x + y2, 0);
   const hess = (c0, c1) => { let h00 = rg, h01 = 0, h11 = rg; xs.forEach((x, i) => { const p = sig(c0 + c1 * x), w = ns[i] * p * (1 - p); h00 += w; h01 += w * x; h11 += w * x * x; }); return [h00, h01, h11]; };
-  for (let it = 0; it < 50; it++) {
-    let g0 = -rg * b0, g1 = -rg * b1; xs.forEach((x, i) => { const r = ys[i] - ns[i] * sig(b0 + b1 * x); g0 += r; g1 += r * x; });
-    const H = hess(b0, b1), det = H[0] * H[2] - H[1] * H[1], s0 = (H[2] * g0 - H[1] * g1) / det, s1 = (-H[1] * g0 + H[0] * g1) / det; b0 += s0; b1 += s1; if (Math.max(Math.abs(s0), Math.abs(s1)) < 1e-11) break;
+  let c00, c01, c11;
+  if (ysum === 0 || ysum === nsum) {      // fix log 34: no variation, slope fixed at 0, only the level is fitted
+    for (let it = 0; it < 100; it++) { let g = -rg * b0, h = rg; xs.forEach((x, i) => { const p = sig(b0); g += ys[i] - ns[i] * p; h += ns[i] * p * (1 - p); }); const st = g / h; b0 += Math.max(-1, Math.min(1, st)); if (Math.abs(st) < 1e-11) break; }
+    let h = rg; xs.forEach((x, i) => { const p = sig(b0); h += ns[i] * p * (1 - p); }); c00 = 1 / h; c01 = 0; c11 = 0;
+  } else {
+    for (let it = 0; it < 50; it++) {
+      let g0 = -rg * b0, g1 = -rg * b1; xs.forEach((x, i) => { const r = ys[i] - ns[i] * sig(b0 + b1 * x); g0 += r; g1 += r * x; });
+      const H = hess(b0, b1), det = H[0] * H[2] - H[1] * H[1], s0 = (H[2] * g0 - H[1] * g1) / det, s1 = (-H[1] * g0 + H[0] * g1) / det; b0 += s0; b1 += s1; if (Math.max(Math.abs(s0), Math.abs(s1)) < 1e-11) break;
+    }
+    const Hf = hess(b0, b1), dt = Hf[0] * Hf[2] - Hf[1] * Hf[1]; c00 = Hf[2] / dt; c01 = -Hf[1] / dt; c11 = Hf[0] / dt;
   }
-  const Hf = hess(b0, b1), dt = Hf[0] * Hf[2] - Hf[1] * Hf[1], c00 = Hf[2] / dt, c01 = -Hf[1] / dt, c11 = Hf[0] / dt;
-  const block = (h, phi) => {
-    const ks = [h - 3, h - 2, h - 1, h], pl = ks.map(k => sig(b0 + b1 * k)); const mu = Math.min(1 - 1e-6, Math.max(1e-6, pl.reduce((a, b) => a + b, 0) / 4));
-    let g0 = 0, g1 = 0; pl.forEach((p, i) => { const d = p * (1 - p); g0 += d; g1 += d * ks[i]; }); g0 /= 4; g1 /= 4;
+  // fix log 34 band rule (docs/34): weekly values clamped to [0.02, 0.98]; union of the beta-binomial band and the line's own 80 % interval (logit SE); never narrower than the registered band; q50 inside [0.02, 0.98]
+  const block = (h, phi, reg) => {
+    const ks = [h - 3, h - 2, h - 1, h], raw = ks.map(k => sig(b0 + b1 * k)), pl = raw.map(v => Math.min(0.98, Math.max(0.02, v))); const mu = pl.reduce((a, b) => a + b, 0) / 4;
+    let g0 = 0, g1 = 0; raw.forEach((p, i) => { const d = p * (1 - p); g0 += d; g1 += d * ks[i]; }); g0 /= 4; g1 /= 4;
     const vr = g0 * (c00 * g0 + c01 * g1) + g1 * (c01 * g0 + c11 * g1); let conc = vr > 0 ? mu * (1 - mu) / vr - 1 : Infinity; conc = Math.min(Math.max(conc, 1), phi); conc = Math.min(conc, 1e9);
-    return { weekly: pl, mu, band: bbQuant(nExp, mu * conc, (1 - mu) * conc, [0.1, 0.5, 0.9]) };
+    const bb = bbQuant(nExp, mu * conc, (1 - mu) * conc, [0.1, 0.5, 0.9]), x = h - 1.5, seL = Math.sqrt(Math.max(0, c00 + 2 * x * c01 + x * x * c11)), Lg = Math.log(mu / (1 - mu));
+    let lo = Math.max(0, Math.min(bb[0], sig(Lg - 1.2816 * seL))), hi = Math.min(1, Math.max(bb[2], sig(Lg + 1.2816 * seL)));
+    let def = (reg[2] - reg[0]) - (hi - lo);
+    if (def > 0) { const dl = Math.min(lo, def / 2), dh = Math.min(1 - hi, def / 2); lo -= dl; hi += dh; def -= dl + dh; if (def > 1e-12) { const more = Math.min(lo, def); if (more > 0) { lo -= more; def -= more; } if (def > 1e-12) hi = Math.min(1, hi + def); } }
+    const q50 = Math.min(0.98, Math.max(0.02, bb[1]));
+    return { weekly: pl, mu, band: [Math.min(lo, q50), q50, Math.max(hi, q50)] };
   };
-  out.trend = { b0, b1, h4: block(4, 32), h8: block(8, 16), weeksLogged12: (() => { let c = 0; for (let t = lo; t <= tNow; t++) if (n[t] > 0) c++; return c; })() };
+  out.trend = { b0, b1, h4: block(4, 32, out.h4), h8: block(8, 16, out.h8), weeksLogged12: (() => { let c = 0; for (let t = lo; t <= tNow; t++) if (n[t] > 0) c++; return c; })() };
   return out;
 }
 

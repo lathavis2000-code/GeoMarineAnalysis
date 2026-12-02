@@ -94,7 +94,7 @@ await T.reload(p); await T.checkAll(p, model, days[3], "A1 after reload");
   Object.assign(m, { use: "teacher", t: ["plan"], s: [], mins: 15, comp: null, int: null });
   const stE = (await T.stored(p)).entries.find(e => e.cname === m.cname && e.date === m.date && e.sid === m.sid); ok(stE.use === "teacher" && stE.int === null && stE.s.length === 0 && stE.comp === null && stE.mins === 15, `edit stored fields ${JSON.stringify([stE.use, stE.int, stE.s, stE.comp, stE.mins])}`);
   ok((await T.stored(p)).entries.length === model.length, "edit does not add an entry");
-  m.ts = stE.ts; if (stE.id !== m.id) note("edit replaces the entry id (" + m.id + " -> " + stE.id + "); edited entry gets a new timestamp so it moves to the top of its day"); m.id = stE.id;
+  ok(stE.id === m.id && stE.ts === m.ts, `A2 edit keeps the id and the creation stamp (${m.id} -> ${stE.id}, ts ${m.ts} -> ${stE.ts})`);   // fix log 34 (T2-4): before the fix the id changed and the entry jumped to the top of its day
   await T.checkAll(p, model, days[3], "A2 after edit");
   // edit again: teacher -> none (clears)
   await tab(p, "history"); const idx2 = (await T.readHistory(p)).cards.findIndex(c => c.name === "P4 Arts" && c.day === T.nice("2026-06-08")); await p.locator(".card.entry").nth(idx2).locator("[data-a=edit]").click();

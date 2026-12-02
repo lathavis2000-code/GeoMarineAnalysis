@@ -1,10 +1,10 @@
 // v7 TESTER 3: demo form validation, typed-but-unapplied values, class filter, trend toggle across source switches.
-import { chromium, open, tab, store, gen, setForm, snap, checkSnap, chk, note, done } from "./v7_T3_lib.mjs";
+import { chromium, open, tab, store, gen, setForm, snap, checkSnap, chk, note, done, idle } from "./v7_T3_lib.mjs";
 const b = await chromium.launch(); const { ctx, page: p, errs, net } = await open(b, { w: 1280 });
 const st = () => p.evaluate(() => { const e = document.getElementById("demoStats"); return e ? { ...e.dataset } : null; });
 await gen(p, { classrooms: 6, weeks: 40, seed: 7050, world: "rising" }); const h0 = (await st()).hash;
 const cases = [["classrooms", "006", true], ["classrooms", " 7 ", true], ["classrooms", "6.0", false], ["classrooms", "+6", false], ["classrooms", "1e2", false], ["classrooms", "400", true], ["classrooms", "401", false], ["classrooms", "٣", false], ["classrooms", "99999999999999", false], ["classrooms", "-0", false], ["weeks", "12", true], ["weeks", "60", true], ["weeks", "12.5", false], ["weeks", "", false], ["seed", "4294967295", true], ["seed", "4294967296", false], ["seed", "0", true], ["seed", "00", true], ["seed", "0x10", false], ["seed", "1 2", false], ["seed", "<b>", false], ["seed", "", true]];
-for (const [k, v, okv] of cases) { await setForm(p, { classrooms: 6, weeks: 40, seed: 7050 }); await p.fill(`#demoForm input[name=${k}]`, v); await p.click("[data-a=demogen]"); await p.waitForTimeout(40);
+for (const [k, v, okv] of cases) { await setForm(p, { classrooms: 6, weeks: 40, seed: 7050 }); await p.fill(`#demoForm input[name=${k}]`, v); await p.click("[data-a=demogen]"); await idle(p); await p.waitForTimeout(40);
   const s = await st(), errShown = !(await p.$eval("#demoErr", e => e.hidden)); chk(`F ${k}='${v}' ${okv ? "accepted" : "rejected"}`, okv ? !errShown : errShown, `error shown=${errShown} stats=${JSON.stringify(s && { c: s.classrooms, w: s.weeks, s: s.seed })}`);
   if (!okv) { chk(`F ${k}='${v}' rejected: nothing changed`, s && s.hash === (await st()).hash, ""); } }
 // large seed demo works in all tabs

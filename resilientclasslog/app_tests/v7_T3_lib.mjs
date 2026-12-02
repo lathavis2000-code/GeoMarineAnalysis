@@ -21,7 +21,8 @@ export async function open(b, o = {}) {
   await page.goto(o.plain ? APP_PLAIN : APP); await page.waitForFunction(() => document.getElementById("app") && document.getElementById("app").children.length, null, { timeout: 15000 });
   return { ctx, page, errs, net };
 }
-export const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await p.waitForTimeout(40); };
+export const idle = p => p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 });   // fix log 34: big demos are made in slices, the first big Forecast is drawn after a Working frame
+export const tab = async (p, t) => { await p.click(`[data-a=tab][data-v=${t}]`); await idle(p); await p.waitForTimeout(40); };
 export const store = p => p.evaluate(() => { try { return JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])); } catch (e) { return "ERR"; } });
 export const keys = p => p.evaluate(() => Object.keys(localStorage).sort());
 export const ver = p => p.evaluate(() => +document.getElementById("app").dataset.ver);
@@ -30,7 +31,7 @@ export async function setForm(p, f) {
   for (const k of ["classrooms", "weeks", "seed"]) if (f[k] != null) await p.fill(`#demoForm input[name=${k}]`, String(f[k]));
   if (f.world) await p.check(`#demoForm input[name=world][value=${f.world}]`);
 }
-export async function gen(p, f) { await setForm(p, f); await p.click("[data-a=demogen]"); await p.waitForTimeout(60); }
+export async function gen(p, f) { await setForm(p, f); await p.click("[data-a=demogen]"); await p.waitForFunction(() => !document.getElementById("app").hasAttribute("data-busy"), null, { timeout: 120000 }); await p.waitForTimeout(60); }
 
 /* ---------- independent oracle (own week model) ---------- */
 const BANDS = ["6-8", "9-12"], SUBJ = ["ELA", "Math", "Science", "Social studies", "World languages", "Arts", "CTE", "Special ed", "Other"];
@@ -87,8 +88,8 @@ export async function checkSnap(p, id, S, expectSrc) {
     const bad = []; T.fore.logged.forEach((r, i) => { const o = O.last12.find(x => String(x[0]) === r[0].replace("Now", "0").replace("−", "-")); if (o && Math.abs(Math.round(100 * o[1]) - parseFloat(r[1])) > 1) bad.push(`${r[0]}: page ${r[1]} oracle ${(100 * o[1]).toFixed(1)}`); });
     chk(id + " fore weekly logged shares", bad.length === 0, bad.join("; "));
   }
-  if (T.resil.state !== "R-EMPTY") { const k = Math.round(10 * O.ai / O.N); chk(id + " resil headline", new RegExp(`AI in ${k} of 10 lessons`).test(T.resil.h1), `resil headline "${T.resil.h1}" oracle ${k} of 10`); }
-  if (demo) { const d = T.setup.demoStats; chk(id + " demoStats sessions", d && +d.sessions === O.n, `demoStats ${JSON.stringify(d)} vs n ${O.n}`); chk(id + " demoStats classrooms", d && +d.classrooms === O.classes, `demoStats classrooms ${d && d.classrooms} vs distinct names ${O.classes}`); chk(id + " log stats line = setup", T.log.demoStatsLine === (d && d.text), `${T.log.demoStatsLine} | ${d && d.text}`); chk(id + " log no form", !T.log.form && T.log.demoCard, "log shows form or no demo card"); chk(id + " hist demo tags", T.history.demoTags === T.history.cards && T.history.editBtns === 0, `demo tags ${T.history.demoTags}/${T.history.cards}, edit/del ${T.history.editBtns}`); chk(id + " chips", /lessons/.test(T.resil.chip || "") && parseInt(T.resil.chip) === O.lessons && parseInt(T.fore.chip) === O.lessons, `chips ${T.resil.chip} / ${T.fore.chip}`); }
+  if (T.resil.state !== "R-EMPTY") { const k = Math.round(10 * O.ai / O.N); chk(id + " resil headline", (O.ai === 0 ? /^No AI in lessons$/ : new RegExp(`AI in ${k || 1} of 10 lessons`)).test(T.resil.h1), `resil headline "${T.resil.h1}" oracle ${k} of 10`); }  // test expectation corrected (T3 section 5): 0 AI lessons read "No AI in lessons", a tiny share reads "1 of 10" }
+  if (demo) { const d = T.setup.demoStats; chk(id + " demoStats sessions", d && +d.sessions === O.n, `demoStats ${JSON.stringify(d)} vs n ${O.n}`); chk(id + " demoStats classrooms", d && +d.classrooms === O.classes, `demoStats classrooms ${d && d.classrooms} vs distinct names ${O.classes}`); chk(id + " log stats line = setup", T.log.demoStatsLine === (d && d.text), `${T.log.demoStatsLine} | ${d && d.text}`); chk(id + " log no form", !T.log.form && T.log.demoCard, "log shows form or no demo card"); chk(id + " hist demo tags", T.history.demoTags === T.history.cards && T.history.editBtns === 0, `demo tags ${T.history.demoTags}/${T.history.cards}, edit/del ${T.history.editBtns}`); chk(id + " chips", /lessons/.test(T.resil.chip || "") && parseInt(String(T.resil.chip).replace(/,/g, "")) === O.lessons && parseInt(String(T.fore.chip).replace(/,/g, "")) === O.lessons, `chips ${T.resil.chip} / ${T.fore.chip}`); }
   else { chk(id + " no demo chips", !T.resil.chip && !T.fore.chip, "chip in mine"); }
   return { O };
 }

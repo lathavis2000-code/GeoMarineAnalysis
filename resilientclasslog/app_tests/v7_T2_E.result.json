@@ -1,10 +1,7 @@
 {
- "pass": 2177,
- "fail": 2,
- "fails": [
-  "E0 start Resilience: levels table lists the Unknown group once ([\"No AI\",\"Teacher\",\"A little\",\"Half\",\"Most\",\"Unknown\",\"Unknown (student AI, amount not recorded)\"])",
-  "E9 counts agree across tabs with unclassified entries: 174/174/162/162"
- ],
+ "pass": 2181,
+ "fail": 0,
+ "fails": [],
  "notes": [
   "E4 rename: entries keep the old class name snapshot (History shows 'P1 Science' for old entries)",
   "E9 12 entries with empty band or subject: History 174, Insights 174, Resilience lessons 162, Forecast lessons 162"

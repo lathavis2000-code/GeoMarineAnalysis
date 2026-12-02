@@ -15,7 +15,7 @@ async function pairs(p, S, label, demo) {
   // Insights all-time 'any AI' = 1 - No AI share over ALL lessons; Resilience No-AI share is over the 8-week window
   const x = T.expInsights(S, "all", TODAY); ok(i.statAny === x.any, `${label}: Insights any-AI ${i.statAny} vs ${x.any}`);
   // Insights by-subject session counts add up to Insights sessions
-  const sum = (i.subject || []).reduce((a, [t]) => a + +(/\((\d+) session/.exec(t) || [0, 0])[1], 0); ok(sum === i.sessions, `${label}: Insights subject sessions ${sum} = ${i.sessions}`);
+  const sum = (i.subject || []).reduce((a, [t]) => a + +String((/\(([\d,]+) session/.exec(t) || [0, 0])[1]).replace(/,/g, ""), 0); ok(sum === i.sessions, `${label}: Insights subject sessions ${sum} = ${i.sessions}`);
   // Resilience window = History entries in the last 8 week-indices (test recomputation)
   const rx = T.expResil(S); ok(r.win === rx.win, `${label}: Resilience window ${r.win} vs History-derived ${rx.win}`);
   // headline numerator: History tags Students/Both within window

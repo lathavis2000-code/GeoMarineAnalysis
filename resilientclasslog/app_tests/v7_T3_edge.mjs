@@ -16,7 +16,8 @@ for (const [name, seedObj, expectN, expectNote] of [["v1 only", { "aiclasslog.v1
   const old = await p.evaluate(() => ({ v1: localStorage.getItem("aiclasslog.v1"), v2: localStorage.getItem("aiclasslog.v2proposed") }));
   const S = await snap(p); const { O } = await checkSnap(p, "M " + name, S, "mine");
   chk(`M ${name} history total`, S.tabs.history.total === expectN, `${S.tabs.history.total} vs ${expectN}`);
-  if (name === "v1 only") chk("M v1 (entries without band/subject) are counted by Resilience/Forecast like History", S.tabs.resil.total === S.tabs.history.total, `history ${S.tabs.history.total}, resilience ${S.tabs.resil.total}, forecast ${S.tabs.fore.total} (entries lacking band/subject are dropped by the lesson model without a word)`);
+  if (name === "v1 only") { const nn = {}; for (const t of ["resil", "fore"]) { await tab(p, t); nn[t] = await p.evaluate(() => { const e = document.querySelector("[data-unclassified]"); return e ? { n: +e.dataset.unclassified, t: e.innerText.replace(/\s+/g, " ") } : null; }); }
+      const dropped = S.tabs.history.total - S.tabs.resil.total; chk("M v1 (entries without band/subject): Resilience/Forecast say how many are left out (fix log 34, T3-03)", dropped > 0 ? (nn.resil && nn.resil.n === dropped && nn.fore && nn.fore.n === dropped && /Setup/.test(nn.resil.t)) : S.tabs.resil.total === S.tabs.history.total, `history ${S.tabs.history.total}, resilience ${S.tabs.resil.total}, forecast ${S.tabs.fore.total}, notes ${JSON.stringify(nn)}`); }
   const after = await p.evaluate(() => ({ v1: localStorage.getItem("aiclasslog.v1"), v2: localStorage.getItem("aiclasslog.v2proposed") }));
   chk(`M ${name} old keys byte-identical`, after.v1 === old.v1 && after.v2 === old.v2, "old key changed");
   if (expectNote) { await tab(p, "log"); chk(`M ${name} copy hint`, new RegExp("copied into this proposed v7 app").test(await p.evaluate(() => document.body.innerText)), "no migration hint"); }

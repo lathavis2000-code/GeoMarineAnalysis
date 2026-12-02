@@ -10,7 +10,7 @@ const COUNT = () => { const root = document.querySelector("[data-state]"); if (!
     if (e.closest(".ax") && /^Now$/.test(t)) continue; t.split(/\s+/).forEach(x => { if (/[A-Za-z]/.test(x)) words.push(x); }); out.push(t); }
   root.querySelectorAll("select").forEach(s => { const o = s.selectedOptions[0]; if (o) o.textContent.trim().split(/\s+/).forEach(x => { if (/[A-Za-z]/.test(x)) words.push(x); }); });
   return { n: words.length, text: words.join(" ") }; };
-const exp = { "R-RICH": 50, "R-EMPTY": 19, "F-RICH": 45, "F-RICH-trend": 45, "F-PARTIAL": 30, "F-MIN": 30, "R-DEMO": 48, "F-DEMO": 49, "F-DEMO-trend": 50, "R-EMPTY-demo": 37, "F-MIN-demo": 41 };
+const exp = { "R-RICH": 50, "R-EMPTY": 19, "F-RICH": 45, "F-RICH-trend": 45, "F-PARTIAL": 30, "F-MIN": 30, "R-DEMO": 48, "F-DEMO": 49, "F-DEMO-trend": 50, "R-EMPTY-demo": 41, "F-MIN-demo": 48 }   // fix log 34 (T1-D4): the 1-classroom 12-week demo (seed 1) is made differently now (stronger drift, stratified weekly share), so its screens differ: before 37 and 41, after 41 and 48; both are still inside 50;
 const counts = {};
 for (const w of [390, 1280]) {
   const { ctx, page: p } = await open(b, { w, dark: w === 390 });
