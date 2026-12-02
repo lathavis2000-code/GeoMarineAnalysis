@@ -123,6 +123,7 @@ p { margin: 0; }
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn.quiet { background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 500; }
 .btn.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
+.btn.armed { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); box-shadow: inset 0 0 0 3px var(--bad); font-weight: 700; }
 .btn.sm { min-height: 44px; min-width: 44px; padding: 6px 12px; width: auto; border-radius: 10px; font-size: 0.9rem; }
 
 /* form bits */
@@ -2312,7 +2313,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
   function fmtN(n) { return Number(n).toLocaleString("en-US"); }
   function progressRows(items, label) {
     return '<div class="pgs" role="group" aria-label="' + esc(label || "Data needed for a forecast") + '">' + items.map(function (it) {
-      var id = "pg" + (++uidN), done = it.need <= it.have, word = done ? it.doneWord : fmtN(it.need - it.have) + " more " + (it.need - it.have === 1 ? it.unit.replace(/s$/, "") : it.unit), frac = clamp(it.have / it.need, 0, 1);
+      var id = "pg" + (++uidN), done = it.need <= it.have, word = done ? it.doneWord : fmtN(it.need - it.have) + " more " + (it.need - it.have === 1 ? it.unit.replace(/s$/, "") : it.unit) + (it.win || ""), frac = clamp(it.have / it.need, 0, 1);
       return '<div class="pg" role="progressbar" aria-labelledby="' + id + '" aria-valuemin="0" aria-valuemax="' + it.need + '" aria-valuenow="' + Math.min(it.have, it.need) + '" aria-valuetext="' + esc(word) + '" data-pg="' + it.key + '" data-frac="' + r1(frac) + '"><span class="pg-track"><i style="width:' + r1(100 * frac) + '%"></i></span><span class="pg-txt" id="' + id + '">' + (done ? CHECK : "") + esc(word) + '</span></div>';
     }).join("") + '</div>';
   }
@@ -2331,6 +2332,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
 <!--END RCLVIZ-->
 <div class="wrap" id="app"></div>
 <div id="toastHost" aria-live="polite"></div>
+<div id="armLive" class="sr" role="status" aria-live="assertive"></div>
 <nav class="tabs" aria-label="Sections"><div class="in" id="tabs"></div></nav>
 
 <script>
@@ -2709,10 +2711,10 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     writeStore();
     S.undo = { prev: prev, cur: e };
     var done = snap.cname;
-    var next = firstUnlogged(S.date);
-    S.classId = next;
-    loadForm();
-    toast("Saved " + done, true);
+    var back = S.editBack && S.date !== TODAY, was = S.date; S.editBack = false;       /* D6: a saved edit of an earlier day returns to today, so the next lesson is not logged on the old date */
+    if (back) { S.date = TODAY; S.classId = null; pickDefaultClass(); }
+    else { S.classId = firstUnlogged(S.date); loadForm(); }
+    toast("Saved " + done + (back ? " (" + shortDate(was) + "). Back on today." : ""), true);
     render();
     window.scrollTo(0, 0);
   }
@@ -2781,7 +2783,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
         out.push('<div class="card entry" data-entry="' + esc(e.id) + '"><div class="row between"><b>' + esc(e.cname) + '</b></div><div class="tags">' + (demo ? '<span class="tag warn">Demo</span>' : "") + entrySummary(e) + '</div>' +
           (e.note ? '<div class="small muted">' + esc(e.note) + '</div>' : "") +
           (demo ? "" : '<div class="row">' + (classById(e.classId) ? '<button class="btn sm quiet" data-a="edit" data-v="' + e.id + '">Edit</button>' : '<span class="small muted">Class removed</span>') +
-          '<button class="btn sm danger" data-a="del" data-v="' + e.id + '">' + (arm ? "Tap again to delete" : "Delete") + '</button></div>') + '</div>');
+          '<button class="btn sm danger' + (arm ? " armed" : "") + '" data-a="del" data-v="' + e.id + '">' + (arm ? "Tap again to delete" : "Delete") + '</button></div>') + '</div>');
       });
       out.push('</div></div>');
     });
@@ -2874,7 +2876,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
   /* ---------- SETUP view ---------- */
   function confirmBtn(key, label, cls) {
     var arm = S.confirm === key;
-    return '<button class="btn ' + (cls || "danger") + '" data-a="confirm" data-v="' + key + '">' + (arm ? "Tap again to confirm" : label) + '</button>';
+    return '<button class="btn ' + (cls || "danger") + (arm ? " armed" : "") + '" data-a="confirm" data-v="' + key + '">' + (arm ? "Tap again to confirm" : label) + '</button>';
   }
   function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (String(cur) === String(v) ? " selected" : "") + '>' + esc(label) + '</option>'; }
   function ctxBlock(c, i) {
@@ -2930,7 +2932,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
         '<div class="field"><label class="small muted" for="cs' + i + '">Subject</label><select id="cs' + i + '" data-c="subject" data-id="' + c.id + '">' +
         SUBJECTS.map(function (b) { return '<option' + (c.subject === b ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</select></div></div>' +
         ctxBlock(c, i) +
-        '<div><button class="btn sm danger" data-a="confirm" data-v="' + key + '">' + (S.confirm === key ? "Tap again to remove" : "Remove class") + '</button></div></div>';
+        '<div><button class="btn sm danger' + (S.confirm === key ? " armed" : "") + '" data-a="confirm" data-v="' + key + '">' + (S.confirm === key ? "Tap again to remove" : "Remove class") + '</button></div></div>';
     }).join("") +
       '<div class="card stack-sm"><h3>Add a class</h3><div class="field"><label class="small muted" for="newName">Class name</label><input type="text" id="newName" maxlength="40" placeholder="e.g. Period 2 Chemistry" data-i="newName" value="' + esc(S.newName) + '"></div>' +
       '<div class="grid2"><div class="field"><label class="small muted" for="newBand">Grades</label><select id="newBand" data-i="newBand">' + BANDS.map(function (b) { return '<option' + ((S.newBand || "9-12") === b ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</select></div>' +
@@ -2947,7 +2949,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       (S.issues ? issuesHtml(S.issues) : "") +
       (S.exportText ? '<div class="stack-sm"><div class="small muted">' + esc(S.exportLabel) + '</div><textarea id="exportBox" readonly>' + esc(S.exportText) + '</textarea></div>' : "") +
       '<div class="field"><label class="small muted" for="restoreBox">Restore from a backup: paste it here</label><textarea id="restoreBox" data-i="restore" placeholder="Paste backup text">' + esc(S.restoreText) + '</textarea></div>' +
-      '<button class="btn quiet" data-a="restore">' + (S.confirm === "restore" ? "Tap again to restore" : "Restore backup (replaces current data)") + '</button>' +
+      '<button class="btn quiet' + (S.confirm === "restore" ? " armed" : "") + '" data-a="restore">' + (S.confirm === "restore" ? "Tap again to restore" : "Restore backup (replaces current data)") + '</button>' +
       keptCopies().map(function (k, i) { return '<button class="btn quiet" data-a="showkept" data-v="' + esc(k.key) + '">Show unreadable data kept (copy ' + (i + 1) + ')</button>'; }).join("") + '</div></div>');
     out.push('<div class="stack-sm"><h2>Clear all data</h2><p class="small muted">Removes your classes, entries and school rule changes from this device, any demo data, and any saved copies of unreadable data. Data saved by older versions of the app is not touched. This cannot be undone.</p>' + confirmBtn("wipe", "Clear all data") +
       '<p class="small" id="wipeLine" role="status">' + (S.confirm === "wipe" ? esc(wipeLine()) : "") + '</p></div>');
@@ -3279,6 +3281,10 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     ["explain", "study", "feedback"].forEach(function (c2) { SUBJECTS.forEach(function (sj) { BANDS.forEach(function (g) { var k = "s:" + c2 + "|" + sj + "|" + g; if (!bleachSet[k]) sPool.push(k); }); }); });
     var roiKeys = R.shuffle(tPool).slice(0, 10).concat(R.shuffle(sPool).slice(0, 10));
     roiKeys.forEach(function (k) { var tr = truth[k]; tr.use = Math.max(tr.use, .3); if (tr.side === "t") tr.time *= 2.5; else tr.delta += .5; tr.roi = true; });
+    /* v7 round 2 (complaint 4): SEED-LEVEL school factors, drawn from the seed alone (not from the classroom count or the weeks), so a seed gives a school with its own character at any size and classes 1..k of a bigger demo are still the same classes (prefix stability holds).
+       lvl = overall AI level (logit shift, +-1.0), gro = growth strength (how much of the lo-to-hi drift is used, 1.0 to 1.3), heavy = share of heavy use (scales the 'most' share, .55 to 1.5), well = how well lessons seem to go (+-.16 on the helped/got-in-the-way split), sjShift = subject mix (per-subject logit shift). The world still sets the direction. */
+    var RS = sbRng(hash32(seed, "school")), sch = { lvl: (2 * RS.u() - 1) * 1.0, gro: 1 + .3 * RS.u(), heavy: .55 + .95 * RS.u(), well: (2 * RS.u() - 1) * .16, sj: {} };
+    SUBJECTS.forEach(function (sj) { sch.sj[sj] = sbClip(.35 * RS.n(), -.6, .6); });
     var strata = []; SUBJECTS.forEach(function (sj) { BANDS.forEach(function (g) { strata.push([sj, g]); }); });
     var perm = R.shuffle(strata.map(function (x, j) { return j; }));
     var days = []; for (t = 0; t < W; t++) for (d = 0; d < 5; d++) days.push(addDays(p.anchor, 7 * t + d));
@@ -3303,8 +3309,9 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       SB_SC.forEach(function (c2) { sUse[c2] = truth["s:" + c2 + "|" + sj + "|" + g].use; sMul[c2] = Math.exp(.5 * RC.n()); });
       for (t = 0; t < W; t++) {
         if (t === br || t === br + 1) continue;
-        var RW = sbRng(hash32(seed, "week", c, t)), pu = world === "flat" ? flat : world === "falling" ? lo + (hi - lo) * (1 - sgm(kk * (t - mm))) : lo + (hi - lo) * sgm(kk * (t - mm));
-        var pm = world === "flat" ? 0.2 : world === "falling" ? 0.5 * (1 - sgm(0.2 * (t - mm))) : 0.5 * sgm(0.2 * (t - mm));
+        var RW = sbRng(hash32(seed, "week", c, t)), pu0 = world === "flat" ? flat : world === "falling" ? lo + (hi - lo) * sch.gro * (1 - sgm(kk * (t - mm))) : lo + (hi - lo) * sch.gro * sgm(kk * (t - mm));
+        pu0 = sbClip(pu0, .02, .98); var pu = sgm(Math.log(pu0 / (1 - pu0)) + (world === "flat" ? sch.lvl + sch.sj[sj] : Math.max(-.6, sch.lvl + sch.sj[sj])));      /* a school with a very low level still shows the world's direction */
+        var pm = Math.min(.85, sch.heavy * (world === "flat" ? 0.2 : world === "falling" ? 0.5 * (1 - sgm(0.2 * (t - mm))) : 0.5 * sgm(0.2 * (t - mm))));
         var plan = [], di, sj0;
         for (di = 0; di < 5; di++) { if (RW.u() > freq) continue; var nS = RW.u() < .08 ? 2 : 1; for (sj0 = 1; sj0 <= nS; sj0++) plan.push([di, sj0]); }
         var nPl = plan.length, isStu = {};      /* the week's share of student-AI lessons is drawn once (stochastic rounding of pu x lessons), then placed on random lessons: the seed still decides everything, the week noise is smaller than coin flips (fix log 34, T1-D4) */
@@ -3327,7 +3334,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
               if (RW.u() < 0.82) {
                 var pr = DEMO_RATE[lv], dl = scs.filter(function (c2) { return c2 !== "other"; }).map(function (c2) { return truth["s:" + c2 + "|" + sj + "|" + g].delta; });
                 var dm = dl.length ? .5 * (dl.reduce(function (a, b) { return a + b; }, 0) / dl.length) + .5 * Math.min.apply(null, dl) : 0;
-                var sh = Math.max(-.25, Math.min(.25, .35 * dm)), ph = Math.max(.03, pr[0] + sh), px = Math.max(.03, pr[2] - sh), v = RW.u();    // mild tilt so the planted weak purposes stay recoverable (deviation from docs/31, see docs/32)
+                var sh = Math.max(-.25, Math.min(.25, .35 * dm)), ph = Math.max(.03, pr[0] + sh + sch.well), px = Math.max(.03, pr[2] - sh - sch.well), v = RW.u();    // mild tilt so the planted weak purposes stay recoverable (deviation from docs/31, see docs/32)
                 comp = v < ph ? "helped" : v < ph + pr[1] ? "same" : "hindered";
               }
             }
@@ -3782,8 +3789,20 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     if (!n) return "";
     return '<div class="hint stack-sm" data-unclassified="' + n + '" role="note"><span class="small">' + esc(pl(n, "entry").replace(/entrys$/, "entries") + (n === 1 ? " has" : " have") + " no grade or subject and " + (n === 1 ? "is" : "are") + " left out here. Set the class in Setup.") + '</span><button class="btn sm quiet" data-a="tab" data-v="setup">Setup</button></div>';
   }
+  /* v7 round 2 (D4): entries dated after today (device date) are left out of Resilience and Forecast ("Now", the gate and the windows), as Insights leaves them out of its ranges; a one-line note says so. Demo data and canned fixtures are never future. */
+  function usable(sd) {
+    return derived("usable", function () {
+      if (sd.synth || V6.fix || V6.today) return { entries: sd.entries, future: 0 };
+      var keep = [], f = 0; sd.entries.forEach(function (e) { if (DATE_RE.test(e.date) && e.date > TODAY) f++; else keep.push(e); });
+      return { entries: f ? keep : sd.entries, future: f };
+    });
+  }
+  function futureNote(sd) {
+    var n = usable(sd).future; if (!n) return "";
+    return '<p class="small muted" data-future-note="' + n + '" role="note">' + esc(pl(n, "entry").replace(/entrys$/, "entries") + (n === 1 ? " is" : " are") + " dated after today and not counted here. Check the date on this device, or edit the entry.") + '</p>';
+  }
   function header(sd, tag, h1, extra, total) {
-    extra = (extra || "") + unclassifiedNote(sd);
+    extra = (extra || "") + unclassifiedNote(sd) + futureNote(sd);
     var top = srcSwitch() + (sd.synth ? ribbon(sd) + '<span class="cnt" data-cnt="lessons">' + fmtN(total || 0) + ((total || 0) === 1 ? ' lesson' : ' lessons') + '</span>' : "") + (tag || "");
     return '<div class="head"><div class="vhead">' + top + '</div><div class="row between nowrap"><h1 class="vh1">' + esc(h1) + '</h1>' + infoSheet() + '</div>' + (extra || "") + '</div>';
   }
@@ -3795,13 +3814,13 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
 
   /* ---------- NOW screen (Resilience tab) ---------- */
   function viewNow() {
-    var sd = DS.active(), RD = derived("res", function () { var Mm = lessonModel(sd.entries); return { M: Mm, st: nowStats(Mm) }; }), M = RD.M, st = RD.st, rich = st.N >= NOW_MIN_LESSONS, state = !rich ? "R-EMPTY" : sd.synth ? "R-DEMO" : "R-RICH", cw = cardW("r");
+    var sd = DS.active(), RD = derived("res", function () { var Mm = lessonModel(usable(sd).entries); return { M: Mm, st: nowStats(Mm) }; }), M = RD.M, st = RD.st, rich = st.N >= NOW_MIN_LESSONS, state = !rich ? "R-EMPTY" : sd.synth ? "R-DEMO" : "R-RICH", cw = cardW("r");
     var ra = ' data-src="' + (sd.synth ? "demo" : "mine") + '" data-lessons-total="' + M.list.length + '" data-lessons-window="' + st.N + '"';
     V6.wkey = [cardW("r"), cardW("fa"), cardW("fb")].join();
     if (!rich) {
       var need = NOW_MIN_LESSONS - st.N;
       return '<div class="stack" data-state="R-EMPTY"' + ra + '>' + header(sd, "", "Not enough data yet", "", M.list.length) + '<div class="vgrid mid"><section class="card stack-sm" data-chart="empty" aria-label="Data needed"><p>' + (sd.synth ? "This demo is too small. Add classrooms or weeks in Setup." : "Log lessons each week. Bars fill up.") + '</p>' +
-        Viz.progressRows([{ key: "lessons", have: st.N, need: NOW_MIN_LESSONS, unit: "lessons", doneWord: "Lessons done" }], "Data needed") + (sd.synth ? '<button class="btn quiet" data-a="tab" data-v="setup">Setup</button>' : '<button class="btn quiet" data-a="tab" data-v="log">Log a lesson</button>') + '</section></div></div>';
+        Viz.progressRows([{ key: "lessons", have: st.N, need: NOW_MIN_LESSONS, unit: "lessons", win: " in the last " + C6.LESSON_WINDOW + " weeks", doneWord: "Lessons done" }], "Data needed") + (sd.synth ? '<button class="btn quiet" data-a="tab" data-v="setup">Setup</button>' : '<button class="btn quiet" data-a="tab" data-v="log">Log a lesson</button>') + '</section></div></div>';
     }
     var N = st.N, head = st.ai === 0 ? "No AI in lessons" : "AI in " + (ten(st.ai, N) || 1) + " of 10 lessons";
     // AI in lessons
@@ -3869,8 +3888,8 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
   /* stage 1 (lesson model and weekly table) and stage 2 (the forecast) are separate memo entries, so a very large data set can be prepared in two short tasks (fix log 34, T3-01) */
   function fcStage1(sd) {
     return derived("fcT", function () {
-      var menu = classMenu(sd), cl = menu.items.indexOf(V6.cls) > -1 ? V6.cls : "all";
-      var en = cl === "all" ? sd.entries : sd.entries.filter(function (e) { return matchCls(e, cl, menu.group); });
+      var uen = usable(sd).entries, menu = classMenu({ synth: sd.synth, entries: uen }), cl = menu.items.indexOf(V6.cls) > -1 ? V6.cls : "all";
+      var en = cl === "all" ? uen : uen.filter(function (e) { return matchCls(e, cl, menu.group); });
       var Mm = lessonModel(en), today = todayFor(sd), lastD = ""; en.forEach(function (e) { if (DATE_RE.test(e.date) && e.date > lastD) lastD = e.date; });
       var clockBehind = !!(!sd.synth && today && lastD && dn(lastD) - dn(today) > 7);        /* 23-15: the device date is more than a week before the last lesson: the data cannot be called fresh */
       var tab = Fore.tableFromEntries(sd.events && sd.events.length ? attachPol(en, sd.events) : en);      /* no rule changes (demo): the copy that attachPol makes is skipped, same table */
@@ -3899,8 +3918,8 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     var rootAttrs = ' data-src="' + (sd.synth ? "demo" : "mine") + '" data-lessons-total="' + M.list.length + '"';
     var staleOnly = gate.stale && !f.missing.weeks && !f.missing.lessons, staleText = gate.clock ? "Check the date on this device." : "Log a lesson this week or last week.";
     if (state === "F-MIN") {
-      var g = gate, items = [{ key: "weeks", have: g.weeks.have, need: g.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: g.lessons.have, need: g.lessons.need, unit: "lessons", doneWord: "Lessons done" }];
-      if (stB !== "HIST") items.push({ key: "rated", have: g.rated.have, need: g.rated.need, unit: "ratings", doneWord: "Ratings done" });
+      var g = gate, items = [{ key: "weeks", have: g.weeks.have, need: g.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: g.lessons.have, need: g.lessons.need, unit: "lessons", win: " in the last " + C6.LESSON_WINDOW + " weeks", doneWord: "Lessons done" }];
+      if (stB !== "HIST") items.push({ key: "rated", have: g.rated.have, need: g.rated.need, unit: "ratings", win: " in the last " + C6.RATED_WINDOW + " weeks", doneWord: "Ratings done" });
       var ghosts = '<div class="vgrid f">' + vzCard("ghost-a", "AI use", Viz.frameUse(cwA), "", { cls: "ghostcard" }) + vzCard("ghost-b", stB === "HIST" ? "How it seemed" : "How it may seem", HONEST_LINE + Viz.frameSeemed(cwB), "", { cls: "ghostcard" }) + '</div>';
       return '<div class="stack" data-state="F-MIN"' + rootAttrs + ' data-view="avg">' + header(sd, tag, "Not enough data yet", "", M.list.length) + '<div class="vgrid mid"><section class="card stack-sm" data-chart="progress" data-reason="' + (staleOnly ? (gate.clock ? "clock" : "stale") : "thin") + '" aria-label="Data needed for a forecast"><p>' + (staleOnly ? staleText : "Log lessons each week. Bars fill up.") + '</p>' + (sd.synth ? '<p>Add classrooms or weeks in Setup.</p>' : "") + Viz.progressRows(items) + (staleOnly && !sd.synth ? '<button class="btn quiet" data-a="tab" data-v="log">Log a lesson</button>' : "") + '</section></div>' + ghosts + '</div>';
     }
@@ -3909,8 +3928,11 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     var logged = []; for (var w = Math.max(0, tNow - 11); w <= tNow; w++) if (by[w]) logged.push({ off: w - tNow, share: by[w].y / by[w].n, n: by[w].n, tip: (w === tNow ? "Now" : "Week " + (w - tNow)) + ": " + Math.round(100 * by[w].y / by[w].n) + "% of " + by[w].n + " lessons" });
     var fc = null, RANGE_TIP = " Likely range: where the next 4 weeks will probably land, 8 times in 10. It is the range of the 4-week share, not of one week.";
     if (stA === "FC") {       /* two 4-week blocks, each drawn flat across its weeks: weeks 1 to 4 (h = 4) and weeks 5 to 8 (h = 8) */
-      fc = { q10: U.q10, q50: U.q50, q90: U.q90, step: true, tips: {} };
-      [[4, "Next 4 weeks", U.h4], [8, "Weeks 5 to 8", U.h8]].filter(function (b) { return b[2]; }).forEach(function (b) { fc.tips[b[0]] = b[1] + ": recent average " + Math.round(100 * b[2].q50) + "%, likely range " + Math.round(100 * b[2].q10) + " to " + Math.round(100 * b[2].q90) + "%." + (b[0] === 4 ? RANGE_TIP : "") + " Not a prediction of AI's effect."; });
+      /* v7 round 2 (D7): the drawn line is the registered POINT forecast, the mean of the predictive (= the pooled share of the last 6 weeks, Beta(1,1) prior), not the median of the band (the median of a 4-week block can sit up to 4 points away). The band stays q10 to q90. Only the displayed statistic changes; the model and data-fc4 / data-fc8 (q10, q50, q90) are untouched. */
+      var lineOf = function (b) { return b ? Math.min(b.q90, Math.max(b.q10, b.mean)) : null; }, l4 = lineOf(U.h4), l8 = lineOf(U.h8);
+      fc = { q10: U.q10, q50: U.q50.map(function (v, j) { return j <= 4 ? l4 : l8; }), q90: U.q90, step: true, tips: {} };
+      U.h4.line = l4; if (U.h8) U.h8.line = l8;
+      [[4, "Next 4 weeks", U.h4], [8, "Weeks 5 to 8", U.h8]].filter(function (b) { return b[2]; }).forEach(function (b) { fc.tips[b[0]] = b[1] + ": recent average " + Math.round(100 * b[2].line) + "%, likely range " + Math.round(100 * b[2].q10) + " to " + Math.round(100 * b[2].q90) + "%." + (b[0] === 4 ? RANGE_TIP : "") + " Not a prediction of AI's effect."; });
     }
     var T = f.trend, trendOk = stA === "FC" && !!T && T.ok, trendOn = trendOk && !!V6.trend, tr = null, loggedN = 0;
     logged.forEach(function (p) { loggedN += p.n; });
@@ -3923,14 +3945,14 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     }
     var latest = logged.length ? Math.round(100 * logged[logged.length - 1].share) : 0;
     var aA = tr ? "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent. Trend view, not tested. If the recent trend continues: about " + Math.round(100 * T.h4.q50) + " percent over the next 4 weeks, likely range " + Math.round(100 * T.h4.q10) + " to " + Math.round(100 * T.h4.q90) + " percent." + (T.h8 ? " Weeks 5 to 8: about " + Math.round(100 * T.h8.q50) + " percent, likely range " + Math.round(100 * T.h8.q10) + " to " + Math.round(100 * T.h8.q90) + " percent." : "") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "") :
-      "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " If recent weeks continue, recent average of the last 6 weeks: " + Math.round(100 * U.h4.q50) + " percent over the next 4 weeks, likely range " + Math.round(100 * U.h4.q10) + " to " + Math.round(100 * U.h4.q90) + (U.h8 ? "; " + Math.round(100 * U.h8.q50) + " percent in weeks 5 to 8, likely range " + Math.round(100 * U.h8.q10) + " to " + Math.round(100 * U.h8.q90) + " percent." : ". No forecast for weeks 5 to 8.") : " No forecast. Logged data only.") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
+      "AI use. Logged: " + logged.length + " weeks, latest " + latest + " percent." + (fc ? " If recent weeks continue, recent average of the last 6 weeks: " + Math.round(100 * U.h4.line) + " percent over the next 4 weeks, likely range " + Math.round(100 * U.h4.q10) + " to " + Math.round(100 * U.h4.q90) + (U.h8 ? "; " + Math.round(100 * U.h8.line) + " percent in weeks 5 to 8, likely range " + Math.round(100 * U.h8.q10) + " to " + Math.round(100 * U.h8.q90) + " percent." : ". No forecast for weeks 5 to 8.") : " No forecast. Logged data only.") + " Now is the last logged week." + (sd.synth ? " Made-up demo data." : "");
     var svgA = Viz.svgUseForecast({ cw: cwA, logged: logged, fc: tr ? null : fc, tr: tr, aria: aA });
     var legA = Viz.legendFor(drawnKeys(svgA, "logged|forecast|trend|range|now"), ["logged", "forecast", "trend", "range", "now"]);
     var rowsA = logged.map(function (p) { return [weekTag(p.off), Math.round(100 * p.share) + "%", "", "", ""]; });
     if (tr) tr.blocks.forEach(function (b) { b.weekly.forEach(function (v, jj) { rowsA.push(["+" + (b.h - 3 + jj), "", Math.round(100 * v) + "%", Math.round(100 * b.q10) + "%", Math.round(100 * b.q90) + "%"]); }); });
     else if (fc) for (var k = 1; k < fc.q50.length; k++) rowsA.push(["+" + k, "", Math.round(100 * fc.q50[k]) + "%", Math.round(100 * fc.q10[k]) + "%", Math.round(100 * fc.q90[k]) + "%"]);
     var tA = Viz.tbl(tr ? "AI use, share of lessons each week. Trend view, not tested: a straight-line trend fitted to the last 12 weeks, carried forward. The range is for the 4-week share." : "AI use, share of lessons each week" + (fc ? ". If recent weeks continue: the last 6 weeks carried forward, one value for weeks +1 to +4" + (U.h8 ? " and one for +5 to +8" : "; no forecast for weeks +5 to +8") : ". No forecast, logged data only"), ["Week", "Logged", tr ? "Trend" : "Recent average", "Range low", "Range high"], rowsA);
-    var subRow = '<div class="vz-sub-row"><p class="vz-sub">Share of lessons each week</p>' + (trendOk ? '<button type="button" class="chip trendchip" data-a="trend" aria-pressed="' + trendOn + '">Trend view</button>' : "") + '</div>';
+    var subRow = '<div class="vz-sub-row">' + (trendOn ? "" : '<p class="vz-sub" data-msg="flat-why">Flat on purpose: last 6 weeks repeated</p>') + (trendOk ? '<button type="button" class="chip trendchip" data-a="trend" aria-pressed="' + trendOn + '">Trend view</button>' : "") + '</div>';
     var cardA = vzCard("use", "AI use", subRow + svgA + legA + (fc ? "" : NOFC_LINE), tA, { tag: trendOn ? "not tested" : !sd.synth && fc ? "experimental" : "" });   /* a baseline product is always Experimental (23-09) */
     // ---- chart B: FC, HIST or WAIT ----
     var c8 = [0, 0, 0]; M.list.forEach(function (l) { if (l.wk > tNow - C6.LESSON_WINDOW && l.cat > -1) c8[l.cat]++; });
@@ -3942,14 +3964,14 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     var titleB = stB === "HIST" ? "How it seemed" : "How it may seem", cardB;
     var tagB = !sd.synth && stB === "FC" && (EV.imp.h4 === "KEEP-EXPERIMENTAL" || (MX.h8 && EV.imp.h8 === "KEEP-EXPERIMENTAL") || MX.baselineProduct) ? "experimental" : "";
     if (stB === "WAIT") {
-      var wi = [{ key: "rated", have: gate.rated.have, need: gate.rated.need, unit: "ratings", doneWord: "Ratings done" }];
-      if (stA !== "FC") wi = [{ key: "weeks", have: gate.weeks.have, need: gate.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: gate.lessons.have, need: gate.lessons.need, unit: "lessons", doneWord: "Lessons done" }].concat(wi);
+      var wi = [{ key: "rated", have: gate.rated.have, need: gate.rated.need, unit: "ratings", win: " in the last " + C6.RATED_WINDOW + " weeks", doneWord: "Ratings done" }];
+      if (stA !== "FC") wi = [{ key: "weeks", have: gate.weeks.have, need: gate.weeks.need, unit: "weeks", doneWord: "Weeks done" }, { key: "lessons", have: gate.lessons.have, need: gate.lessons.need, unit: "lessons", win: " in the last " + C6.LESSON_WINDOW + " weeks", doneWord: "Lessons done" }].concat(wi);
       cardB = vzCard("seem", titleB, HONEST_LINE + (stA !== "FC" ? '<p>' + (staleOnly ? staleText : "Log lessons each week. Bars fill up.") + '</p>' : "") + Viz.progressRows(wi, "Data needed for the ratings forecast"), "");
     } else {
       var aB = titleB + ". Impressions, not test scores. " + rowsB.map(function (r, i) { return r.need ? r.label + ": need " + mL(r.need) + "." : i === 0 ? r.label + ": " + pctS(r.c, 0) + " percent helped, " + pctS(r.c, 1) + " same, " + pctS(r.c, 2) + " got in the way." : r.label + ": " + pctS(r.c, 0) + ", " + pctS(r.c, 1) + ", " + pctS(r.c, 2) + "."; }).join(" ") + (stB === "HIST" ? " No forecast. Logged data only." : "");
       var svgB = Viz.svgSeemed({ cw: cwB, rows: rowsB, title: titleB, aria: aB }), legB = Viz.legendFor(drawnKeys(svgB, "eh|es|ex"), ["eh", "es", "ex"]);
       var tB = Viz.tbl(titleB + (stB === "FC" ? ". Past ratings, newer weeks count more" : ". No forecast, logged data only"), ["Row", "Helped", "Same", "Got in the way", "Rated"], rowsB.map(function (r) { return r.need ? [r.label, "Need " + mL(r.need) + "", "", "", ""] : [r.label].concat([0, 1, 2].map(function (j) { return pctS(r.c, j) + "%"; })).concat([r.label === loggedLabel ? String(rated8) : ""]); }));
-      cardB = vzCard("seem", titleB, HONEST_LINE + legB + svgB + (stB === "HIST" ? NOFC_LINE : ""), tB, { tag: tagB, attr: trendOn ? ' data-trend-effect="none"' : "" });
+      cardB = vzCard("seem", titleB, HONEST_LINE + (trendOn ? '<p class="vz-honest" data-msg="trend-ai-only">Trend view: AI use only</p>' : "") + legB + svgB + (stB === "HIST" ? NOFC_LINE : ""), tB, { tag: tagB, attr: trendOn ? ' data-trend-effect="none"' : "" });
     }
     /* headline: a function of what is drawn (23-01); wording per D-d: a flat recent average says what it does */
     var head;
@@ -3963,7 +3985,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     else if (U && U.direction === "same") head = "Next 4 weeks: about the same.";
     var q3 = function (b) { return b ? [b.q10, b.q50, b.q90].map(function (v) { return v.toFixed(4); }).join(",") : ""; };
     var f4 = tr ? q3(tr.blocks[0]) : U ? q3(U.h4) : "", f8 = tr ? q3(tr.blocks[1]) : U ? q3(U.h8) : "";
-    return '<div class="stack" data-state="' + state + '" data-a="' + stA + '" data-b="' + stB + '" data-ha="' + hA + '" data-hb="' + hB + '"' + rootAttrs + ' data-logged-weeks="' + logged.length + '" data-logged-lessons="' + loggedN + '" data-view="' + (trendOn ? "trend" : "avg") + '"' + (f4 ? ' data-fc4="' + f4 + '"' : "") + (f8 ? ' data-fc8="' + f8 + '"' : "") + '>' + header(sd, tag, head, sel, M.list.length) + '<div class="vgrid f"><div class="col">' + cardA + '</div><div class="col">' + cardB + '</div></div></div>';
+    return '<div class="stack" data-state="' + state + '" data-a="' + stA + '" data-b="' + stB + '" data-ha="' + hA + '" data-hb="' + hB + '"' + rootAttrs + ' data-logged-weeks="' + logged.length + '" data-logged-lessons="' + loggedN + '" data-view="' + (trendOn ? "trend" : "avg") + '"' + (f4 ? ' data-fc4="' + f4 + '"' : "") + (!tr && U && U.h4 ? ' data-line4="' + U.h4.line.toFixed(4) + '"' : "") + (!tr && U && U.h8 ? ' data-line8="' + U.h8.line.toFixed(4) + '"' : "") + (f8 ? ' data-fc8="' + f8 + '"' : "") + '>' + header(sd, tag, head, sel, M.list.length) + '<div class="vgrid f"><div class="col">' + cardA + '</div><div class="col">' + cardB + '</div></div></div>';
   }
 
   /* ---------- value chip (also announced politely) ---------- */
@@ -4076,7 +4098,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       '<div class="chips" role="group" aria-label="New rule">' + RULES.map(function (r) { return '<button class="chip" data-a="addevent" data-v="' + r[0] + '">' + RULE_ICON[r[0]] + esc(r[1]) + '</button>'; }).join("") + '</div>' +
       (evs.length ? '<div class="stack-sm">' + evs.map(function (ev) {
         var key = "delev:" + ev.id;
-        return '<div class="row between"><span class="small">' + esc(shortDate(ev.date)) + ': ' + esc(labelOf(RULES, ev.rule)) + '</span><button class="btn sm danger" data-a="delevent" data-v="' + ev.id + '">' + (S.confirm === key ? "Tap again to remove" : "Remove") + '</button></div>';
+        return '<div class="row between"><span class="small">' + esc(shortDate(ev.date)) + ': ' + esc(labelOf(RULES, ev.rule)) + '</span><button class="btn sm danger' + (S.confirm === key ? " armed" : "") + '" data-a="delevent" data-v="' + ev.id + '">' + (S.confirm === key ? "Tap again to remove" : "Remove") + '</button></div>';
       }).join("") + '</div>' : '<p class="small muted">None recorded.</p>') + '</div></div>';
   }
   function addEvent(rule) {
@@ -4108,10 +4130,14 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
     resizeTimer = setTimeout(function () { if ((S.tab === "resil" || S.tab === "fore") && V6.wkey !== [cardW("r"), cardW("fa"), cardW("fb")].join()) render(); }, 120);
   });
   function toggle(arr, v) { var i = arr.indexOf(v); if (i > -1) arr.splice(i, 1); else arr.push(v); }
-  function setDate(d) { S.date = d; S.classId = null; pickDefaultClass(); }
+  function setDate(d) { S.date = d; S.editBack = false; S.classId = null; pickDefaultClass(); }
 
   var confirmTimer = null;
-  function armConfirm(key) { S.confirm = key; clearTimeout(confirmTimer); confirmTimer = setTimeout(function () { S.confirm = null; render(); }, 4000); }
+  var armT = 0, undoDemoT = 0;
+  function say(t) { var l = document.getElementById("armLive"); if (l) l.textContent = t; }
+  function armConfirm(key) { S.confirm = key; armT = Date.now(); say("Tap again to confirm. This cancels after 4 seconds."); clearTimeout(confirmTimer); confirmTimer = setTimeout(function () { if (S.confirm !== key) return; S.confirm = null; say("Cancelled. Nothing was changed."); render(); }, 4000); }
+  /* v7 round 2 (D1): a second tap within 450 ms of arming is a double tap, not a decision: it is ignored. Every two-tap button asks this before it acts. */
+  function tooSoon(key) { return S.confirm === key && Date.now() - armT < 450; }
 
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-a]"); if (!el) return;
@@ -4135,12 +4161,12 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       case "res": form.res = form.res === v ? null : v; if (!form.res) form.rb = null; break;
       case "rb": form.rb = form.rb === v ? null : v; break;
       case "addevent": addEvent(v); return;
-      case "delevent": if (S.confirm === "delev:" + v) { D.events = (D.events || []).filter(function (x) { return x.id !== v; }); S.confirm = null; writeStore(); toast("Rule change removed", false); } else armConfirm("delev:" + v); break;
+      case "delevent": if (tooSoon("delev:" + v)) return; if (S.confirm === "delev:" + v) { D.events = (D.events || []).filter(function (x) { return x.id !== v; }); S.confirm = null; writeStore(); toast("Rule change removed", false); } else armConfirm("delev:" + v); break;
       case "exportcsv5": if (!gate()) { S.exportText = ""; break; } copyOut(toCSV22(), "v5 extended CSV (22 columns: the original 11, then session_id, task_type, arr_tags, assessment_mode, concern_resolved, tool_problem, schema_version v5-proposed-1, then ai_intensity, result_vs_usual, result_basis, policy_change). The research loader accepts 11, 18 or 22 columns."); return;
       case "demogen": demoGenerateFromForm(false); break;
       case "demoseed": demoGenerateFromForm(true); break;
-      case "democlear": clearDemo(true); break;
-      case "undodemo": if (S.demoUndo) { var up = S.demoUndo; S.demoUndo = null; installDemo(up.demo, up.params); clearToast(); } break;
+      case "democlear": if (Date.now() - undoDemoT < 700) return; clearDemo(true); break;      /* D2: the second tap of a double tap on the Undo toast lands on this button once the toast is gone: ignore it */
+      case "undodemo": if (S.demoUndo) { undoDemoT = Date.now(); var up = S.demoUndo; S.demoUndo = null; installDemo(up.demo, up.params); clearToast(); } break;
       case "src": setSource(v); break;
       case "trend": V6.trend = !V6.trend; DS.ver++; break;      /* no data changed: the memo (forecast and trend numbers) is kept, the toggle only redraws */
       case "histmore": S.histN += 200; break;
@@ -4164,12 +4190,14 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       case "allnone": allNone(); return;
       case "undo": undoLast(); return;
       case "range": S.range = v; break;
-      case "edit": var e = D.entries.filter(function (x) { return x.id === v; })[0]; if (e) { S.date = e.date; S.classId = e.classId; if (!classById(e.classId)) { S.classId = null; } loadForm(e.sid); S.tab = "log"; window.scrollTo(0, 0); } break;
+      case "edit": var e = D.entries.filter(function (x) { return x.id === v; })[0]; if (e) { S.editBack = e.date !== TODAY; S.date = e.date; S.classId = e.classId; if (!classById(e.classId)) { S.classId = null; } loadForm(e.sid); S.tab = "log"; window.scrollTo(0, 0); } break;
       case "del":
+        if (tooSoon("del:" + v)) return;
         if (S.confirm === "del:" + v) { D.entries = D.entries.filter(function (x) { return x.id !== v; }); S.confirm = null; writeStore(); pickDefaultClass(); toast("Entry deleted", false); }
         else armConfirm("del:" + v);
         break;
       case "confirm":
+        if (tooSoon(v)) return;
         if (S.confirm === v) {
           S.confirm = null;
           if (v === "wipe") wipeAll();
@@ -4187,6 +4215,7 @@ Object.freeze(window.RCL6_CONSTANTS.VERDICT); Object.freeze(window.RCL6_CONSTANT
       case "exportctx": if (!gate()) { S.exportText = ""; break; } copyOut(toCtxCSV(), "Class context CSV (one row per class; IEP share is exported as a number: none 0, some 0.15, many 0.4)."); return;
       case "exportjson": copyOut(JSON.stringify(D), "Full backup."); return;
       case "restore":
+        if (tooSoon("restore")) return;
         var obj = null;
         try { obj = clean(JSON.parse(S.restoreText)); } catch (err) { obj = null; }
         if (!obj) { S.confirm = null; toast("That does not look like a backup from this app", false); }

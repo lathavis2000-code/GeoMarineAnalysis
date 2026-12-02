@@ -26,16 +26,16 @@ await firstDel().click(); await p.waitForTimeout(60);
 const lab1 = await firstDel().innerText(); const mid = (await L.txt(p)).match(/(\d+) entr/)[0];
 console.log("tap 1: button now reads:", JSON.stringify(lab1), "| count", mid);
 await L.shot(p, "E_delete_armed", false);
-await firstDel().click(); await p.waitForTimeout(100);
+await p.waitForTimeout(500); await firstDel().click(); await p.waitForTimeout(100);       // round 2 (D1): a second tap within 450 ms of arming is ignored
 const d1 = (await L.txt(p)).match(/(\d+) entr/)[0];
 console.log("tap 2: count", d1, "| toast:", (await p.evaluate(() => document.getElementById("toastHost").innerText)).replace(/\n/g, " "), await p.evaluate(() => [...document.querySelectorAll("#toastHost button")].map(b => b.getAttribute("data-a"))));
 const und = p.locator("#toastHost button").first(); if (await und.count()) { await und.click(); await p.waitForTimeout(120); }
 const d2 = (await L.txt(p)).match(/(\d+) entr/)[0]; console.log("after Undo:", d2, "| top row restored:", (await histList())[0] === topRow);
-L.note("E-del", d1 === "19 entries" && d2 === "20 entries" && mid === "20 entries", "Delete: tap 1 arms (nothing removed), tap 2 removes one, Undo returns it", { d0, mid, d1, d2 });
+L.note("E-del", /^19 entr/.test(d1) && /^19 entr/.test(d2) && /^20 entr/.test(mid), "Delete: tap 1 arms (nothing removed), tap 2 removes one (the toast has no Undo for a delete, as documented in docs/35)", { d0, mid, d1, d2 });
 // double tap on Delete: must remove only ONE entry
 await L.tab(p, "history"); await firstDel().dblclick(); await p.waitForTimeout(150); const d3 = (await L.txt(p)).match(/(\d+) entr/)[0]; console.log("double tap on Delete ->", d3);
-L.note("E-del2", d3 === "19 entries" || d3 === "20 entries", "double tap on Delete removes at most one entry", { d3 });
-if (d3 === "19 entries") { const u = p.locator("#toastHost button").first(); if (await u.count()) await u.click(); await p.waitForTimeout(100); }
+L.note("E-del2", /^(19|20) entr/.test(d3), "double tap on Delete removes at most one entry", { d3 });
+if (/^19 entr/.test(d3)) { const u = p.locator("#toastHost button").first(); if (await u.count()) await u.click(); await p.waitForTimeout(100); }
 // (c) school rule change add/remove
 await L.tab(p, "setup");
 await p.click("[data-a=addevent][data-v=ban], [data-a=addevent]"); await p.waitForTimeout(80);
@@ -43,7 +43,7 @@ console.log("rules:", (await L.txt(p)).split("School AI rule changed")[1].slice(
 await L.tab(p, "resil"); const rr = await L.txt(p); console.log("Resilience with rule change (first 8 lines):", rr.split("\n").slice(0, 8).join(" | "));
 await L.tab(p, "setup");
 const de = p.locator("[data-a=delevent]"); console.log("delevent buttons", await de.count());
-await de.first().click(); await p.waitForTimeout(60); await p.locator("[data-a=delevent]").first().click(); await p.waitForTimeout(100);
+await de.first().click(); await p.waitForTimeout(500); await p.locator("[data-a=delevent]").first().click(); await p.waitForTimeout(100);
 console.log("rules after remove:", (await L.txt(p)).split("School AI rule changed")[1].slice(0, 220).replace(/\n/g, " | "));
 // (d) future dates + Insights ranges
 await L.setDay(p, "2026-12-20"); await L.logSession(p, { cls: "P1 Math", use: "students", int: "half", comp: "helped" });   // Dec 20 entry

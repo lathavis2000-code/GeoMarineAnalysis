@@ -11,21 +11,21 @@ const real = T.randomEntries(71, TODAY, 100); real.forEach((e, i) => e.id = "rea
   await tab(p, "history"); const first = p.locator("[data-a=del]").first(); const id = await first.getAttribute("data-v");
   await first.click(); ok((await first.textContent()).trim() === "Tap again to delete", "F1 delete entry arms");
   ok((await T.stored(p)).entries.length === real.length, "F1 delete entry: nothing removed on tap 1");
-  await first.click(); await p.waitForTimeout(50); ok((await T.stored(p)).entries.length === real.length - 1 && !(await T.stored(p)).entries.some(e => e.id === id), "F1 delete entry removed on tap 2");
+  await p.waitForTimeout(500); await first.click(); await p.waitForTimeout(50); ok((await T.stored(p)).entries.length === real.length - 1 && !(await T.stored(p)).entries.some(e => e.id === id), "F1 delete entry removed on tap 2");
   await tab(p, "setup"); const rc = p.locator("[data-a=confirm][data-v^='delc:']").first(); const nc = (await T.stored(p)).classes.length;
-  await rc.click(); ok(/Tap again/.test(await rc.textContent()), "F1 remove class arms"); await rc.click(); await p.waitForTimeout(50);
+  await rc.click(); ok(/Tap again/.test(await rc.textContent()), "F1 remove class arms"); await p.waitForTimeout(500); await rc.click(); await p.waitForTimeout(50);
   ok((await T.stored(p)).classes.length === nc - 1, "F1 remove class removed on tap 2");
   await p.click("[data-a=addevent][data-v=ban]"); await p.waitForTimeout(40); const de = p.locator("[data-a=delevent]").first();
   await de.click(); ok(/Tap again/.test(await de.textContent()), "F1 rule change arms"); ok((await T.stored(p)).events.length === 1, "F1 rule kept after tap 1");
-  await de.click(); await p.waitForTimeout(50); ok((await T.stored(p)).events.length === 0, "F1 rule change removed on tap 2");
+  await p.waitForTimeout(500); await de.click(); await p.waitForTimeout(50); ok((await T.stored(p)).events.length === 0, "F1 rule change removed on tap 2");
   // a different button between the taps disarms (tap 1 of rule, then another action, then tap 2 only re-arms)
   await p.click("[data-a=addevent][data-v=ban]"); await p.waitForTimeout(40); const de2 = p.locator("[data-a=delevent]").first(); await de2.click(); await p.click("[data-a=tab][data-v=setup]"); await p.waitForTimeout(30);
   await p.locator("[data-a=delevent]").first().click(); ok((await T.stored(p)).events.length === 1, "F1 another action between the taps disarms (rule kept)");
   const rs = await p.evaluate(() => document.querySelector("[data-a=exportjson]") && true); await p.click("[data-a=exportjson]"); await p.waitForTimeout(40);
   const backup = await p.evaluate(() => document.getElementById("exportBox").value); await p.fill("#restoreBox", backup);
-  await p.click("[data-a=restore]"); ok(/Tap again/.test(await p.locator("[data-a=restore]").textContent()), "F1 restore arms"); await p.click("[data-a=restore]"); await p.waitForTimeout(60);
+  await p.click("[data-a=restore]"); ok(/Tap again/.test(await p.locator("[data-a=restore]").textContent()), "F1 restore arms"); await p.waitForTimeout(500); await p.click("[data-a=restore]"); await p.waitForTimeout(60);
   ok((await T.stored(p)).entries.length === real.length - 1, "F1 restore done on tap 2");
-  await p.click("[data-a=confirm][data-v=wipe]"); ok((await T.stored(p)).entries.length === real.length - 1, "F1 clear all: nothing on tap 1"); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60);
+  await p.click("[data-a=confirm][data-v=wipe]"); ok((await T.stored(p)).entries.length === real.length - 1, "F1 clear all: nothing on tap 1"); await p.waitForTimeout(500); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60);
   ok((await T.stored(p)).entries.length === 0, "F1 clear all done on tap 2"); ok(o.errs.length === 0, "F1 console " + o.errs); await o.ctx.close();
 }
 
@@ -87,7 +87,7 @@ for (const today of ["2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22"]) {
   const o = await open(b, { today: TODAY, store: T.docOf(real) }), p = o.page; await tab(p, "setup");
   await p.fill("#demoForm input[name=classrooms]", "9"); await p.fill("#demoForm input[name=weeks]", "30"); await p.fill("#demoForm input[name=seed]", "11"); await p.check("#demoForm input[name=world][value=falling]"); await p.click("[data-a=demogen]"); await p.waitForTimeout(80);
   const h1 = await p.getAttribute("#demoStats", "data-hash"); await p.click("[data-a=src][data-v=mine]");
-  await p.click("[data-a=confirm][data-v=wipe]"); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60);
+  await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60);
   const form = await p.evaluate(() => ({ c: document.querySelector("#demoForm input[name=classrooms]").value, w: document.querySelector("#demoForm input[name=weeks]").value, s: document.querySelector("#demoForm input[name=seed]").value, wd: document.querySelector("#demoForm input[name=world]:checked").value }));
   ok(JSON.stringify(form) === JSON.stringify({ c: "6", w: "40", s: "7050", wd: "rising" }), "F6 form back to defaults " + JSON.stringify(form));
   await p.locator("[data-a=src][data-v=demo]").first().click(); await p.waitForTimeout(100); const st = await p.evaluate(() => ({ ...document.getElementById("demoStats").dataset }));
@@ -106,7 +106,7 @@ for (const today of ["2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22"]) {
   await p.evaluate(([e]) => { RCLApp.loadMine({ entries: e }); RCLApp.setToday("2026-05-20"); }, [ents]); await tab(p, "fore");
   const prog = await p.evaluate(() => [...document.querySelectorAll("[data-pg] .pg-txt")].map(e => e.textContent.trim()));
   note("F7 progress texts " + JSON.stringify(prog)); ok(!prog.some(x => /\b1 more (ratings|lessons|weeks)\b/.test(x)), "F7 no '1 more ratings/lessons/weeks'");
-  ok(prog.some(x => /^1 more (rating|lesson|week)$/.test(x)) || !prog.some(x => /^1 more/.test(x)), "F7 singular where it is 1");
+  ok(prog.some(x => /^1 more (rating|lesson|week)( in the last \d+ weeks)?$/.test(x)) || !prog.some(x => /^1 more/.test(x)), "F7 singular where it is 1");
   ok(o.errs.length === 0, "F7 console " + o.errs); await o.ctx.close();
 }
 

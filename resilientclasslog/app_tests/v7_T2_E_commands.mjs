@@ -89,7 +89,7 @@ await tab(p, "setup");
   await T.sourceSwitch(p, "demo"); const ds = await dst().catch(() => null); await tab(p, "setup"); const d2 = await dst(); ok(d2 && d2.hash === hh, "E6 Demo after clear-all regenerates the default demo (same hash as default)");
   S = await T.demoEntries(p); await synced(S, "E6 demo after clear all", { demo: true });
   // Clear all while the demo is the source
-  await tab(p, "setup"); await p.click("[data-a=confirm][data-v=wipe]"); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(80);
+  await tab(p, "setup"); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(80);
   ok(await T.src(p) === "mine" && !(await p.$("#demoStats")), "E6 clear all from demo source: demo gone, source mine"); await synced([], "E6 clear all from demo");
 }
 /* ---- E7 after clear all, normal use works: add class, log, all tabs follow ---- */

@@ -9,8 +9,8 @@
  },
  "R-EMPTY 390l": {
   "state": "R-EMPTY",
-  "words": 19,
-  "screenWords": 26,
+  "words": 23,
+  "screenWords": 30,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -25,8 +25,8 @@
  },
  "F-RICH 390l": {
   "state": "F-RICH",
-  "words": 45,
-  "screenWords": 67,
+  "words": 46,
+  "screenWords": 68,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -41,32 +41,32 @@
  },
  "F-PARTIAL 390l": {
   "state": "F-PARTIAL",
-  "words": 37,
-  "screenWords": 49,
+  "words": 42,
+  "screenWords": 54,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-MIN 390l": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-EMPTY 390l": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-DEMO 390l": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 81,
+  "words": 50,
+  "screenWords": 82,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -81,16 +81,16 @@
  },
  "F-DEMO-400 390l": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 86,
+  "words": 50,
+  "screenWords": 87,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-DEMO-1 390l": {
   "state": "F-DEMO",
-  "words": 47,
-  "screenWords": 60,
+  "words": 48,
+  "screenWords": 61,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -114,7 +114,7 @@
  "HISTORY-demo 390l": {
   "state": null,
   "words": null,
-  "screenWords": 2272,
+  "screenWords": 2395,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -122,7 +122,7 @@
  "INSIGHTS-demo 390l": {
   "state": null,
   "words": null,
-  "screenWords": 261,
+  "screenWords": 255,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -157,8 +157,8 @@
  },
  "R-EMPTY 390d": {
   "state": "R-EMPTY",
-  "words": 19,
-  "screenWords": 26,
+  "words": 23,
+  "screenWords": 30,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -173,8 +173,8 @@
  },
  "F-RICH 390d": {
   "state": "F-RICH",
-  "words": 45,
-  "screenWords": 67,
+  "words": 46,
+  "screenWords": 68,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -189,32 +189,32 @@
  },
  "F-PARTIAL 390d": {
   "state": "F-PARTIAL",
-  "words": 37,
-  "screenWords": 49,
+  "words": 42,
+  "screenWords": 54,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-MIN 390d": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-EMPTY 390d": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-DEMO 390d": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 81,
+  "words": 50,
+  "screenWords": 82,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -229,16 +229,16 @@
  },
  "F-DEMO-400 390d": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 86,
+  "words": 50,
+  "screenWords": 87,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-DEMO-1 390d": {
   "state": "F-DEMO",
-  "words": 47,
-  "screenWords": 60,
+  "words": 48,
+  "screenWords": 61,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -262,7 +262,7 @@
  "HISTORY-demo 390d": {
   "state": null,
   "words": null,
-  "screenWords": 2272,
+  "screenWords": 2395,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -270,7 +270,7 @@
  "INSIGHTS-demo 390d": {
   "state": null,
   "words": null,
-  "screenWords": 261,
+  "screenWords": 255,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -305,8 +305,8 @@
  },
  "R-EMPTY 1280l": {
   "state": "R-EMPTY",
-  "words": 19,
-  "screenWords": 26,
+  "words": 23,
+  "screenWords": 30,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -321,8 +321,8 @@
  },
  "F-RICH 1280l": {
   "state": "F-RICH",
-  "words": 45,
-  "screenWords": 67,
+  "words": 46,
+  "screenWords": 68,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -337,32 +337,32 @@
  },
  "F-PARTIAL 1280l": {
   "state": "F-PARTIAL",
-  "words": 37,
-  "screenWords": 49,
+  "words": 42,
+  "screenWords": 54,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-MIN 1280l": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-EMPTY 1280l": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-DEMO 1280l": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 81,
+  "words": 50,
+  "screenWords": 82,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -377,16 +377,16 @@
  },
  "F-DEMO-400 1280l": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 86,
+  "words": 50,
+  "screenWords": 87,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
  },
  "F-DEMO-1 1280l": {
   "state": "F-DEMO",
-  "words": 47,
-  "screenWords": 60,
+  "words": 48,
+  "screenWords": 61,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -410,7 +410,7 @@
  "HISTORY-demo 1280l": {
   "state": null,
   "words": null,
-  "screenWords": 2272,
+  "screenWords": 2395,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -418,7 +418,7 @@
  "INSIGHTS-demo 1280l": {
   "state": null,
   "words": null,
-  "screenWords": 261,
+  "screenWords": 255,
   "overflowX": false,
   "small": [],
   "bg": "rgb(243, 246, 247)"
@@ -453,8 +453,8 @@
  },
  "R-EMPTY 1280d": {
   "state": "R-EMPTY",
-  "words": 19,
-  "screenWords": 26,
+  "words": 23,
+  "screenWords": 30,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -469,8 +469,8 @@
  },
  "F-RICH 1280d": {
   "state": "F-RICH",
-  "words": 45,
-  "screenWords": 67,
+  "words": 46,
+  "screenWords": 68,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -485,32 +485,32 @@
  },
  "F-PARTIAL 1280d": {
   "state": "F-PARTIAL",
-  "words": 37,
-  "screenWords": 49,
+  "words": 42,
+  "screenWords": 54,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-MIN 1280d": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-EMPTY 1280d": {
   "state": "F-MIN",
-  "words": 30,
-  "screenWords": 37,
+  "words": 38,
+  "screenWords": 45,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-DEMO 1280d": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 81,
+  "words": 50,
+  "screenWords": 82,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -525,16 +525,16 @@
  },
  "F-DEMO-400 1280d": {
   "state": "F-DEMO",
-  "words": 49,
-  "screenWords": 86,
+  "words": 50,
+  "screenWords": 87,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
  },
  "F-DEMO-1 1280d": {
   "state": "F-DEMO",
-  "words": 47,
-  "screenWords": 60,
+  "words": 48,
+  "screenWords": 61,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -558,7 +558,7 @@
  "HISTORY-demo 1280d": {
   "state": null,
   "words": null,
-  "screenWords": 2272,
+  "screenWords": 2395,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"
@@ -566,7 +566,7 @@
  "INSIGHTS-demo 1280d": {
   "state": null,
   "words": null,
-  "screenWords": 261,
+  "screenWords": 255,
   "overflowX": false,
   "small": [],
   "bg": "rgb(13, 22, 27)"

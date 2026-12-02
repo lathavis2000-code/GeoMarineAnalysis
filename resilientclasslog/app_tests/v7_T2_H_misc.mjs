@@ -9,8 +9,8 @@ const real = T.randomEntries(71, TODAY, 100); real.forEach((e, i) => e.id = "rea
   await tab(p, "setup"); await p.click("[data-a=exportjson]"); await p.waitForTimeout(60);
   const backup = await p.evaluate(() => { const t = document.getElementById("exportBox"); return t ? t.value : null; });
   ok(!!backup && backup.includes('"entries"'), "H1 backup text offered");
-  await p.click("[data-a=confirm][data-v=wipe]"); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60); await T.checkAll(p, [], TODAY, "H1 after clear all");
-  await tab(p, "setup"); await p.fill("#restoreBox", backup); const v0 = await T.ver(p); await p.click("[data-a=restore]"); await p.click("[data-a=restore]"); await p.waitForTimeout(80);
+  await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60); await T.checkAll(p, [], TODAY, "H1 after clear all");
+  await tab(p, "setup"); await p.fill("#restoreBox", backup); const v0 = await T.ver(p); await p.click("[data-a=restore]"); await p.waitForTimeout(500); await p.click("[data-a=restore]"); await p.waitForTimeout(80);
   ok((await T.ver(p)) > v0, "H1 restore bumps ver"); const st = (await T.stored(p)).entries; ok(st.length === real.length, `H1 restored ${st.length} of ${real.length}`);
   await T.checkAll(p, st, TODAY, "H1 after restore (no reload)"); await T.reload(p); await T.checkAll(p, st, TODAY, "H1 after restore + reload");
   ok(o.errs.length === 0, "H1 console " + o.errs); await o.ctx.close();

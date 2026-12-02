@@ -24,7 +24,7 @@ for (const [name, seedObj, expectN, expectNote] of [["v1 only", { "aiclasslog.v1
   // demo + real together then clear all, old keys still untouched, reload: not re-imported
   await gen(p, {}); const S2 = await snap(p); await checkSnap(p, `M ${name} demo on migrated`, S2, "demo");
   chk(`M ${name} real storage unchanged by demo`, (await p.evaluate(() => localStorage.getItem("aiclasslog.v5proposed"))) !== null, "");
-  await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.click("[data-v=wipe]"); await p.waitForTimeout(60);
+  await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-v=wipe]"); await p.waitForTimeout(60);
   const aft = await p.evaluate(() => ({ v1: localStorage.getItem("aiclasslog.v1"), v2: localStorage.getItem("aiclasslog.v2proposed") })); chk(`M ${name} clear all leaves legacy keys`, aft.v1 === old.v1 && aft.v2 === old.v2, "");
   await p.reload(); await p.waitForFunction(() => document.getElementById("app").children.length); const S3 = await snap(p); chk(`M ${name} after clear all+reload empty (no re-import)`, S3.tabs.history.total === 0, "history " + S3.tabs.history.total);
   chk(`M ${name} no errors`, errs.length === 0, errs.join("|")); await ctx.close();
@@ -42,7 +42,7 @@ for (const [name, raw] of [["truncated JSON", '{"v":5,"classes":[{"id":"a","name
   // generate demo on top of corrupt store: v5 corrupt key and kept copy unchanged
   const before = await store(p); await gen(p, { classrooms: 4, weeks: 20 }); const S2 = await snap(p); await checkSnap(p, `X ${name} demo`, S2, "demo"); chk(`X ${name} demo leaves corrupt store untouched`, (await store(p)) === before, "storage changed by demo");
   await p.click("[data-a=src][data-v=mine]"); await tab(p, "setup"); const showKept = await p.$$("[data-a=showkept]"); if (raw !== "null") chk(`X ${name} Setup offers kept copy`, showKept.length >= 1, "");
-  await p.click("[data-v=wipe]"); await p.click("[data-v=wipe]"); await p.waitForTimeout(60); const k3 = await keys(p); chk(`X ${name} clear all removes kept copies`, !k3.some(k => /corrupt/.test(k)), k3.join());
+  await p.click("[data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-v=wipe]"); await p.waitForTimeout(60); const k3 = await keys(p); chk(`X ${name} clear all removes kept copies`, !k3.some(k => /corrupt/.test(k)), k3.join());
   chk(`X ${name} v5 key valid empty doc after clear all`, await p.evaluate(() => { try { const d = JSON.parse(localStorage.getItem("aiclasslog.v5proposed")); return d.entries.length === 0; } catch (e) { return false; } }), "");
   await tab(p, "log"); chk(`X ${name} lost-data banner gone after clear all`, !/could not be read/.test(await p.evaluate(() => document.body.innerText)), "banner still visible");
   chk(`X ${name} no errors`, errs.length === 0, errs.join("|")); await ctx.close();
@@ -50,7 +50,7 @@ for (const [name, raw] of [["truncated JSON", '{"v":5,"classes":[{"id":"a","name
 // 6 distinct corrupt versions: slot 5 replaced, first 4 stay
 { const { ctx, page: p } = await openSeeded(b, { "aiclasslog.v5proposed": "{c0" }); for (let i = 1; i < 7; i++) { await p.evaluate(i => localStorage.setItem("aiclasslog.v5proposed", "{c" + i), i); await p.reload(); await p.waitForFunction(() => document.getElementById("app").children.length); }
   const kk = (await keys(p)).filter(k => /corrupt/.test(k)); chk("X six corrupt versions keep at most 5 copies", kk.length === 5, kk.join());
-  await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.click("[data-v=wipe]"); chk("X clear all removes all five kept copies", !(await keys(p)).some(k => /corrupt/.test(k)), (await keys(p)).join()); await ctx.close(); }
+  await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-v=wipe]"); chk("X clear all removes all five kept copies", !(await keys(p)).some(k => /corrupt/.test(k)), (await keys(p)).join()); await ctx.close(); }
 // valid JSON with hostile entries (prototype keys, huge fields, bad dates, duplicates)
 { const evil = JSON.stringify({ v: 5, classes: [{ id: "__proto__", name: "<img src=x onerror=alert(1)>" }, { id: "a", name: "A", band: "99", subject: "Nope" }], entries: [{ id: "__proto__", date: "2026-11-02", classId: "a", use: "students" }, { id: "dup", date: "2026-11-02", classId: "a", use: "none" }, { id: "dup2", date: "2026-11-02", classId: "a", use: "none" }, { id: "z", date: "2026-11-31", classId: "a", use: "none" }, { id: "n", date: "2026-11-03", classId: "a", use: "students", note: "<b>x</b>".repeat(100), t: ["a"], s: new Array(1000).fill("x") }], events: [{ date: "2026-11-01", rule: "ban" }] });
   const { ctx, page: p, errs } = await openSeeded(b, { "aiclasslog.v5proposed": evil }); const S = await snap(p); await checkSnap(p, "X hostile entries", S, "mine");
@@ -66,7 +66,7 @@ for (const [name, init] of [["getItem/setItem throw", `Storage.prototype.getItem
     const S1 = await snap(p); await checkSnap(p, "B " + name + " logged in memory", S1, "mine"); chk(`B ${name} entry kept in memory`, S1.tabs.history.total === 1, "" + S1.tabs.history.total);
     await tab(p, "log"); chk(`B ${name} user warned that saving is blocked`, /blocking saving/.test(await p.evaluate(() => document.body.innerText)), "no banner");
     await gen(p, { classrooms: 6, weeks: 40 }); const S2 = await snap(p); await checkSnap(p, `B ${name} demo works`, S2, "demo");
-    await p.click("[data-a=src][data-v=mine]"); await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.click("[data-v=wipe]"); await p.waitForTimeout(60);
+    await p.click("[data-a=src][data-v=mine]"); await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-v=wipe]"); await p.waitForTimeout(60);
     const S3 = await snap(p); await checkSnap(p, `B ${name} clear all in memory`, S3, "mine"); chk(`B ${name} clear all resets in-memory entries`, S3.tabs.history.total === 0, "history total " + S3.tabs.history.total);
     await tab(p, "setup"); await p.click("[data-a=demoseed]"); await p.waitForTimeout(60); await p.click("[data-a=democlear]"); await p.click("[data-a=undodemo]");
     chk(`B ${name} no uncaught errors`, errs.filter(e => !/blocked|denied|quota/i.test(e)).length === 0, errs.join(" | "));
@@ -87,7 +87,7 @@ for (const [name, init] of [["getItem/setItem throw", `Storage.prototype.getItem
   await pa.click("[data-a=src][data-v=mine]"); Sa = await snap(pa); await checkSnap(pa, "T A mine after switching", Sa, "mine"); chk("T A hist 2", Sa.tabs.history.total === 2, "");
   chk("T A no 'Updated from another tab' leaked while on demo", true, "");
   // B Clear all while A holds a demo and edit state
-  await pa.click("[data-a=src][data-v=demo]"); await tab(pb, "setup"); await pb.click("[data-v=wipe]"); await pb.click("[data-v=wipe]"); await pb.waitForTimeout(150); await pa.waitForTimeout(150);
+  await pa.click("[data-a=src][data-v=demo]"); await tab(pb, "setup"); await pb.click("[data-v=wipe]"); await pb.waitForTimeout(500); await pb.click("[data-v=wipe]"); await pb.waitForTimeout(150); await pa.waitForTimeout(150);
   Sa = await snap(pa); await checkSnap(pa, "T A after B cleared all (A on demo)", Sa, "demo"); chk("T A real empty after B clear all", (await mineEntries(pa)).length === 0, "");
   note("T: A's in-memory demo survives a Clear all done in another tab: " + !!(await pa.evaluate(() => RCLApp.demo.get())) + " (demo is per tab, memory only)");
   await pa.click("[data-a=src][data-v=mine]"); Sa = await snap(pa); await checkSnap(pa, "T A mine after B clear all", Sa, "mine"); chk("T A empty", Sa.tabs.log.empty && Sa.tabs.history.total === 0, "");

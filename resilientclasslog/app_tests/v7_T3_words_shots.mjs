@@ -10,7 +10,8 @@ const COUNT = () => { const root = document.querySelector("[data-state]"); if (!
     if (e.closest(".ax") && /^Now$/.test(t)) continue; t.split(/\s+/).forEach(x => { if (/[A-Za-z]/.test(x)) words.push(x); }); out.push(t); }
   root.querySelectorAll("select").forEach(s => { const o = s.selectedOptions[0]; if (o) o.textContent.trim().split(/\s+/).forEach(x => { if (/[A-Za-z]/.test(x)) words.push(x); }); });
   return { n: words.length, text: words.join(" ") }; };
-const exp = { "R-RICH": 50, "R-EMPTY": 19, "F-RICH": 45, "F-RICH-trend": 45, "F-PARTIAL": 30, "F-MIN": 30, "R-DEMO": 48, "F-DEMO": 49, "F-DEMO-trend": 50, "R-EMPTY-demo": 41, "F-MIN-demo": 48 }   // fix log 34 (T1-D4): the 1-classroom 12-week demo (seed 1) is made differently now (stronger drift, stratified weekly share), so its screens differ: before 37 and 41, after 41 and 48; both are still inside 50;
+// v7 round 2 (docs/36): windows named in the progress bars (R-EMPTY 19 -> 23, F-PARTIAL and F-MIN 30 -> 38) and the Forecast caption "Flat on purpose: last 6 weeks repeated" (F-RICH 45 -> 46, F-DEMO 49 -> 50); the Trend view swaps its sub-title for the one-line note (45 / 50 unchanged)
+const exp = { "R-RICH": 50, "R-EMPTY": 23, "F-RICH": 46, "F-RICH-trend": 45, "F-PARTIAL": 38, "F-MIN": 38, "R-DEMO": 48, "F-DEMO": 50, "F-DEMO-trend": 50, "R-EMPTY-demo": 41, "F-MIN-demo": 48 }   // fix log 34 (T1-D4): the 1-classroom 12-week demo (seed 1) is made differently now (stronger drift, stratified weekly share), so its screens differ: before 37 and 41, after 41 and 48; both are still inside 50;
 const counts = {};
 for (const w of [390, 1280]) {
   const { ctx, page: p } = await open(b, { w, dark: w === 390 });
