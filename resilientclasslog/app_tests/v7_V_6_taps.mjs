@@ -10,13 +10,13 @@ await L.tab(p, "setup");
 await p.locator("[data-a=confirm][data-v=wipe]").dblclick(); await p.waitForTimeout(250);
 const afterDbl = await hc();
 console.log("double tap on Clear all data ->", afterDbl, "| toast:", (await p.evaluate(() => document.getElementById("toastHost").innerText)).replace(/\n/g, " "));
-L.note("T1", afterDbl === "20 entries", "a quick double tap on 'Clear all data' must not wipe 20 entries (needs a deliberate second tap)", { afterDbl });
+L.note("T1", /^20 entr/.test(afterDbl), "a quick double tap on 'Clear all data' must not wipe 20 entries (needs a deliberate second tap)", { afterDbl });
 // restore data if wiped (new story) so later steps have data
-if (afterDbl !== "20 entries") { await L.addClass(p, "P1 Math", "9-12", "Math"); await L.addClass(p, "P2 ELA", "6-8", "ELA"); await L.story20(p); }
+if (!/^20 entr/.test(afterDbl)) { await L.addClass(p, "P1 Math", "9-12", "Math"); await L.addClass(p, "P2 ELA", "6-8", "ELA"); await L.story20(p); }
 // 2. double tap on Remove class
 await L.tab(p, "setup");
 const rm = p.locator("[data-a=confirm][data-v^='delc:']").first(); await rm.dblclick(); await p.waitForTimeout(150);
-const classes = (await L.txt(p)).match(/Remove class/g)?.length || 0;
+const classes = await p.locator("[data-a=confirm][data-v^='delc:']").count();
 console.log("double tap on Remove class -> classes left with 'Remove class' button:", classes);
 L.note("T2", classes === 2, "a quick double tap on Remove class must not remove the class", { classes });
 // 3. Log in demo is read only: try to reach the log buttons

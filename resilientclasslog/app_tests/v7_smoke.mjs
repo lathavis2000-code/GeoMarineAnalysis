@@ -112,19 +112,20 @@ async function fcNums(p) {            // registered and trend q50 of the 4- and 
   await tab(p, "setup"); ok((await stats(p)).hash === hb4, "C2 same hash");
   ok((await store(p)) === s0, "I2 storage still unchanged");
   // real data: A1 add, A3 delete, C5 clear all
-  await p.waitForTimeout(650); await p.click("[data-a=democlear]");   // fix round 2 (D2): a tap within 600 ms of Undo is dropped
+  await p.waitForTimeout(750);          // round 2 (D2): a Clear demo tap within 700 ms of an Undo is the second tap of a double tap and is ignored
+  await p.click("[data-a=democlear]");
   await p.evaluate(() => { RCLApp.loadMine("rich"); const m = RCLApp.state().entries.map(e => e.date).sort(); RCLApp.setToday(m[m.length - 1]); });
   const rt0 = await totals(p); ok(rt0.hist > 500 && new Set(Object.values(rt0)).size === 1, "real totals agree " + JSON.stringify(rt0));
   await tab(p, "fore"); const rs = await p.evaluate(() => document.querySelector("[data-state]").dataset); ok(rs.state === "F-RICH" && rs.fc8 === undefined && rs.src === "mine", "real forecast h4 only " + rs.state);
   if ((await attr(p, "[data-view]", "data-view")) === "trend") await p.click("[data-a=trend]"); await p.click("[data-a=trend]"); ok((await attr(p, "[data-view]", "data-view")) === "trend" && (await attr(p, "[data-fc8]", "data-fc8")) === null, "T5 real trend h4 only"); await p.click("[data-a=trend]");
   await tab(p, "log"); const v1 = await ver(p); await p.click("[data-a=class]"); await p.click("[data-a=use][data-v=none]"); await p.waitForTimeout(100);
   const rt1 = await totals(p); ok(rt1.hist === rt0.hist + 1 && new Set(Object.values(rt1)).size === 1 && (await ver(p)) > v1, "A1 add reflected everywhere " + JSON.stringify(rt1));
-  await tab(p, "history"); await p.click("[data-a=del]"); await p.waitForTimeout(650); await p.click("[data-a=del]"); await p.waitForTimeout(80);
+  await tab(p, "history"); await p.click("[data-a=del]"); await p.waitForTimeout(500); await p.click("[data-a=del]"); await p.waitForTimeout(80);
   const rt2 = await totals(p); ok(rt2.hist === rt1.hist - 1 && new Set(Object.values(rt2)).size === 1, "A3 delete reflected " + JSON.stringify(rt2));
   await gen(p, {}); await tab(p, "setup");
   const vv = await ver(p); await p.click("[data-a=confirm][data-v=wipe]"); ok((await ver(p)) === vv && /Tap again/.test(await p.textContent("[data-v=wipe]")) && /removes/.test(await p.textContent("#wipeLine")), "C3 arm only");
   await p.click("[data-a=tab][data-v=log]"); await tab(p, "setup"); ok(/Clear all data/.test(await p.textContent("[data-v=wipe]")), "tab switch disarms");
-  await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(650); await p.click("[data-a=confirm][data-v=wipe]");
+  await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-a=confirm][data-v=wipe]");
   ok(await attr(p, "#app", "data-src") === "mine" && !(await p.$("#demoStats")), "C5 demo cleared by clear all");
   const doc = await p.evaluate(() => JSON.parse(localStorage.getItem("aiclasslog.v5proposed"))); ok(doc.entries.length === 0 && doc.classes.length === 0, "I3 empty doc");
   const tz = await totals(p); ok(tz.hist === 0 && tz.res === 0 && tz.fore === 0 && tz.ins === 0, "C5 all tabs empty " + JSON.stringify(tz));

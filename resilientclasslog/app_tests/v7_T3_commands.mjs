@@ -37,7 +37,7 @@ await p.click("[data-a=use][data-v=both]"); await p.click("[data-a=save]").catch
 S = await snap(p); await checkSnap(p, "1c after edit", S, "mine"); chk("1c total unchanged", S.tabs.history.total === 2, "" + S.tabs.history.total);
 const afterEdit = await mineEntries(p); chk("1c an entry is 'both' now", afterEdit.some(e => e.use === "both"), JSON.stringify(afterEdit.map(e => e.use)));
 // delete (2 taps) then re-add
-await tab(p, "history"); const delSel = "[data-entry] [data-a=del]"; await p.click(delSel); chk("1d first tap arms", /Tap again/.test(await p.textContent(delSel)), ""); await p.waitForTimeout(650); await p.click(delSel); await p.waitForTimeout(60);
+await tab(p, "history"); const delSel = "[data-entry] [data-a=del]"; await p.click(delSel); chk("1d first tap arms", /Tap again/.test(await p.textContent(delSel)), ""); await p.waitForTimeout(500); await p.click(delSel); await p.waitForTimeout(60);
 S = await snap(p); await checkSnap(p, "1d after delete", S, "mine"); chk("1d total 1", S.tabs.history.total === 1, "" + S.tabs.history.total);
 await tab(p, "log"); await p.click("[data-a=use][data-v=none]").catch(() => { }); await p.waitForTimeout(60);
 S = await snap(p); await checkSnap(p, "1e re-added", S, "mine"); const REAL = S, REALTXT = strip(S); const realStore2 = await store(p);
@@ -151,7 +151,7 @@ chk("A1 real entries never contain SYNTH", !(await mineEntries(p)).some(e => /SY
 chk("A1 storage has no demo ids", !(await store(p)).includes("demo-0-"), "");
 // edit/delete real while demo dormant
 await p.click("[data-a=src][data-v=mine]"); await tab(p, "history"); await p.click("[data-a=edit]"); await p.click("[data-a=use][data-v=students]"); await p.click("[data-a=save]").catch(() => { }); S = await snap(p); await checkSnap(p, "A2 edit real, demo dormant", S, "mine");
-await tab(p, "history"); await p.click("[data-entry] [data-a=del]"); await p.waitForTimeout(650); await p.click("[data-entry] [data-a=del]"); S = await snap(p); await checkSnap(p, "A3 delete real", S, "mine"); chk("A3 total", S.tabs.history.total === nEntries, "" + S.tabs.history.total);
+await tab(p, "history"); await p.click("[data-entry] [data-a=del]"); await p.waitForTimeout(500); await p.click("[data-entry] [data-a=del]"); S = await snap(p); await checkSnap(p, "A3 delete real", S, "mine"); chk("A3 total", S.tabs.history.total === nEntries, "" + S.tabs.history.total);
 // arm of delete disarms after 4 s
 await tab(p, "history"); await p.click("[data-entry] [data-a=del]"); await p.waitForTimeout(4300); chk("A3 delete arm disarms after 4 s", /^Delete$/.test((await p.textContent("[data-entry] [data-a=del]")).trim()), await p.textContent("[data-entry] [data-a=del]"));
 chk("A3 entry still there", (await mineEntries(p)).length === nEntries, "");
@@ -176,13 +176,13 @@ const bk = await p.evaluate(() => (document.getElementById("exportBox") || {}).v
 const backupDoc = JSON.parse(bk || "{}");
 // build a different backup: add 3 entries copy to alter totals
 const alt = JSON.parse(bk); const e0 = alt.entries[0]; for (let i = 0; i < 3; i++) alt.entries.push({ ...e0, id: "bk" + i, sid: 5 + i });
-await p.fill("#restoreBox", JSON.stringify(alt)); await p.click("[data-a=restore]"); chk("R1 first tap arms", /Tap again to restore/.test(await p.textContent("[data-a=restore]")), ""); await p.waitForTimeout(650); await p.click("[data-a=restore]"); await p.waitForTimeout(80);
+await p.fill("#restoreBox", JSON.stringify(alt)); await p.click("[data-a=restore]"); chk("R1 first tap arms", /Tap again to restore/.test(await p.textContent("[data-a=restore]")), ""); await p.waitForTimeout(500); await p.click("[data-a=restore]"); await p.waitForTimeout(80);
 S = await snap(p); await checkSnap(p, "R1 restore", S, "mine"); chk("R1 total = backup", S.tabs.history.total === alt.entries.length, `${S.tabs.history.total} vs ${alt.entries.length}`);
 await p.click("[data-a=src][data-v=demo]"); S = await snap(p); await checkSnap(p, "R1 demo after restore", S, "demo"); chk("R1 demo hash same", S.tabs.setup.demoStats.hash === hDorm, "");
 // bad backup
 await p.click("[data-a=src][data-v=mine]"); await tab(p, "setup"); const sBad = await store(p); await p.fill("#restoreBox", "{not json"); await p.click("[data-a=restore]"); chk("R2 bad backup rejected, storage unchanged", (await store(p)) === sBad && /does not look like a backup/.test(await toastText()), await toastText());
 await p.fill("#restoreBox", '{"classes":"x","entries":[]}'); await p.click("[data-a=restore]"); chk("R2b wrong shape rejected", (await store(p)) === sBad, "");
-await p.fill("#restoreBox", JSON.stringify({ classes: [], entries: [{ id: "x", date: "2026-02-31", classId: "c", use: "none" }], events: [] })); await p.click("[data-a=restore]"); await p.waitForTimeout(650); await p.click("[data-a=restore]"); S = await snap(p); await checkSnap(p, "R2c restore with invalid-date entry only", S, "mine"); chk("R2c invalid entry dropped (0 history)", S.tabs.history.total === 0, "" + S.tabs.history.total);
+await p.fill("#restoreBox", JSON.stringify({ classes: [], entries: [{ id: "x", date: "2026-02-31", classId: "c", use: "none" }], events: [] })); await p.click("[data-a=restore]"); await p.waitForTimeout(500); await p.click("[data-a=restore]"); S = await snap(p); await checkSnap(p, "R2c restore with invalid-date entry only", S, "mine"); chk("R2c invalid entry dropped (0 history)", S.tabs.history.total === 0, "" + S.tabs.history.total);
 
 /* ===== 9. CLEAR ALL ===== */
 // rebuild: real data + corrupt copies + demo dormant, v1/v2 legacy keys present
@@ -202,7 +202,7 @@ await p.click("[data-v=wipe]"); await p.click("[data-a=demogen]"); chk("C4 Make 
 await p.click("[data-a=src][data-v=mine]");
 // source Demo + both real + demo: Clear all
 await p.click("[data-a=src][data-v=demo]"); await tab(p, "setup"); chk("C5 wipe enabled in demo", !(await p.evaluate(() => document.querySelector("[data-v=wipe]").disabled)), "");
-await p.click("[data-v=wipe]"); chk("C5 live line in demo", /removes/.test(await p.textContent("#wipeLine")), ""); await p.waitForTimeout(650); await p.click("[data-v=wipe]"); await p.waitForTimeout(80);
+await p.click("[data-v=wipe]"); chk("C5 live line in demo", /removes/.test(await p.textContent("#wipeLine")), ""); await p.waitForTimeout(500); await p.click("[data-v=wipe]"); await p.waitForTimeout(80);
 chk("C5 toast", /All data cleared/.test(await toastText()), await toastText());
 S = await snap(p); const { O: Oc } = await checkSnap(p, "C5 after clear all (source was demo)", S, "mine");
 chk("C5 log: Add your classes first", S.tabs.log.empty, ""); chk("C5 history 0", S.tabs.history.total === 0 && /No entries yet/.test(S.tabs.history.text), ""); chk("C5 insights empty", S.tabs.insights.empty, ""); chk("C5 resil R-EMPTY", S.tabs.resil.state === "R-EMPTY", S.tabs.resil.state); chk("C5 fore F-MIN", S.tabs.fore.state === "F-MIN" && S.tabs.fore.view === "avg", S.tabs.fore.state);
@@ -217,16 +217,16 @@ chk("C5 demo form values reset?", true, ""); note("setup form after clear all: "
 S = await reload("C5", "mine"); chk("C5 after reload still empty (legacy keys not re-imported)", S.tabs.history.total === 0 && S.tabs.log.empty && !(await p.evaluate(() => /was copied/.test(document.body.innerText))), "history " + S.tabs.history.total);
 await p.screenshot({ path: path.join(SHOTS, "C5_after_clear_all.png"), fullPage: true });
 // C6: dormant demo then Clear all, then Demo segment generates fresh default
-await gen(p, { classrooms: 9, weeks: 30, seed: 11, world: "falling" }); const hOld = (await stats()).hash; await p.click("[data-a=src][data-v=mine]"); await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.waitForTimeout(650); await p.click("[data-v=wipe]"); await p.waitForTimeout(60);
+await gen(p, { classrooms: 9, weeks: 30, seed: 11, world: "falling" }); const hOld = (await stats()).hash; await p.click("[data-a=src][data-v=mine]"); await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-v=wipe]"); await p.waitForTimeout(60);
 chk("C6 form reset after clear all", true, ""); note("form after clear-all with dormant demo: " + JSON.stringify((await snap(p)).tabs.setup.form));
 await tab(p, "history"); await p.click("[data-a=src][data-v=demo]"); await p.waitForTimeout(80); S = await snap(p); await checkSnap(p, "C6 demo segment after clear all", S, "demo");
 chk("C6 new demo is not the old dormant one", S.tabs.setup.demoStats.hash !== hOld && S.tabs.setup.demoStats.classrooms !== "9" || S.tabs.setup.demoStats.world !== "falling", JSON.stringify(S.tabs.setup.demoStats));
 note("demo after clear-all via segment: " + JSON.stringify(S.tabs.setup.demoStats));
 // Clear all while only a demo exists / nothing at all
-await tab(p, "setup"); await p.click("[data-v=wipe]"); chk("C7 line 'removes the demo data'", /This removes 0 entries and 0 classes, and the demo data\.|This removes the demo data\./.test(await p.textContent("#wipeLine")), await p.textContent("#wipeLine")); await p.waitForTimeout(650); await p.click("[data-v=wipe]");
+await tab(p, "setup"); await p.click("[data-v=wipe]"); chk("C7 line 'removes the demo data'", /This removes 0 entries and 0 classes, and the demo data\.|This removes the demo data\./.test(await p.textContent("#wipeLine")), await p.textContent("#wipeLine")); await p.waitForTimeout(500); await p.click("[data-v=wipe]");
 S = await snap(p); await checkSnap(p, "C7 clear all (demo only)", S, "mine");
-await tab(p, "setup"); await p.click("[data-v=wipe]"); chk("C8 line when nothing to clear", true, ""); note("wipe line on empty: " + (await p.textContent("#wipeLine"))); await p.waitForTimeout(650); await p.click("[data-v=wipe]");
+await tab(p, "setup"); await p.click("[data-v=wipe]"); chk("C8 line when nothing to clear", true, ""); note("wipe line on empty: " + (await p.textContent("#wipeLine"))); await p.waitForTimeout(500); await p.click("[data-v=wipe]");
 // Trend toggle reset by clear all
-await p.evaluate(() => { RCLApp.loadMine("rich"); RCLApp.setToday(RCLApp.state().entries.map(e => e.date).sort().pop()); }); await tab(p, "fore"); if (await p.$("[data-a=trend]")) { await p.click("[data-a=trend]"); chk("C9 trend on", (await attr("[data-view]", "data-view")) === "trend", ""); await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.waitForTimeout(650); await p.click("[data-v=wipe]"); await tab(p, "fore"); await p.evaluate(() => { RCLApp.loadMine("rich"); RCLApp.setToday(RCLApp.state().entries.map(e => e.date).sort().pop()); }); await tab(p, "fore"); chk("C9 trend reset to avg after clear all", (await attr("[data-view]", "data-view")) === "avg", await attr("[data-view]", "data-view")); } else note("C9: trend toggle not available on fixture");
+await p.evaluate(() => { RCLApp.loadMine("rich"); RCLApp.setToday(RCLApp.state().entries.map(e => e.date).sort().pop()); }); await tab(p, "fore"); if (await p.$("[data-a=trend]")) { await p.click("[data-a=trend]"); chk("C9 trend on", (await attr("[data-view]", "data-view")) === "trend", ""); await tab(p, "setup"); await p.click("[data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-v=wipe]"); await tab(p, "fore"); await p.evaluate(() => { RCLApp.loadMine("rich"); RCLApp.setToday(RCLApp.state().entries.map(e => e.date).sort().pop()); }); await tab(p, "fore"); chk("C9 trend reset to avg after clear all", (await attr("[data-view]", "data-view")) === "avg", await attr("[data-view]", "data-view")); } else note("C9: trend toggle not available on fixture");
 chk("no console errors", errs.length === 0, errs.slice(0, 3).join(" | ")); chk("no network", net.length === 0, net.join());
 await ctx.close(); await b.close(); process.exit(done("v7_T3_commands") ? 1 : 0);

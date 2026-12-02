@@ -1,4 +1,4 @@
-// v7 fix round 2 (verify doc 35 D1, D2): a quick double tap never does what two deliberate taps do; Clear all has an Undo.
+// docs/37: Clear all data has an Undo; with the round-2 double-tap guards (docs/36) a quick double tap still clears or deletes nothing.
 import * as L from "./v7_V_lib.mjs";
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
 const b = await L.chromium.launch();
@@ -46,4 +46,4 @@ await p.locator("[data-a=undodemo]").dblclick(); await p.waitForTimeout(150); aw
 ok(!!(await p.$("#demoStats")) && (await p.evaluate(() => document.querySelector("[data-a=src][aria-pressed=true]").innerText)) === "Demo", "double tap on Undo restores the demo once");
 ok(errs.length === 0, "no console errors " + errs);
 await b.close();
-console.log(`v7_fix2_taps: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+console.log(`v7_clearall_undo: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

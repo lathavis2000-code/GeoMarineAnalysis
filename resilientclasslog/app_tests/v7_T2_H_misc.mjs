@@ -9,8 +9,8 @@ const real = T.randomEntries(71, TODAY, 100); real.forEach((e, i) => e.id = "rea
   await tab(p, "setup"); await p.click("[data-a=exportjson]"); await p.waitForTimeout(60);
   const backup = await p.evaluate(() => { const t = document.getElementById("exportBox"); return t ? t.value : null; });
   ok(!!backup && backup.includes('"entries"'), "H1 backup text offered");
-  await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(650); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60); await T.checkAll(p, [], TODAY, "H1 after clear all");
-  await tab(p, "setup"); await p.fill("#restoreBox", backup); const v0 = await T.ver(p); await p.click("[data-a=restore]"); await p.waitForTimeout(650); await p.click("[data-a=restore]"); await p.waitForTimeout(80);
+  await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(500); await p.click("[data-a=confirm][data-v=wipe]"); await p.waitForTimeout(60); await T.checkAll(p, [], TODAY, "H1 after clear all");
+  await tab(p, "setup"); await p.fill("#restoreBox", backup); const v0 = await T.ver(p); await p.click("[data-a=restore]"); await p.waitForTimeout(500); await p.click("[data-a=restore]"); await p.waitForTimeout(80);
   ok((await T.ver(p)) > v0, "H1 restore bumps ver"); const st = (await T.stored(p)).entries; ok(st.length === real.length, `H1 restored ${st.length} of ${real.length}`);
   await T.checkAll(p, st, TODAY, "H1 after restore (no reload)"); await T.reload(p); await T.checkAll(p, st, TODAY, "H1 after restore + reload");
   ok(o.errs.length === 0, "H1 console " + o.errs); await o.ctx.close();
@@ -22,7 +22,7 @@ const real = T.randomEntries(71, TODAY, 100); real.forEach((e, i) => e.id = "rea
   const ev = (await T.stored(p)).events; ok(ev.length === 1 && ev[0].rule === "ban", `H2 rule stored ${JSON.stringify(ev)}`); ok((await T.ver(p)) > v0, "H2 ver bumped");
   await T.checkAll(p, real, TODAY, "H2 after rule change");
   const f = await T.readFore(p); note("H2 Forecast after rule change: " + f.state + " fc4 " + f.fc4);
-  await tab(p, "setup"); const del = p.locator("[data-a=delevent]").first(); await del.click(); await p.waitForTimeout(650); await del.click(); await p.waitForTimeout(60); const gone2 = (await T.stored(p)).events.length === 0; await p.waitForTimeout(60);   // fix log 34 (T2-1): the second tap removes the rule; before the fix three more taps never did
+  await tab(p, "setup"); const del = p.locator("[data-a=delevent]").first(); await del.click(); await p.waitForTimeout(500); await del.click(); await p.waitForTimeout(60); const gone2 = (await T.stored(p)).events.length === 0; await p.waitForTimeout(60);   // fix log 34 (T2-1): the second tap removes the rule; before the fix three more taps never did
   ok((await T.stored(p)).events.length === 0, `H2 rule removed by tap, tap (after 2 taps removed=${gone2})`);
   await T.checkAll(p, real, TODAY, "H2 after rule removal"); await o.ctx.close();
 }
