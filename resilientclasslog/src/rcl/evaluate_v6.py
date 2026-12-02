@@ -672,6 +672,10 @@ def analyze_worlds(worlds, null_worlds, frozen, out_dir, workers=1, max_teachers
                         ece=rl["ece"], slope=rl["slope"], nf1=nf1, nf2=nf2)
             v = F.verdict(crit)
             T.update(criteria=crit, verdict=v)
+            # Amendment A5: a baseline product (F6) is reported as 'KEEP-EXPERIMENTAL (baseline product)'; ADOPT cannot occur for it
+            T["product_label"] = F.product_label(spec[tg]["candidates"].get(cand), cand)
+            T["verdict_label"] = F.verdict_label(v["verdict"], cand)
+            T["baseline_product"] = bool(F.is_baseline_product(cand, spec[tg]["candidates"].get(cand)))
             verdicts[f"{tg}|{h}"] = v["verdict"]
             tab[f"{tg}|{h}"] = T
             # other candidates and baselines (descriptive)
@@ -751,7 +755,8 @@ def analyze_worlds(worlds, null_worlds, frozen, out_dir, workers=1, max_teachers
     lost = lost_units(allw, rule)
     lost.to_csv(os.path.join(out_dir, "lost_units.csv"), index=False)
     lost = {f"{t}|{h}|{o}": dict(shown=int(g.shown.sum()), lost=int(g.lost.sum())) for (t, h, o), g in lost.groupby(["target", "h", "origin"])}
-    summary = dict(secondary=secondary, lost_units=lost, disclaimer=DISCLAIMER, verdicts=verdicts, claims_enabled={k: v["enabled"] for k, v in claims.items()},
+    verdict_labels = {k: T["verdict_label"] for k, T in tab.items()}
+    summary = dict(verdict_labels=verdict_labels, secondary=secondary, lost_units=lost, disclaimer=DISCLAIMER, verdicts=verdicts, claims_enabled={k: v["enabled"] for k, v in claims.items()},
                    targets=tab, claims=claims, pooling=pooling, shown_vs_not_shown=shown_vs, chosen=chosen,
                    worlds=[w["name"] for w in worlds], null_worlds=[w["name"] for w in null_worlds],
                    n_rows=int(len(allrows)), seconds=time.time() - t0)

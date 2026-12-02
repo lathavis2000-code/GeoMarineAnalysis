@@ -154,6 +154,18 @@ def fit_baseline(units, tg, name):
     return dict(par=dict(phi4=phis[i4], phi8=phis[i8]), ls=vec, score=float(vec.mean()))
 
 
+def fit_f6(units, tg):
+    """Amendment A5 member F6 (Trail6's point forecast, Beta(1,1) prior, last 6 weeks): only its phi_4, phi_8 are calibrated, by the
+    same rule as every other member (max mean exact log score per horizon, ties -> first listed). Returns the fit_family layout."""
+    hs = np.array([u["h"] for u in units])
+    phis = F.FC6["PHI_GRID"]
+    L = _grid_scores(units, tg, lambda u: F.model_alpha(F.F6, u["A"], u["o"], tg, {}, u["pis"], u["cnt"], u["cells"]), phis)
+    i4, i8, vec = _best_phi(L, hs)
+    sc = float(vec.mean())
+    return dict(par=dict(phi4=phis[i4], phi8=phis[i8]), ls=vec, score=sc,
+                table=[dict(model=F.F6, target=tg, phi4=phis[i4], phi8=phis[i8], score=sc)])
+
+
 def _diff_ci(a, b, grp):
     d = a - b
     m, lo, hi = cluster_boot(d, np.array(grp), E.BOOT_N, E.BOOT_SEED)
@@ -164,8 +176,9 @@ def m3_pairs(units):
     return sorted({(u["world"], u["tid"], u["o"]) for u in units})
 
 
-def calibrate(worlds, out_dir, workers=4, log=print, m3_cache=None, max_teachers=None, a4=True):
-    """Dev calibration and model selection (docs/20b section 4). Writes selection.json."""
+def calibrate(worlds, out_dir, workers=4, log=print, m3_cache=None, max_teachers=None, a4=True, a5=True):
+    """Dev calibration and model selection (docs/20b section 4). Writes selection.json. a5=False (with a4=True) reproduces the
+    Amendment A4 files byte for byte; a5=True adds the F6 candidate to V-USE and V-HEAVY (20b 15.5)."""
     os.makedirs(out_dir, exist_ok=True)
     t0 = time.time()
     if max_teachers:
@@ -221,6 +234,11 @@ def calibrate(worlds, out_dir, workers=4, log=print, m3_cache=None, max_teachers
             res["M3"] = best
             if d > MARGIN and lo > 0:
                 champ, cname = best, "M3"
+        if a5 and tg in F.FC6["A5"]["targets"]:
+            # Amendment A5: F6 is the simplest candidate (a flat recent average). The winner of the unchanged M-family chain above
+            # replaces it only by the same rule as every other replacement (better by > 0.005 nats AND cluster lower bound > 0).
+            res["F6"] = fit_f6(U, tg)
+            champ, cname = challenge(champ, cname, res["F6"], "F6")
         bl = {b: fit_baseline(U, tg, b) for b in F.BASELINES}
         best_bl = max(bl, key=lambda b: bl[b]["score"])
         spec[tg] = dict(candidates={m: r["par"] for m, r in res.items()}, baselines={b: r["par"] for b, r in bl.items()},
@@ -230,13 +248,17 @@ def calibrate(worlds, out_dir, workers=4, log=print, m3_cache=None, max_teachers
                            best_baseline=best_bl, chosen=cname, n_units=len(U),
                            n_teachers=len(set(grp)), chosen_minus_best_baseline=float(res[cname]["score"] - bl[best_bl]["score"])
                            if cname != "M3" else float(res["M3"]["score"] - bl[best_bl]["score"]))
-        for m in ("M1", "M2a", "M2b"):
+        for m in ("M1", "M2a", "M2b") + (("F6",) if "F6" in res else ()):
             grid_rows.extend(res[m]["table"])
         log(f"{tg}: chosen {cname} {res[cname]['par']}  score {res[cname]['score']:.4f}  best baseline {best_bl} {bl[best_bl]['score']:.4f}")
     sel = dict(disclaimer=DISCLAIMER, selection_origins=list(SEL_ORIGINS), floor=F.FC6["FLOOR"], spec=spec, targets=targets,
                ranking=ranking, comparisons=comps, margin=MARGIN)
     if a4:                                                            # old files (a4=False) stay byte-identical to Amendment M's
         sel["amendment_a4"] = dict(h_grid=list(F.h_grid(True)), note="20b section 15.3: H in {1, 2} and the hard 6-week window added to M1's H grid")
+    if a5:
+        sel["amendment_a5"] = dict(candidate=F.F6, targets=list(F.FC6["A5"]["targets"]),
+                                   note="20b section 15.5: F6 (Trail6's point forecast, own phi) added to the V-USE and V-HEAVY candidates; "
+                                        "it is the simplest candidate and is replaced only by the usual rule")
     json.dump(F._enc(sel), open(os.path.join(out_dir, "selection.json"), "w"), indent=2, sort_keys=True)
     pd.DataFrame(grid_rows).to_csv(os.path.join(out_dir, "calibration_grid.csv"), index=False)
     json.dump(dict(calibrate_seconds=time.time() - t0), open(os.path.join(out_dir, "timings_calibrate.json"), "w"))
@@ -712,6 +734,49 @@ def append_amendment_a4(root, results, doc_path=None, date_str=None):
     return payload
 
 
+A5_TEXT_MARK = "Amendment A5 (dated"
+A5_MARK = "Amendment A5 frozen numbers (dated"
+
+
+def append_amendment_a5_text(root, text, doc_path=None):
+    """Append section 15.5 (the A5 text, header included in `text`) to docs/20b once, after 15.4 exists and before any re-run of the
+    dev selection. Never edits earlier text. Refuses when registered results exist (no registered seed may have been analysed)."""
+    doc = doc_path or os.path.join(root, "docs", "20b_V6_PREREGISTRATION.md")
+    txt = open(doc).read()
+    if A5_TEXT_MARK in txt:
+        raise SystemExit("Amendment A5 text is already appended; refusing to append twice")
+    if A4_MARK not in txt:
+        raise SystemExit("section 15.4 (Amendment A4 frozen numbers) must exist before the A5 text")
+    if os.path.exists(os.path.join(root, "results_v6", "final")):
+        raise SystemExit("results_v6/final exists: a registered analysis was started; refusing to amend")
+    open(doc, "a").write("\n" + text.strip("\n") + "\n")
+
+
+def append_amendment_a5(root, results, doc_path=None, date_str=None):
+    """Append section 15.6 (A5 frozen numbers, hashes of the re-run dev files, results) to docs/20b once, after 15.5 exists."""
+    doc = doc_path or os.path.join(root, "docs", "20b_V6_PREREGISTRATION.md")
+    txt = open(doc).read()
+    if A5_MARK in txt:
+        raise SystemExit("Amendment A5 frozen numbers are already appended; refusing to append twice")
+    if A5_TEXT_MARK not in txt:
+        raise SystemExit("section 15.5 (Amendment A5 text) must be appended before its frozen numbers")
+    if os.path.exists(os.path.join(root, "results_v6", "final")):
+        raise SystemExit("results_v6/final exists: a registered analysis was started; refusing to amend")
+    payload = amendment_m_text(root)
+    sel = json.load(open(os.path.join(root, "results_v6", "dev", "selection.json")))
+    payload["product_label"] = {tg: F.product_label(sel["targets"][tg]["params"], sel["targets"][tg]["model"]) for tg in TARGETS}
+    import datetime
+    d = date_str or datetime.date.today().isoformat()
+    body = ["", f"### 15.6 {A5_MARK} {d}; supersede the numbers of 15.4)", "",
+            "Numbers of the dev selection and the learning-curve study re-run with the candidate set of 15.5 (the A5 text), dev seeds "
+            "7001-7003 / 7099 only, same procedure. `results_v6/dev/selection.json` and `mindata_rule.json` below replace the two files "
+            "of 15.4 (archived in `results_v6/dev/amendment_a4_archive/`; the text of 15.2-15.4 is unchanged). `--final` (CLI and "
+            "`analyze_final`) refuses to run unless these two hashes match the files on disk and the v5 frozen files are unchanged.",
+            "", results, "", "```json", json.dumps(F._enc(payload), indent=2, sort_keys=True), "```", ""]
+    open(doc, "a").write("\n".join(body))
+    return payload
+
+
 def check_amendment_m(root, doc_path=None):
     """Used by `--final`: Amendment M exists and the frozen JSON hashes match. When Amendment A4 (section 15.4) is appended its
     hashes are the ones that must match (they supersede those of 15.2); otherwise those of 15.2. Returns the payload that was
@@ -727,6 +792,11 @@ def check_amendment_m(root, doc_path=None):
         k, which = ka, "Amendment A4"
     elif "Amendment A4 (dated" in txt:
         raise SystemExit("refusing --final: Amendment A4 text (15.3) is appended but its frozen numbers (15.4) are not")
+    k5 = txt.find(A5_MARK)
+    if k5 >= 0:
+        k, which = k5, "Amendment A5"                                          # the newest frozen numbers supersede the older ones
+    elif A5_TEXT_MARK in txt:
+        raise SystemExit("refusing --final: Amendment A5 text (15.5) is appended but its frozen numbers (15.6) are not")
     payload = _json_after(txt, k)
     res = os.path.join(root, "results_v6", "dev")
     for key, fn in (("sha256_selection_json", "selection.json"), ("sha256_mindata_rule_json", "mindata_rule.json")):

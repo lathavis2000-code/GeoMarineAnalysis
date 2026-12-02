@@ -28,6 +28,7 @@ from .forecast_v5 import Mulberry32, fnv1a32          # noqa: F401  (re-exported
 
 INF = math.inf
 WIN6 = "win6"      # Amendment A4: hard trailing window of 6 weeks as a value of H (weight 1 for lag < 6, else 0)
+F6 = "F6"          # Amendment A5: flat recent-average candidate = exactly Trail6's point forecast (Beta(1,1) prior, last 6 weeks), own phi
 TARGETS = ("V-USE", "V-IMP", "V-HEAVY")
 IMP3 = ("hindered", "same", "helped")
 DOSES3 = ("little", "half", "most")
@@ -58,6 +59,8 @@ FC6 = dict(
     VERDICT={f"{t}|{h}": None for t in TARGETS for h in (4, 8)},            # filled from the registered run only
     CLAIMS_ENABLED={f"{t}|{c}": None for t in TARGETS for c in ("trend", "level", "dose")},
     FROZEN=None,                                                            # selection + minimum-data rule (Amendment M)
+    A5=dict(candidate=F6, targets=("V-USE", "V-HEAVY"), window=6,           # Amendment A5 (20b 15.5): one candidate added, nothing else
+            label="simple recent-average forecast", verdict_suffix="(baseline product)"),
 )
 DISCLAIMER = ("SYNTHETIC DATA. Research prototype, not validated. No real student data. "
               "Impressions, not test scores. Association, not causation.")
@@ -268,6 +271,12 @@ def decay_weights(t_now, H):
             raise ValueError(f"unknown H {H!r}")
         return (lag < FC6["WINDOW_A4"]).astype(float)               # A4 hard window: the same trailing weeks as Trail6
     return np.ones(t_now + 1) if H == INF else 0.5 ** (lag / H)
+
+
+def f6_alpha(cnt, t_now):
+    """Amendment A5 member F6: Beta(1,1) / Dirichlet(1) prior plus the counts of the last 6 weeks, i.e. exactly the Trail6 baseline
+    (uncapped). Its own concentration cap phi_4, phi_8 is chosen by the same calibration as every other member."""
+    return 1.0 + _win(cnt, t_now, FC6["A5"]["window"])
 
 
 def cap_alpha(alpha, phi):
@@ -515,6 +524,8 @@ def model_alpha(model, A, o, target, par, pi_school=None, cnt=None, cells_cnt=No
     """Uncapped Dirichlet parameters of M1 / M2a / M2b. par: dict(H, kappa, [kappa_p], [kappa_s], [base='M1'|'M2a'])."""
     t_now = o - 1
     cnt = target_counts(pooled(A), target) if cnt is None else cnt
+    if model == F6:
+        return f6_alpha(cnt, t_now)
     if model == "M1":
         return m1_alpha(cnt, t_now, par["H"], par["kappa"])
     cells_cnt = target_counts(A, target) if cells_cnt is None else cells_cnt
@@ -533,6 +544,9 @@ def predict(model, A, o, h, target, par, phi, pi_school=None, cnt=None, cells_cn
     if model in BASELINES:
         cnt = target_counts(pooled(A), target) if cnt is None else cnt
         return baseline_predict(model, cnt, o, h, phi, target)
+    if model == F6:                                                 # Amendment A5: the Trail6 computation, byte for byte
+        cnt = target_counts(pooled(A), target) if cnt is None else cnt
+        return baseline_predict("Trail6", cnt, o, h, phi, target)
     return Pred("dm", cap_alpha(model_alpha(model, A, o, target, par, pi_school, cnt, cells_cnt), phi))
 
 
@@ -774,12 +788,29 @@ def app_permission(verdict_, claims_enabled=None, synthetic=False):
                 tag="", claims={k: bool(verdict_ == "ADOPT" and claims_enabled.get(k)) for k in ("trend", "level", "dose")})
 
 
-def product_label(selection_params):
-    """Plain-words name of the product (Amendment A4): a selected hard-window member is essentially the Trail6 baseline, so the
-    app must call it a 'simple recent-average forecast', never a model; every other choice keeps 'recent weeks, carried forward'."""
+def product_label(selection_params, model=None):
+    """Plain-words name of the product (Amendments A4, A5): the F6 member (flat recent average, exactly Trail6) and a selected hard-window
+    member are essentially the Trail6 baseline, so the app must call them a 'simple recent-average forecast', never a model, a learned
+    pattern or evidence of skill; every other choice keeps 'recent weeks, carried forward'."""
+    if model == F6:
+        return FC6["A5"]["label"]
     if isinstance(selection_params, dict) and selection_params.get("H") == WIN6:
         return "simple recent-average forecast"
     return "recent weeks, carried forward"
+
+
+def is_baseline_product(model, selection_params=None):
+    """True when the shown forecast IS a simple baseline (F6, or an A4 hard-window member): its margin over the best baseline is 0 by
+    construction, ADOPT is impossible and only the 'baseline product' wording is allowed."""
+    return model == F6 or (isinstance(selection_params, dict) and selection_params.get("H") == WIN6)
+
+
+def verdict_label(verdict_, model=None, selection_params=None):
+    """Reporting label of a verdict (20b 15.5): KEEP-EXPERIMENTAL of a baseline product is reported as
+    'KEEP-EXPERIMENTAL (baseline product)'; every other verdict is reported as it is."""
+    if verdict_ == "KEEP-EXPERIMENTAL" and model == F6:
+        return verdict_ + " " + FC6["A5"]["verdict_suffix"]
+    return verdict_
 
 
 def display_forecast(A, o, target, h, verdict_=None, rule=None, selection=None, pi_school=None, synthetic=False,
@@ -803,4 +834,5 @@ def display_forecast(A, o, target, h, verdict_=None, rule=None, selection=None, 
     j = event_index(target)
     band = share_quantiles(pred.marginal_pmf(n_exp, j))
     return dict(band=band, n_exp=n_exp, permission=perm, progress=prog, mean=float(pred.mean()[j]),
-                label=product_label(par))
+                label=product_label(par, sel["model"]), baseline_product=bool(is_baseline_product(sel["model"], par)),
+                verdict_label=verdict_label(verdict_, sel["model"], par))
