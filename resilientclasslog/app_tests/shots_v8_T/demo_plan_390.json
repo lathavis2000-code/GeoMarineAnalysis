@@ -1,0 +1,431 @@
+{
+ "demoTabs": {
+  "log": {
+   "logged": null,
+   "empty": false
+  },
+  "history": {
+   "total": "1523",
+   "entries": [
+    "SYNTH C001 Special ed Demo Students used AI Project Result better vs my usual Class average 78.4% No difference",
+    "SYNTH C002 Science Demo Teacher used AI Final exam Result worse vs my usual Class average 46.8% Saved ~10 min",
+    "SYNTH C003 Math Demo Students used AI Practice Students: most of it Got in the way Good moment",
+    "SYNTH C004 Other Demo No AI Final exam Class average 46.1%",
+    "SYNTH C001 Special ed Demo No AI Final exam Result worse vs my usual Class average 55.4%",
+    "SYNTH C002 Science Demo Students used AI Assessment Students: most of it Result better vs my usual Class average 77.6%",
+    "SYNTH C003 Math Demo Students used AI Project Students: most of it Result better vs my usual No difference",
+    "SYNTH C004 Other Demo Students used AI Quiz / test Students: most of it Result same vs my usual Class average 55.4% Helped",
+    "SYNTH C005 ELA Demo Teacher and students Quiz / test Students: most of it Result same vs my usual Class average 56% Saved ~15 min",
+    "SYNTH C006 Arts Demo Students used AI Group work Students: most of it Result better vs my usual Class average 77.8% Helped",
+    "SYNTH C003 Math Demo Teacher and students Homework Students: about half Result better vs my usual Saved ~15 min",
+    "SYNTH C004 Other Demo Students used AI Project Students: most of it Result better vs my usual Class average 70.9% Got in the way",
+    "SYNTH C005 ELA Demo No AI Final exam Result worse vs my usual Class average 33.4%",
+    "SYNTH C006 Arts Demo No AI Final exam Result worse vs my usual Class average 50.4%",
+    "SYNTH C001 Special ed Demo Students used AI Group work Students: a little Result same vs my usual Class average 74.2%",
+    "SYNTH C002 Science Demo Teacher and students Project Students: most of it Result better vs my usual Class average 84.1% Saved ~15 min Got in the way",
+    "SYNTH C003 Math Demo No AI Final exam Result worse vs my usual",
+    "SYNTH C004 Other Demo Students used AI Homework Tried a new workflow Students: most of it Result same vs my usual Helped",
+    "SYNTH C005 ELA Demo Students used AI Project Students: most of it Result better vs my usual Class average 75% No difference",
+    "SYNTH C006 Arts Demo Students used AI Assessment Students: most of it Result same vs my usual Class average 68.6%",
+    "SYNTH C001 Special ed Demo Teacher and students Quiz / test Result same vs my usual Class average 70.9%",
+    "SYNTH C003 Math Demo Students used AI Quiz / test Students: most of it Result better vs my usual Class average 86.5% Helped",
+    "SYNTH C004 Other Demo Students used AI Group work Students: most of it Result better vs my usual",
+    "SYNTH C005 ELA Demo Students used AI Group work Students: most of it Result same vs my usual Class average 57.9% Got in the way",
+    "SYNTH C001 Special ed Demo No AI",
+    "SYNTH C002 Science Demo Teacher used AI Lesson prep Saved ~15 min",
+    "SYNTH C003 Math Demo Students used AI Feedback Students: most of it Helped",
+    "SYNTH C006 Arts Demo Teacher and students Foundational work Students: most of it Saved ~30 min Got in the way Concern",
+    "SYNTH C001 Special ed Demo Teacher and students Foundational work Students: a little Saved ~15 min Helped",
+    "SYNTH C003 Math Demo Teacher and students Students: a little Saved ~15 min Got in the way",
+    "SYNTH C005 ELA Demo Students used AI Homework Students: most of it Result better vs my usual Class average 69.3% No difference",
+    "SYNTH C001 Special ed Demo Students used AI Students: a little Helped",
+    "SYNTH C002 Science Demo Students used AI Homework Students: most of it Class average 82.8% No difference",
+    "SYNTH C003 Math Demo Teacher and students Homework Tried a new workflow Students: most of it Class average 95.6% Saved ~10 min",
+    "SYNTH C005 ELA Demo Students used AI Practice Tried a new workflow Students: most of it Helped",
+    "SYNTH C005 ELA Demo Students used AI Session 2 Feedback Students: a little No difference",
+    "SYNTH C006 Arts Demo Students used AI Practice Helped",
+    "SYNTH C002 Science Demo Teacher and students Feedback Students: about half Saved ~15 min No difference",
+    "SYNTH C003 Math Demo No AI AI-free on purpose",
+    "SYNTH C004 Other Demo Teacher and students Practice Students: a little Saved ~15 min Helped",
+    "SYNTH C005 ELA Demo Students used AI Practice Students: a little No difference",
+    "SYNTH C006 Arts Demo Students used AI Homework Students: about half Result better vs my usual Class average 86.5%",
+    "SYNTH C001 Special ed Demo Students used AI Homework Students: about half Result better vs my usual Helped",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C003 Math Demo Students used AI Practice Students: about half Got in the way",
+    "SYNTH C004 Other Demo No AI Homework Result same vs an ai-free run Class average 60.3%",
+    "SYNTH C005 ELA Demo Students used AI Practice Students: most of it No difference",
+    "SYNTH C006 Arts Demo No AI AI-free on purpose",
+    "SYNTH C001 Special ed Demo Students used AI Brainstorming Students: most of it",
+    "SYNTH C001 Special ed Demo No AI Session 2",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C003 Math Demo Students used AI Assessment Earlier concern not resolved Students: a little Class average 72% Good moment",
+    "SYNTH C004 Other Demo Students used AI Practice Students: most of it",
+    "SYNTH C006 Arts Demo Teacher and students Foundational work Students: most of it Saved ~1 hr+ No difference",
+    "SYNTH C001 Special ed Demo Students used AI Practice Students: most of it Got in the way",
+    "SYNTH C001 Special ed Demo Students used AI Session 2 Homework Result same vs my usual Class average 72% No difference",
+    "SYNTH C002 Science Demo Students used AI Foundational work Students: most of it",
+    "SYNTH C002 Science Demo No AI Session 2 Quiz / test Result same vs an ai-free run Class average 70.7%",
+    "SYNTH C004 Other Demo No AI Homework Result worse vs my usual Class average 54.4%",
+    "SYNTH C005 ELA Demo Students used AI Practice Students: most of it",
+    "SYNTH C006 Arts Demo Teacher and students Practice Saved ~1 hr+ No difference",
+    "SYNTH C001 Special ed Demo No AI",
+    "SYNTH C002 Science Demo Teacher and students Foundational work Students: most of it Saved ~30 min Helped",
+    "SYNTH C003 Math Demo Teacher and students Practice Saved ~10 min",
+    "SYNTH C004 Other Demo Teacher and students Students: a little Saved ~10 min",
+    "SYNTH C005 ELA Demo Students used AI Homework Students: most of it Result same vs my usual Class average 60.8% Got in the way",
+    "SYNTH C006 Arts Demo Students used AI Practice Students: most of it Got in the way",
+    "SYNTH C001 Special ed Demo No AI",
+    "SYNTH C001 Special ed Demo Students used AI Session 2 Foundational work Tried a new workflow Students: most of it",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C002 Science Demo Teacher and students Session 2 Homework Students: most of it Result better vs my usual Class average 85.8% Saved ~30 min Helped",
+    "SYNTH C003 Math Demo No AI Homework Result worse vs my usual Class average 70.4%",
+    "SYNTH C004 Other Demo Teacher and students Students: most of it Saved ~15 min No difference",
+    "SYNTH C005 ELA Demo Students used AI Quiz / test Students: a little Result same vs my usual Class average 52.9% Helped",
+    "SYNTH C006 Arts Demo Teacher used AI Quiz / test Result worse vs my usual Class average 53.8% Saved ~30 min",
+    "SYNTH C001 Special ed Demo No AI",
+    "SYNTH C002 Science Demo Students used AI Feedback Students: most of it Helped",
+    "SYNTH C003 Math Demo Students used AI Students: about half",
+    "SYNTH C004 Other Demo Teacher and students Practice Students: about half Saved ~15 min No difference",
+    "SYNTH C005 ELA Demo Students used AI Practice Students: most of it Helped",
+    "SYNTH C006 Arts Demo Teacher and students Foundational work Students: about half Saved ~30 min Helped",
+    "SYNTH C006 Arts Demo No AI Session 2 Homework Result worse vs my usual Class average 60.2%",
+    "SYNTH C002 Science Demo Students used AI Brainstorming Students: a little No difference",
+    "SYNTH C002 Science Demo No AI Session 2",
+    "SYNTH C003 Math Demo Students used AI Students: about half No difference",
+    "SYNTH C004 Other Demo Students used AI Foundational work Students: about half Helped",
+    "SYNTH C005 ELA Demo Teacher and students Foundational work Students: most of it Saved ~15 min Helped",
+    "SYNTH C006 Arts Demo Teacher used AI Homework Result same vs my usual Class average 71.3% Saved ~30 min",
+    "SYNTH C001 Special ed Demo Students used AI Students: about half Helped",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C003 Math Demo Students used AI Group work Students: most of it Class average 85.7% Got in the way",
+    "SYNTH C005 ELA Demo Students used AI Foundational work Students: most of it No difference",
+    "SYNTH C001 Special ed Demo No AI",
+    "SYNTH C002 Science Demo No AI Homework Result worse vs my usual Class average 63.3%",
+    "SYNTH C003 Math Demo Teacher and students Homework Students: most of it Result better vs my usual Saved ~30 min Got in the way",
+    "SYNTH C003 Math Demo Students used AI Session 2 Students: a little Concern",
+    "SYNTH C006 Arts Demo Students used AI Practice Students: most of it",
+    "SYNTH C001 Special ed Demo No AI Group work AI-free on purpose Result same vs my usual Class average 75.9%",
+    "SYNTH C002 Science Demo Teacher and students Foundational work Students: most of it Saved ~30 min",
+    "SYNTH C003 Math Demo No AI",
+    "SYNTH C004 Other Demo Teacher and students Group work Students: about half Result better vs my usual Class average 72.1% Saved ~1 hr+ Helped",
+    "SYNTH C005 ELA Demo Students used AI Homework Students: most of it Result better vs my usual",
+    "SYNTH C005 ELA Demo No AI Session 2",
+    "SYNTH C006 Arts Demo Students used AI Group work Students: a little Result better vs my usual Class average 76.5% Helped",
+    "SYNTH C001 Special ed Demo Students used AI Homework Students: most of it Result better vs my usual Class average 81.4% No difference",
+    "SYNTH C002 Science Demo Teacher used AI Group work Result same vs my usual Class average 69.7% Saved ~30 min",
+    "SYNTH C003 Math Demo No AI AI-free on purpose",
+    "SYNTH C004 Other Demo No AI",
+    "SYNTH C005 ELA Demo Teacher and students Group work Students: most of it Result better vs my usual Saved ~30 min No difference",
+    "SYNTH C006 Arts Demo No AI",
+    "SYNTH C001 Special ed Demo Students used AI Students: most of it Helped Concern synthetic note: tool output wrong, retried",
+    "SYNTH C002 Science Demo Teacher and students Foundational work Students: about half Saved ~30 min Helped",
+    "SYNTH C003 Math Demo No AI",
+    "SYNTH C004 Other Demo Students used AI Homework Result same vs my usual Class average 64.4% No difference",
+    "SYNTH C005 ELA Demo Students used AI Homework Students: most of it Result better vs my usual No difference",
+    "SYNTH C001 Special ed Demo Students used AI Homework Students: about half Result better vs my usual No difference",
+    "SYNTH C001 Special ed Demo Teacher used AI Session 2 Assessment Class average 63.6%",
+    "SYNTH C002 Science Demo Teacher and students Quiz / test Students: most of it Result better vs my usual Class average 76.6% Saved ~10 min No difference",
+    "SYNTH C003 Math Demo Teacher and students Quiz / test Students: about half Result better vs my usual Class average 85.7% Saved ~30 min Got in the way",
+    "SYNTH C005 ELA Demo No AI",
+    "SYNTH C006 Arts Demo Teacher and students Homework Students: about half Result same vs my usual Saved ~30 min Helped",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C003 Math Demo No AI Homework Result same vs my usual",
+    "SYNTH C004 Other Demo No AI Quiz / test Result worse vs my usual Class average 52.2%",
+    "SYNTH C005 ELA Demo Teacher and students Practice Students: most of it Saved ~30 min Got in the way",
+    "SYNTH C006 Arts Demo No AI",
+    "SYNTH C001 Special ed Demo Teacher used AI Lesson prep Saved ~30 min",
+    "SYNTH C002 Science Demo No AI AI-free on purpose",
+    "SYNTH C003 Math Demo Students used AI Practice Students: about half No difference",
+    "SYNTH C004 Other Demo Students used AI Foundational work Students: most of it Helped",
+    "SYNTH C005 ELA Demo Students used AI Quiz / test Tried a new workflow Students: most of it Class average 63.9%",
+    "SYNTH C006 Arts Demo Students used AI Got in the way",
+    "SYNTH C001 Special ed Demo No AI",
+    "SYNTH C002 Science Demo Teacher used AI Homework Result better vs my usual Class average 77.5% Saved ~30 min Good moment synthetic note: new prompt worked",
+    "SYNTH C003 Math Demo Students used AI Foundational work Tried a new workflow Students: most of it Got in the way",
+    "SYNTH C006 Arts Demo No AI Quiz / test Result same vs my usual Class average 67.6%",
+    "SYNTH C001 Special ed Demo No AI",
+    "SYNTH C002 Science Demo Students used AI Foundational work Students: most of it Got in the way",
+    "SYNTH C004 Other Demo No AI Homework Result worse vs an ai-free run Class average 58.3%",
+    "SYNTH C005 ELA Demo Teacher and students Students: most of it Saved ~15 min Got in the way",
+    "SYNTH C003 Math Demo Teacher and students Homework Students: about half Result better vs my usual Saved ~15 min Helped",
+    "SYNTH C004 Other Demo Teacher and students Foundational work Students: most of it Saved ~10 min No difference",
+    "SYNTH C005 ELA Demo Teacher and students Feedback Students: most of it Saved ~30 min Got in the way",
+    "SYNTH C006 Arts Demo No AI Homework Result same vs my usual",
+    "SYNTH C001 Special ed Demo No AI AI-free on purpose",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C003 Math Demo No AI",
+    "SYNTH C006 Arts Demo Students used AI Practice Students: most of it Got in the way Good moment synthetic note: new prompt worked",
+    "SYNTH C001 Special ed Demo Teacher and students Foundational work Students: most of it Saved ~45 min Got in the way",
+    "SYNTH C002 Science Demo Teacher used AI Lesson prep Saved ~10 min",
+    "SYNTH C004 Other Demo Teacher and students Brainstorming Students: a little Saved ~30 min Helped",
+    "SYNTH C005 ELA Demo Teacher and students Foundational work Students: most of it Saved ~15 min",
+    "SYNTH C006 Arts Demo No AI",
+    "SYNTH C001 Special ed Demo No AI AI-free on purpose",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C002 Science Demo Students used AI Session 2 Foundational work Students: most of it Helped",
+    "SYNTH C004 Other Demo Teacher used AI Lesson prep Saved ~10 min",
+    "SYNTH C005 ELA Demo No AI Homework Result better vs an ai-free run Class average 66.8%",
+    "SYNTH C006 Arts Demo Students used AI Tried a new workflow",
+    "SYNTH C001 Special ed Demo No AI Homework Result better vs my usual Class average 81.4%",
+    "SYNTH C001 Special ed Demo Students used AI Session 2 Foundational work Students: a little",
+    "SYNTH C003 Math Demo No AI Quiz / test Result worse vs my usual Class average 68.6%",
+    "SYNTH C004 Other Demo No AI Quiz / test Result worse vs my usual",
+    "SYNTH C005 ELA Demo Students used AI Group work Students: most of it Result better vs my usual Class average 67.5%",
+    "SYNTH C006 Arts Demo No AI",
+    "SYNTH C002 Science Demo No AI Group work Result same vs my usual Class average 73.1%",
+    "SYNTH C003 Math Demo Students used AI Project Students: most of it Result same vs my usual Class average 82.5% Got in the way",
+    "SYNTH C005 ELA Demo Teacher and students Project Students: a little Result same vs my usual Saved ~30 min",
+    "SYNTH C006 Arts Demo Teacher and students Practice Students: a little Saved ~1 hr+ Helped",
+    "SYNTH C001 Special ed Demo No AI Group work Result same vs my usual Class average 71.1%",
+    "SYNTH C002 Science Demo No AI Project Result better vs my usual Class average 77.2%",
+    "SYNTH C006 Arts Demo Teacher used AI Project Result worse vs my usual Class average 65.7%",
+    "SYNTH C006 Arts Demo No AI Session 2 AI-free on purpose",
+    "SYNTH C001 Special ed Demo Teacher used AI Quiz / test Result same vs my usual Class average 68.4% Saved ~30 min",
+    "SYNTH C002 Science Demo No AI Homework Result same vs my usual Class average 72.7%",
+    "SYNTH C003 Math Demo Students used AI Group work Students: most of it Result better vs my usual Class average 94.4% Got in the way",
+    "SYNTH C004 Other Demo Students used AI Homework Students: about half Result better vs my usual Class average 70.9% Helped",
+    "SYNTH C006 Arts Demo Teacher and students Homework Students: most of it Result better vs my usual Class average 92.1% Saved ~45 min",
+    "SYNTH C001 Special ed Demo No AI Project Result worse vs my usual Class average 63%",
+    "SYNTH C002 Science Demo Students used AI Quiz / test Students: a little Result same vs my usual Class average 71.3% Helped",
+    "SYNTH C004 Other Demo Teacher used AI Project Result same vs my usual Saved ~15 min",
+    "SYNTH C005 ELA Demo Teacher used AI Homework Result worse vs my usual Saved ~45 min",
+    "SYNTH C006 Arts Demo No AI Quiz / test Result worse vs my usual Class average 55.7%",
+    "SYNTH C001 Special ed Demo Teacher used AI Lesson prep Saved ~15 min",
+    "SYNTH C002 Science Demo No AI",
+    "SYNTH C003 Math Demo Students used AI Practice Students: a little Helped",
+    "SYNTH C005 ELA Demo Students used AI Homework Students: a little Result same vs my usual No difference",
+    "SYNTH C006 Arts Demo No AI AI-free on purpose",
+    "SYNTH C001 Special ed Demo Teacher used AI Lesson prep Saved ~1 hr+",
+    "SYNTH C003 Math Demo Teacher used AI Differentiation Saved ~30 min",
+    "SYNTH C004 Other Demo Students used AI Homework Students: most of it Class average 80.2% Got in the way Concern synthetic note: tool output wrong, retried",
+    "SYNTH C005 ELA Demo Students used AI Foundational work Students: a little Helped",
+    "SYNTH C006 Arts Demo Teacher used AI Lesson prep Tried a new workflow Saved ~15 min",
+    "SYNTH C001 Special ed Demo Students used AI Practice Students: about half Helped",
+    "SYNTH C002 Science Demo No AI Homework Result better vs my usual Class average 77.9%",
+    "SYNTH C003 Math Demo Teacher and students Feedback Students: a little Saved ~15 min",
+    "SYNTH C004 Other Demo Students used AI Practice Students: most of it No difference",
+    "SYNTH C005 ELA Demo Students used AI Students: about half Got in the way",
+    "SYNTH C006 Arts Demo Teacher and students Practice Saved ~15 min",
+    "SYNTH C001 Special ed Demo No AI"
+   ]
+  },
+  "insights": {
+   "sessions": "121",
+   "results": "57",
+   "resultsText": "Results logged Quizzes and tests: 13 results, class average 68% Projects: 5 results, class average 77% Homework: 23 results, class average 72% Finals: 6 results, class average 46% Group work: 10 results, class average 74%"
+  },
+  "resil": {
+   "state": "R-DEMO",
+   "head": "My data Demo SYNTHETIC 1,523 lessons AI in 6 of 10 lessons i AI in lessons No AI 34% Teacher 9% A little 11% Half 10% Most 31% Unknown 5% Subjects ELA 79% Math 66% Arts 53% Special ed 44% Science 42% How it seemed Impressions, not test scores Helped Same Got in the way All 41% 31% 28% A little 69% 25% Half 56% 28% Most 29% 29% 42% Subject and grade ELA 6-8 25% 45% 30% Math 6-8 25% 56% Other 9-12 53% 33% Arts 6-8 50% 33% Science 9-12 54% 31%"
+  },
+  "fore": {
+   "state": "F-DEMO",
+   "ol": {
+    "outlookState": "OL-READY",
+    "olPlan": "everyday:logged|quiz:logged|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+    "olClass": "dm4",
+    "olMs": "39",
+    "olSeed": "998112694",
+    "olN": "1000",
+    "olLearned": "0.571",
+    "olH": "0.4706",
+    "y0": "54.24,51.81,56.74,52.02,48.69,55.38,0.0000,0.0000,0.0000,0.0000,95.86,93.70,97.83",
+    "y1": "53.49,48.56,58.66,51.04,45.49,56.62,0.0000,0.0000,0.0000,0.0000,95.38,92.67,97.76",
+    "y2": "52.97,47.48,58.20,50.38,44.39,56.21,0.0000,0.0000,0.0000,0.0000,94.93,92.17,97.57",
+    "y3": "52.52,46.70,58.54,49.73,43.29,56.15,0.0000,0.0000,0.0000,0.0000,94.58,91.56,97.43",
+    "y4": "52.29,46.36,58.41,49.44,42.57,55.92,0.0000,0.0000,0.0000,0.0000,94.29,91.24,97.02",
+    "y5": "51.84,45.43,58.50,48.70,41.72,56.04,0.0000,0.0000,0.0000,0.0000,94.08,90.73,97.08",
+    "y6": "51.77,45.11,58.24,48.52,41.36,55.93,0.0000,0.0000,0.0030,0.0000,94.01,90.57,96.74",
+    "y7": "51.30,44.44,58.55,48.12,40.59,55.70,0.0000,0.0000,0.0030,0.0000,93.78,90.39,96.74",
+    "y8": "51.27,43.78,58.38,48.15,39.95,55.91,0.0000,0.0000,0.0020,0.0000,93.71,90.17,96.70",
+    "y9": "51.36,43.23,59.11,48.06,39.18,56.74,0.0010,0.0000,0.0030,0.0000,93.60,89.62,96.59",
+    "y10": "51.06,42.78,58.93,47.72,38.77,56.22,0.0020,0.0010,0.0070,0.0010,93.44,89.45,96.59",
+    "olAsis10": "51.06,47.72,93.44"
+   },
+   "pg": [],
+   "olText": "10-year outlook\ni\nNot tested\nSYNTHETIC\nYour plan\nCLASSROOM\nSYNTH C001 Special ed\nSYNTH C002 Science\nSYNTH C003 Math\nSYNTH C004 Other\nSYNTH C005 ELA\nSYNTH C006 Arts\nEVERYDAY LESSONS\nAs logged (Students: most of it)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nQUIZZES AND TESTS\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nPROJECTS\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nHOMEWORK\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nGROUP WORK\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\n\nFinals: no AI. They are the AI-free check.\n\nAI-free foundations\nRedesigned assessments\nReset plan\nLearning\n\nYear 10: 51, likely 43 to 59. As logged: 51.\n\nScores from work done with AI are counted as logged.\n\n40\n60\n80\nNow\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n51\nNow\nMost likely\nLikely range\nGoal\nLearning without AI\n\nYear 10: 48, likely 39 to 56. As logged: 48.\n\nKept without AI in Year 10: 93% of the learning.\n\nLink between heavy AI weeks and later AI-free results, learned from your logs: a lot.\n\n35\n55\n75\nNow\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n48\nNow\nMost likely\nLikely range\nGoal\nChances by year\n\nOn track: both goals met. Tipping: low learning without AI, and much of the learning needs AI.\n\nIn between\nTipping\nYear 1\n100%\nYear 2\n100%\nYear 3\n100%\nYear 4\n100%\nYear 5\n100%\nYear 6\n100%\nYear 7\n1"
+  },
+  "setup": {}
+ },
+ "profile": {
+  "dm0": {
+   "name": "SYNTH C001 Special ed",
+   "n": 256,
+   "none": 175,
+   "teacher": 46,
+   "light": 26,
+   "heavy": 9,
+   "res": 106,
+   "resNone": 68
+  },
+  "dm1": {
+   "name": "SYNTH C002 Science",
+   "n": 254,
+   "none": 187,
+   "teacher": 36,
+   "light": 19,
+   "heavy": 12,
+   "res": 104,
+   "resNone": 78
+  },
+  "dm2": {
+   "name": "SYNTH C003 Math",
+   "n": 251,
+   "none": 151,
+   "teacher": 34,
+   "light": 49,
+   "heavy": 17,
+   "res": 107,
+   "resNone": 71
+  },
+  "dm3": {
+   "name": "SYNTH C004 Other",
+   "n": 252,
+   "none": 179,
+   "teacher": 39,
+   "light": 24,
+   "heavy": 10,
+   "res": 102,
+   "resNone": 73
+  },
+  "dm4": {
+   "name": "SYNTH C005 ELA",
+   "n": 262,
+   "none": 155,
+   "teacher": 35,
+   "light": 45,
+   "heavy": 27,
+   "res": 103,
+   "resNone": 60
+  },
+  "dm5": {
+   "name": "SYNTH C006 Arts",
+   "n": 248,
+   "none": 174,
+   "teacher": 35,
+   "light": 27,
+   "heavy": 12,
+   "res": 106,
+   "resNone": 66
+  }
+ },
+ "planRows": [
+  [
+   "As logged (baseline)",
+   "51.06/47.72/0.007/0.001"
+  ],
+  [
+   "everyday = none",
+   "58.41/57.71/0/0.03"
+  ],
+  [
+   "everyday = teacher",
+   "58.41/57.71/0/0.03"
+  ],
+  [
+   "everyday = light",
+   "57.61/56.65/0/0.02"
+  ],
+  [
+   "everyday = heavy",
+   "49/45.06/0.075/0"
+  ],
+  [
+   "quiz = none",
+   "50.67/48.63/0/0.001"
+  ],
+  [
+   "quiz = teacher",
+   "50.41/48.63/0/0"
+  ],
+  [
+   "quiz = light",
+   "54.07/48.6/0.127/0.001"
+  ],
+  [
+   "quiz = heavy",
+   "50.58/43.21/0.492/0"
+  ],
+  [
+   "project = none",
+   "50.39/48.23/0/0.001"
+  ],
+  [
+   "project = teacher",
+   "50.11/48.23/0.001/0.001"
+  ],
+  [
+   "project = light",
+   "52.4/48.22/0.06/0.001"
+  ],
+  [
+   "project = heavy",
+   "50.7/43.99/0.402/0"
+  ],
+  [
+   "homework = none",
+   "50.76/48.07/0/0.001"
+  ],
+  [
+   "homework = teacher",
+   "51.09/48.07/0.001/0.001"
+  ],
+  [
+   "homework = light",
+   "52.97/48.07/0.088/0.001"
+  ],
+  [
+   "homework = heavy",
+   "50.85/44.84/0.275/0"
+  ],
+  [
+   "collab = none",
+   "50.96/48.38/0/0.001"
+  ],
+  [
+   "collab = teacher",
+   "51.28/48.38/0.001/0.001"
+  ],
+  [
+   "collab = light",
+   "52.25/48.38/0.03/0.001"
+  ],
+  [
+   "collab = heavy",
+   "50.23/45.15/0.172/0"
+  ],
+  [
+   "toggle found",
+   "54.2/52.08/0/0.005"
+  ],
+  [
+   "toggle redesign",
+   "55.79/54.13/0/0.007"
+  ],
+  [
+   "ALL No AI",
+   "57.8/57.8/0/0.031"
+  ],
+  [
+   "ALL Students heavy",
+   "54.67/36.01/0.946/0"
+  ],
+  [
+   "ALL heavy + redesign",
+   "57.95/46.98/0.725/0.003"
+  ],
+  [
+   "ALL heavy + redesign + foundations",
+   "59.2/51.01/0.428/0.005"
+  ],
+  [
+   "ALL Students light",
+   "59.61/57.68/0/0.027"
+  ],
+  [
+   "ALL Teacher only",
+   "57.94/57.8/0/0.026"
+  ]
+ ],
+ "planClass": "SYNTH C005 ELA"
+}

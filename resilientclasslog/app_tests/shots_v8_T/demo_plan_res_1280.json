@@ -1,0 +1,388 @@
+[
+ {
+  "id": "D1",
+  "ok": true,
+  "msg": "demo weeks default 60",
+  "extra": "60"
+ },
+ {
+  "id": "D2",
+  "ok": true,
+  "msg": "demo stats weeks=60",
+  "extra": {
+   "classrooms": "6",
+   "weeks": "60",
+   "seed": "7050",
+   "world": "rising",
+   "sessions": "1523",
+   "hash": "475733d8",
+   "line": "6 classrooms, 60 weeks, 1,523 sessions, seed 7050, rising."
+  }
+ },
+ {
+  "id": "D3",
+  "ok": true,
+  "msg": "default outlook classroom is not an (almost) all-No-AI classroom",
+  "extra": "SYNTH C005 ELA: 155/262 No AI"
+ },
+ {
+  "id": "D3b",
+  "ok": true,
+  "msg": "classrooms give different outlooks"
+ },
+ {
+  "id": "D4",
+  "ok": true,
+  "msg": "seed change changes outlook",
+  "extra": [
+   "72.28/69.16/0/0.444",
+   "51.06/47.72/0.007/0.001"
+  ]
+ },
+ {
+  "id": "D4b",
+  "ok": true,
+  "msg": "back to seed 7050 restores outlook exactly"
+ },
+ {
+  "id": "D5",
+  "ok": true,
+  "msg": "3 worlds give 3 different outlooks"
+ },
+ {
+  "id": "D6",
+  "ok": true,
+  "msg": "classrooms change changes outlook (or default class)"
+ },
+ {
+  "id": "D7",
+  "ok": true,
+  "msg": "12-week demo: OL-WAIT with 'Add weeks in Setup (26 or more)'"
+ },
+ {
+  "id": "D8",
+  "ok": true,
+  "msg": "Clear demo: all tabs back to my data (1 entry)",
+  "extra": {
+   "toast": "Demo data cleared. Showing My data. Undo",
+   "hist": "1",
+   "ins": "1",
+   "resil": "R-EMPTY",
+   "fore": "F-MIN/OL-WAIT"
+  }
+ },
+ {
+  "id": "D8b",
+  "ok": true,
+  "msg": "real data byte-identical after demo round trip"
+ },
+ {
+  "id": "D9",
+  "ok": true,
+  "msg": "Clear all: history empty, outlook OL-EMPTY",
+  "extra": {
+   "sW": {
+    "history": {
+     "total": "0",
+     "ol": null,
+     "src": "mine"
+    },
+    "insights": {
+     "sessions": "0",
+     "ol": null,
+     "src": "mine"
+    },
+    "fore": {
+     "ol": "OL-EMPTY",
+     "src": "mine"
+    }
+   },
+   "wipeToast": "All data cleared. Undo"
+  }
+ },
+ {
+  "id": "D10",
+  "ok": true,
+  "msg": "Undo after Clear all restores",
+  "extra": {
+   "src": "demo",
+   "hist": "1523",
+   "ins": "121",
+   "fore": "OL-READY",
+   "sameY10": true
+  }
+ },
+ {
+  "id": "D10b",
+  "ok": true,
+  "msg": "Undo after Clear all: real data back in storage"
+ },
+ {
+  "id": "P0",
+  "ok": true,
+  "msg": "Reset plan restores baseline"
+ },
+ {
+  "id": "P1",
+  "ok": true,
+  "msg": "all heavy: Learning without AI lower and tipping higher than all No AI",
+  "extra": [
+   "54.67/36.01/0.946/0",
+   "57.8/57.8/0/0.031"
+  ]
+ },
+ {
+  "id": "P2",
+  "ok": true,
+  "msg": "guardrails (redesign) help Learning without AI under all heavy"
+ },
+ {
+  "id": "P2b",
+  "ok": true,
+  "msg": "foundations on top of redesign does not hurt Learning without AI"
+ },
+ {
+  "id": "P3",
+  "ok": true,
+  "msg": "all No AI: kept without AI (R) = 100 every year"
+ },
+ {
+  "id": "P4",
+  "ok": true,
+  "msg": "everyday none >= light >= heavy on Learning without AI",
+  "extra": {
+   "none": "58.41/57.71/0/0.03",
+   "teacher": "58.41/57.71/0/0.03",
+   "light": "57.61/56.65/0/0.02",
+   "heavy": "49/45.06/0.075/0"
+  }
+ },
+ {
+  "id": "P4b",
+  "ok": true,
+  "msg": "everyday teacher-only equals No AI on Learning without AI (same heavy share)",
+  "extra": [
+   "58.41/57.71/0/0.03",
+   "58.41/57.71/0/0.03"
+  ]
+ },
+ {
+  "id": "P5-quiz",
+  "ok": true,
+  "msg": "quiz: Learning without AI none >= light >= heavy",
+  "extra": {
+   "none": "50.67/48.63/0/0.001",
+   "teacher": "50.41/48.63/0/0",
+   "light": "54.07/48.6/0.127/0.001",
+   "heavy": "50.58/43.21/0.492/0"
+  }
+ },
+ {
+  "id": "P5L-quiz",
+  "ok": true,
+  "msg": "quiz: teacher-only differs from No AI",
+  "extra": [
+   "50.41/48.63/0/0",
+   "50.67/48.63/0/0.001"
+  ]
+ },
+ {
+  "id": "P5-project",
+  "ok": true,
+  "msg": "project: Learning without AI none >= light >= heavy",
+  "extra": {
+   "none": "50.39/48.23/0/0.001",
+   "teacher": "50.11/48.23/0.001/0.001",
+   "light": "52.4/48.22/0.06/0.001",
+   "heavy": "50.7/43.99/0.402/0"
+  }
+ },
+ {
+  "id": "P5L-project",
+  "ok": true,
+  "msg": "project: teacher-only differs from No AI",
+  "extra": [
+   "50.11/48.23/0.001/0.001",
+   "50.39/48.23/0/0.001"
+  ]
+ },
+ {
+  "id": "P5-homework",
+  "ok": true,
+  "msg": "homework: Learning without AI none >= light >= heavy",
+  "extra": {
+   "none": "50.76/48.07/0/0.001",
+   "teacher": "51.09/48.07/0.001/0.001",
+   "light": "52.97/48.07/0.088/0.001",
+   "heavy": "50.85/44.84/0.275/0"
+  }
+ },
+ {
+  "id": "P5L-homework",
+  "ok": true,
+  "msg": "homework: teacher-only differs from No AI",
+  "extra": [
+   "51.09/48.07/0.001/0.001",
+   "50.76/48.07/0/0.001"
+  ]
+ },
+ {
+  "id": "P5-collab",
+  "ok": true,
+  "msg": "collab: Learning without AI none >= light >= heavy",
+  "extra": {
+   "none": "50.96/48.38/0/0.001",
+   "teacher": "51.28/48.38/0.001/0.001",
+   "light": "52.25/48.38/0.03/0.001",
+   "heavy": "50.23/45.15/0.172/0"
+  }
+ },
+ {
+  "id": "P5L-collab",
+  "ok": true,
+  "msg": "collab: teacher-only differs from No AI",
+  "extra": [
+   "51.28/48.38/0.001/0.001",
+   "50.96/48.38/0/0.001"
+  ]
+ },
+ {
+  "id": "C1",
+  "ok": true,
+  "msg": "chart x axis labels every year 1..10",
+  "extra": [
+   "40",
+   "60",
+   "80",
+   "Now",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "51"
+  ]
+ },
+ {
+  "id": "C2",
+  "ok": true,
+  "msg": "Chances by year chart shows every year 1..10",
+  "extra": [
+   "Year 1",
+   "Year 2",
+   "Year 3",
+   "Year 4",
+   "Year 5",
+   "Year 6",
+   "Year 7",
+   "Year 8",
+   "Year 9",
+   "Year 10"
+  ]
+ },
+ {
+  "id": "C3",
+  "ok": true,
+  "msg": "tables (behind table button) list Year 1..10"
+ },
+ {
+  "id": "C4",
+  "ok": true,
+  "msg": "outlook info sheet opens and closes",
+  "extra": "i A what-if plan for ten school years, not a prediction. It uses one class's own results and AI choices. Patterns in your logs, not proof of what AI does. Classes choose when to use AI. Years 1 and 2 lean on your logs. Later years lean on stated assumptions, so the range widens. Demo data is made up. A single class's estimates are pulled toward zero, so strong planted patterns are often found smaller than planted. For researchers (Setup) shows how well the demo's planted values are found when combined over classrooms. Not tested on real classrooms."
+ },
+ {
+  "id": "C5",
+  "ok": true,
+  "msg": "How this forecast works: 15 items",
+  "extra": {
+   "n": 15,
+   "fs": "13.6px",
+   "lh": "19.72px",
+   "w": 1006
+  }
+ },
+ {
+  "id": "C6",
+  "ok": true,
+  "msg": "How card stays open after a plan change (re-render)",
+  "extra": {
+   "howStill": true,
+   "infoStill": false
+  }
+ },
+ {
+  "id": "C6b",
+  "ok": true,
+  "msg": "info sheet stays open after a plan change, and Escape closes it",
+  "extra": {
+   "infoStill2": true,
+   "escClosed": true,
+   "infoEsc2": true
+  }
+ },
+ {
+  "id": "C7",
+  "ok": true,
+  "msg": "all plan controls reachable by Tab"
+ },
+ {
+  "id": "C8",
+  "ok": true,
+  "msg": "keyboard ArrowDown on select changes plan and focus stays",
+  "extra": {
+   "q0": "everyday:logged|quiz:logged|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+   "q1": "everyday:logged|quiz:none|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+   "focusKept": "ol-quiz"
+  }
+ },
+ {
+  "id": "C9",
+  "ok": true,
+  "msg": "toggle by Enter/Space, focus kept",
+  "extra": {
+   "fk": {
+    "id": "found",
+    "pr": "true"
+   },
+   "fk2": "false"
+  }
+ },
+ {
+  "id": "C10",
+  "ok": true,
+  "msg": "chart points keyboard navigable",
+  "extra": [
+   "Year 1: 53, likely 49 to 59. Chance of 70 or more: 0%.",
+   "Year 2: 53, likely 47 to 58. Chance of 70 or more: 0%."
+  ]
+ },
+ {
+  "id": "C11",
+  "ok": true,
+  "msg": "colour literal multiset identical v7 vs v8 (123 literals, 74 distinct)",
+  "extra": []
+ },
+ {
+  "id": "C12",
+  "ok": true,
+  "msg": "CSS custom property definitions identical v7 vs v8"
+ },
+ {
+  "id": "ERR",
+  "ok": true,
+  "msg": "no console errors/warnings",
+  "extra": []
+ },
+ {
+  "id": "NET",
+  "ok": true,
+  "msg": "no network",
+  "extra": []
+ }
+]

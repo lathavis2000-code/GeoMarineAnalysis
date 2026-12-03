@@ -1,0 +1,317 @@
+{
+ "after1": {
+  "log": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nToday, Thursday, Dec 3\nCLASSES\n1 of 1 logged\nBio P2\nAll classes logged for today\n\nTap a class above to change an entry or add another session.\n\nSee insights\n\nSaved on this device only. No student names or IDs are collected.",
+   "logged": "1 of 1 logged",
+   "empty": false
+  },
+  "history": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nHistory\n\n1 entry\n\nThursday, Dec 3\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult better\nClass average 78%\nEdit\nDelete",
+   "total": "1",
+   "entries": [
+    "Bio P2 Students used AI Homework Students: a little Result better Class average 78% Edit Delete"
+   ]
+  },
+  "insights": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nInsights\nLast 7 days\nLast 30 days\nAll time\n1\nClass session logged\n100%\nHad any AI use\n0 m\nTeacher time saved\nTeacher AI use in 0% of sessions. Student AI use in 100%. Time saved is teacher-estimated.\nTeacher time saved per week (minutes, weeks start Monday)\n0\nNov 30\nWhat teachers use AI for\n\nNothing logged yet.\n\nBars show the number of sessions where each use was ticked.\n\nTask types\nHomework\n1\nWhat students use AI for\n\nNothing logged yet.\n\nDid it seem to help understanding?\n\nNothing logged yet.\n\nThis is your impression, not a measure of learning.\n\nAI use by subject\nScience (1 session)\n100%\nFlagged moments\n0 good\n0 concern\n\nNo flags in this period.\n\nResults logged\n\nHomework: 1 result, class average 78%\n\nBased on 1 entry stored on this device.",
+   "sessions": "1",
+   "results": "1",
+   "resultsText": "Results logged Homework: 1 result, class average 78%"
+  },
+  "resil": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n4 more lessons in the last 8 weeks\nLog a lesson",
+   "state": "R-EMPTY",
+   "head": "My data Demo Not enough data yet i Log lessons each week. Bars fill up. 4 more lessons in the last 8 weeks Log a lesson"
+  },
+  "fore": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n9 more weeks\n14 more lessons in the last 8 weeks\n15 more ratings in the last 12 weeks\nAI use\nHow it may seem\n\nImpressions, not test scores\n\n10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n11 more results\n7 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n3 more results without student AI\nHow this forecast works",
+   "state": "F-MIN",
+   "ol": {
+    "outlookState": "OL-WAIT",
+    "olPlan": "everyday:logged|quiz:logged|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+    "olClass": "54vqpwjclafp",
+    "olMs": "2"
+   },
+   "pg": [
+    "span:25 more weeks of logging (6 months): reached in the week of May 24, 2027",
+    "weeks:19 more weeks with a lesson",
+    "results:11 more results",
+    "avg:7 more results with a class average",
+    "types:3 more kinds of result, 2 results each (quiz, homework, project, final, group work)",
+    "free:3 more results without student AI"
+   ],
+   "olText": "10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n11 more results\n7 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n3 more results without student AI\nHow this forecast works"
+  },
+  "setup": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nSetup\nMy classes\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nClass context (optional, coarse, class-level)\nRemove class\nAdd a class\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nAdd class\nSchool AI rule changed\n\nOnly when the school or district rule changes. Pick the new rule. Optional.\n\nDate it took effect\nBan\nNeutral\nMandate\n\nNone recorded.\n\nSYNTHETIC\nDemo data\n\nMade-up classrooms, kept in memory only. They are never saved and never mixed with your data. Every tab shows them while Demo is on.\n\nClassrooms (1 to 400)\nWeeks (12 to 60)\nSeed (same seed, same data)\nAI use over time\nRising\nFlat\nFalling\nMake demo data\nNew seed\nFor researchers\nYour data\n\nEverything stays in this browser on this device. Copy your data out regularly if you want a backup or to share with a researcher.\n\nCheck data before export\nCopy entries as CSV (v8: 23 columns, with class averages)\nCopy entries as CSV (v5: 22 columns, research format)\nCopy 18-column CSV (v2 format, without the new questions)\nCopy core 11-column CSV (research loader format)\nCopy class context CSV (separate file)\nCopy full backup\nRestore from a backup: paste it here\nRestore backup (replaces current data)\nClear all data\n\nRemoves your classes, entries and school rule changes from this device, any demo data, and any saved copies of unreadable data. Data saved by older versions of the app is not touched. You can undo this for a few seconds.\n\nClear all data\n\nProposed v8 prototype for research on AI use in US secondary classrooms (grades 6 to 12). Not tested with teachers. Do not enter student names or any identifying details."
+  }
+ },
+ "after2": {
+  "log": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nToday, Thursday, Dec 3\nCLASSES\n1 of 1 logged\nBio P2\nAll classes logged for today\n\nTap a class above to change an entry or add another session.\n\nSee insights\n\nSaved on this device only. No student names or IDs are collected.",
+   "logged": "1 of 1 logged",
+   "empty": false
+  },
+  "history": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nHistory\n\n2 entries\n\nThursday, Dec 3\nBio P2\nNo AI\nSession 2\nQuiz / test\nClass average 71%\nEdit\nDelete\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult better\nClass average 78%\nEdit\nDelete",
+   "total": "2",
+   "entries": [
+    "Bio P2 No AI Session 2 Quiz / test Class average 71% Edit Delete",
+    "Bio P2 Students used AI Homework Students: a little Result better Class average 78% Edit Delete"
+   ]
+  },
+  "insights": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nInsights\nLast 7 days\nLast 30 days\nAll time\n2\nClass sessions logged\n50%\nHad any AI use\n0 m\nTeacher time saved\nTeacher AI use in 0% of sessions. Student AI use in 50%. Time saved is teacher-estimated.\nTeacher time saved per week (minutes, weeks start Monday)\n0\nNov 30\nWhat teachers use AI for\n\nNothing logged yet.\n\nBars show the number of sessions where each use was ticked.\n\nTask types\nHomework\n1\nWhat students use AI for\n\nNothing logged yet.\n\nDid it seem to help understanding?\n\nNothing logged yet.\n\nThis is your impression, not a measure of learning.\n\nAI use by subject\nScience (2 sessions)\n50%\nFlagged moments\n0 good\n0 concern\n\nNo flags in this period.\n\nResults logged\n\nQuizzes and tests: 1 result, class average 71%\n\nHomework: 1 result, class average 78%\n\nBased on 2 entries stored on this device.",
+   "sessions": "2",
+   "results": "2",
+   "resultsText": "Results logged Quizzes and tests: 1 result, class average 71% Homework: 1 result, class average 78%"
+  },
+  "resil": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n3 more lessons in the last 8 weeks\nLog a lesson",
+   "state": "R-EMPTY",
+   "head": "My data Demo Not enough data yet i Log lessons each week. Bars fill up. 3 more lessons in the last 8 weeks Log a lesson"
+  },
+  "fore": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n9 more weeks\n13 more lessons in the last 8 weeks\n15 more ratings in the last 12 weeks\nAI use\nHow it may seem\n\nImpressions, not test scores\n\n10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n10 more results\n6 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n2 more results without student AI\nHow this forecast works",
+   "state": "F-MIN",
+   "ol": {
+    "outlookState": "OL-WAIT",
+    "olPlan": "everyday:logged|quiz:logged|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+    "olClass": "54vqpwjclafp",
+    "olMs": "1"
+   },
+   "pg": [
+    "span:25 more weeks of logging (6 months): reached in the week of May 24, 2027",
+    "weeks:19 more weeks with a lesson",
+    "results:10 more results",
+    "avg:6 more results with a class average",
+    "types:3 more kinds of result, 2 results each (quiz, homework, project, final, group work)",
+    "free:2 more results without student AI"
+   ],
+   "olText": "10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n10 more results\n6 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n2 more results without student AI\nHow this forecast works"
+  },
+  "setup": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nSetup\nMy classes\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nClass context (optional, coarse, class-level)\nRemove class\nAdd a class\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nAdd class\nSchool AI rule changed\n\nOnly when the school or district rule changes. Pick the new rule. Optional.\n\nDate it took effect\nBan\nNeutral\nMandate\n\nNone recorded.\n\nSYNTHETIC\nDemo data\n\nMade-up classrooms, kept in memory only. They are never saved and never mixed with your data. Every tab shows them while Demo is on.\n\nClassrooms (1 to 400)\nWeeks (12 to 60)\nSeed (same seed, same data)\nAI use over time\nRising\nFlat\nFalling\nMake demo data\nNew seed\nFor researchers\nYour data\n\nEverything stays in this browser on this device. Copy your data out regularly if you want a backup or to share with a researcher.\n\nCheck data before export\nCopy entries as CSV (v8: 23 columns, with class averages)\nCopy entries as CSV (v5: 22 columns, research format)\nCopy 18-column CSV (v2 format, without the new questions)\nCopy core 11-column CSV (research loader format)\nCopy class context CSV (separate file)\nCopy full backup\nRestore from a backup: paste it here\nRestore backup (replaces current data)\nClear all data\n\nRemoves your classes, entries and school rule changes from this device, any demo data, and any saved copies of unreadable data. Data saved by older versions of the app is not touched. You can undo this for a few seconds.\n\nClear all data\n\nProposed v8 prototype for research on AI use in US secondary classrooms (grades 6 to 12). Not tested with teachers. Do not enter student names or any identifying details."
+  }
+ },
+ "afterDel": {
+  "log": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nToday, Thursday, Dec 3\nCLASSES\n1 of 1 logged\nBio P2\nSESSIONS LOGGED FOR THIS CLASS TODAY\nSession 1\n+ Another session\nOPTIONAL TAGS FOR THIS SESSION\nAI-free on purpose\nRedesigned assessment\nTried a new workflow\nRESULT TODAY? (OPTIONAL)\nQuiz\nHomework\nProject\nFinal exam\nGroup work\nCLASS AVERAGE, % (OPTIONAL)\nWas AI used in Bio P2 (session 1)?\nNo AI\nOne tap, done\nI used AI\nPlanning, marking, admin\nStudents used AI\nIn class or set as work\nBoth\nI and my students used AI\nHOW MUCH OF THE LESSON DID STUDENTS USE AI? (OPTIONAL)\nA little\nAbout half\nMost of it\nWHAT KIND OF TASK? (OPTIONAL)\nLesson prep\nDifferentiation\nPractice\nBrainstorming\nFeedback\nAssessment\nFoundational work\nQuiz / test\nProject\nHomework\nFinal exam\nGroup work\nRESULT COMPARED WITH USUAL (OPTIONAL)\nWorse\nSame\nBetter\nCOMPARED WITH\nMy usual\nAn AI-free run\nTIME IT SAVED YOU TODAY (ESTIMATE)\n5 min\n10 min\n15 min\n30 min\n45 min\n1 hr +\nWHAT DID STUDENTS USE IT FOR? (OPTIONAL)\nExplaining a concept\nStep-by-step help\nStudying or practice questions\nSpelling or grammar check\nBrainstorming ideas\nFeedback on their own work\nDrafting, then editing\nAnswers copied into work\nTranslating or language support\nOther\nDID IT SEEM TO HELP THEM UNDERSTAND?\nHelped\nNo difference\nGot in the way\nCan't tell\nYour impression, not a measure of learning.\nANYTHING WORTH FLAGGING? (OPTIONAL)\nNothing\nGood moment\nConcern\nDID A TOOL PROBLEM HURT LEARNING? (OPTIONAL)\nYes\nNo\nUpdate entry\n\nSaved on this device only. No student names or IDs are collected.",
+   "logged": "1 of 1 logged",
+   "empty": false
+  },
+  "history": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nHistory\n\n1 entry\n\nThursday, Dec 3\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult better\nClass average 78%\nEdit\nDelete",
+   "total": "1",
+   "entries": [
+    "Bio P2 Students used AI Homework Students: a little Result better Class average 78% Edit Delete"
+   ]
+  },
+  "insights": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nInsights\nLast 7 days\nLast 30 days\nAll time\n1\nClass session logged\n100%\nHad any AI use\n0 m\nTeacher time saved\nTeacher AI use in 0% of sessions. Student AI use in 100%. Time saved is teacher-estimated.\nTeacher time saved per week (minutes, weeks start Monday)\n0\nNov 30\nWhat teachers use AI for\n\nNothing logged yet.\n\nBars show the number of sessions where each use was ticked.\n\nTask types\nHomework\n1\nWhat students use AI for\n\nNothing logged yet.\n\nDid it seem to help understanding?\n\nNothing logged yet.\n\nThis is your impression, not a measure of learning.\n\nAI use by subject\nScience (1 session)\n100%\nFlagged moments\n0 good\n0 concern\n\nNo flags in this period.\n\nResults logged\n\nHomework: 1 result, class average 78%\n\nBased on 1 entry stored on this device.",
+   "sessions": "1",
+   "results": "1",
+   "resultsText": "Results logged Homework: 1 result, class average 78%"
+  },
+  "resil": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n4 more lessons in the last 8 weeks\nLog a lesson",
+   "state": "R-EMPTY",
+   "head": "My data Demo Not enough data yet i Log lessons each week. Bars fill up. 4 more lessons in the last 8 weeks Log a lesson"
+  },
+  "fore": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n9 more weeks\n14 more lessons in the last 8 weeks\n15 more ratings in the last 12 weeks\nAI use\nHow it may seem\n\nImpressions, not test scores\n\n10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n11 more results\n7 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n3 more results without student AI\nHow this forecast works",
+   "state": "F-MIN",
+   "ol": {
+    "outlookState": "OL-WAIT",
+    "olPlan": "everyday:logged|quiz:logged|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+    "olClass": "54vqpwjclafp",
+    "olMs": "1"
+   },
+   "pg": [
+    "span:25 more weeks of logging (6 months): reached in the week of May 24, 2027",
+    "weeks:19 more weeks with a lesson",
+    "results:11 more results",
+    "avg:7 more results with a class average",
+    "types:3 more kinds of result, 2 results each (quiz, homework, project, final, group work)",
+    "free:3 more results without student AI"
+   ],
+   "olText": "10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n11 more results\n7 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n3 more results without student AI\nHow this forecast works"
+  },
+  "setup": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nSetup\nMy classes\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nClass context (optional, coarse, class-level)\nRemove class\nAdd a class\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nAdd class\nSchool AI rule changed\n\nOnly when the school or district rule changes. Pick the new rule. Optional.\n\nDate it took effect\nBan\nNeutral\nMandate\n\nNone recorded.\n\nSYNTHETIC\nDemo data\n\nMade-up classrooms, kept in memory only. They are never saved and never mixed with your data. Every tab shows them while Demo is on.\n\nClassrooms (1 to 400)\nWeeks (12 to 60)\nSeed (same seed, same data)\nAI use over time\nRising\nFlat\nFalling\nMake demo data\nNew seed\nFor researchers\nYour data\n\nEverything stays in this browser on this device. Copy your data out regularly if you want a backup or to share with a researcher.\n\nCheck data before export\nCopy entries as CSV (v8: 23 columns, with class averages)\nCopy entries as CSV (v5: 22 columns, research format)\nCopy 18-column CSV (v2 format, without the new questions)\nCopy core 11-column CSV (research loader format)\nCopy class context CSV (separate file)\nCopy full backup\nRestore from a backup: paste it here\nRestore backup (replaces current data)\nClear all data\n\nRemoves your classes, entries and school rule changes from this device, any demo data, and any saved copies of unreadable data. Data saved by older versions of the app is not touched. You can undo this for a few seconds.\n\nClear all data\n\nProposed v8 prototype for research on AI use in US secondary classrooms (grades 6 to 12). Not tested with teachers. Do not enter student names or any identifying details."
+  }
+ },
+ "afterRestore": {
+  "log": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nToday, Thursday, Dec 3\nCLASSES\n1 of 1 logged\nBio P2\nSESSIONS LOGGED FOR THIS CLASS TODAY\nSession 1\nSession 2\n+ Another session\nOPTIONAL TAGS FOR THIS SESSION\nAI-free on purpose\nRedesigned assessment\nTried a new workflow\nRESULT TODAY? (OPTIONAL)\nQuiz\nHomework\nProject\nFinal exam\nGroup work\nWas AI used in Bio P2 (session 3)?\nNo AI\nOne tap, done\nI used AI\nPlanning, marking, admin\nStudents used AI\nIn class or set as work\nBoth\nI and my students used AI\n\nSaved on this device only. No student names or IDs are collected.",
+   "logged": "1 of 1 logged",
+   "empty": false
+  },
+  "history": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nHistory\n\n2 entries\n\nThursday, Dec 3\nBio P2\nNo AI\nSession 2\nQuiz / test\nClass average 71%\nEdit\nDelete\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult better\nClass average 78%\nEdit\nDelete",
+   "total": "2",
+   "entries": [
+    "Bio P2 No AI Session 2 Quiz / test Class average 71% Edit Delete",
+    "Bio P2 Students used AI Homework Students: a little Result better Class average 78% Edit Delete"
+   ]
+  },
+  "insights": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nInsights\nLast 7 days\nLast 30 days\nAll time\n2\nClass sessions logged\n50%\nHad any AI use\n0 m\nTeacher time saved\nTeacher AI use in 0% of sessions. Student AI use in 50%. Time saved is teacher-estimated.\nTeacher time saved per week (minutes, weeks start Monday)\n0\nNov 30\nWhat teachers use AI for\n\nNothing logged yet.\n\nBars show the number of sessions where each use was ticked.\n\nTask types\nHomework\n1\nWhat students use AI for\n\nNothing logged yet.\n\nDid it seem to help understanding?\n\nNothing logged yet.\n\nThis is your impression, not a measure of learning.\n\nAI use by subject\nScience (2 sessions)\n50%\nFlagged moments\n0 good\n0 concern\n\nNo flags in this period.\n\nResults logged\n\nQuizzes and tests: 1 result, class average 71%\n\nHomework: 1 result, class average 78%\n\nBased on 2 entries stored on this device.",
+   "sessions": "2",
+   "results": "2",
+   "resultsText": "Results logged Quizzes and tests: 1 result, class average 71% Homework: 1 result, class average 78%"
+  },
+  "resil": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n3 more lessons in the last 8 weeks\nLog a lesson",
+   "state": "R-EMPTY",
+   "head": "My data Demo Not enough data yet i Log lessons each week. Bars fill up. 3 more lessons in the last 8 weeks Log a lesson"
+  },
+  "fore": {
+   "text": "My data\nDemo\nNot enough data yet\ni\n\nLog lessons each week. Bars fill up.\n\n9 more weeks\n13 more lessons in the last 8 weeks\n15 more ratings in the last 12 weeks\nAI use\nHow it may seem\n\nImpressions, not test scores\n\n10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n10 more results\n6 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n2 more results without student AI\nHow this forecast works",
+   "state": "F-MIN",
+   "ol": {
+    "outlookState": "OL-WAIT",
+    "olPlan": "everyday:logged|quiz:logged|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+    "olClass": "54vqpwjclafp",
+    "olMs": "1"
+   },
+   "pg": [
+    "span:25 more weeks of logging (6 months): reached in the week of May 24, 2027",
+    "weeks:19 more weeks with a lesson",
+    "results:10 more results",
+    "avg:6 more results with a class average",
+    "types:3 more kinds of result, 2 results each (quiz, homework, project, final, group work)",
+    "free:2 more results without student AI"
+   ],
+   "olText": "10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\n\nThe outlook needs 6 months of one class, with results.\n\n25 more weeks of logging (6 months): reached in the week of May 24, 2027\n19 more weeks with a lesson\n10 more results\n6 more results with a class average\n3 more kinds of result, 2 results each (quiz, homework, project, final, group work)\n2 more results without student AI\nHow this forecast works"
+  },
+  "setup": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nSetup\nMy classes\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nClass context (optional, coarse, class-level)\nRemove class\nAdd a class\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nAdd class\nSchool AI rule changed\n\nOnly when the school or district rule changes. Pick the new rule. Optional.\n\nDate it took effect\nBan\nNeutral\nMandate\n\nNone recorded.\n\nSYNTHETIC\nDemo data\n\nMade-up classrooms, kept in memory only. They are never saved and never mixed with your data. Every tab shows them while Demo is on.\n\nClassrooms (1 to 400)\nWeeks (12 to 60)\nSeed (same seed, same data)\nAI use over time\nRising\nFlat\nFalling\nMake demo data\nNew seed\nFor researchers\nYour data\n\nEverything stays in this browser on this device. Copy your data out regularly if you want a backup or to share with a researcher.\n\nCheck data before export\nCopy entries as CSV (v8: 23 columns, with class averages)\nCopy entries as CSV (v5: 22 columns, research format)\nCopy 18-column CSV (v2 format, without the new questions)\nCopy core 11-column CSV (research loader format)\nCopy class context CSV (separate file)\nCopy full backup\nRestore from a backup: paste it here\nRestore backup (replaces current data)\nClear all data\n\nRemoves your classes, entries and school rule changes from this device, any demo data, and any saved copies of unreadable data. Data saved by older versions of the app is not touched. You can undo this for a few seconds.\n\nClear all data\n\nProposed v8 prototype for research on AI use in US secondary classrooms (grades 6 to 12). Not tested with teachers. Do not enter student names or any identifying details."
+  }
+ },
+ "seeded": {
+  "log": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nToday, Thursday, Dec 3\nCLASSES\n1 of 1 logged\nBio P2\nAll classes logged for today\n\nTap a class above to change an entry or add another session.\n\nSee insights\n\nSaved on this device only. No student names or IDs are collected.",
+   "logged": "1 of 1 logged",
+   "empty": false
+  },
+  "history": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nHistory\n\n70 entries\n\nThursday, Dec 3\nBio P2\nNo AI\nSession 2\nQuiz / test\nClass average 71%\nEdit\nDelete\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult better\nClass average 78%\nEdit\nDelete\nWednesday, Dec 2\nBio P2\nNo AI\nEdit\nDelete\nMonday, Nov 30\nBio P2\nTeacher used AI\nSaved ~15 min\nEdit\nDelete\nFriday, Nov 27\nBio P2\nStudents used AI\nHomework\nStudents: most of it\nResult better vs my usual\nClass average 83.8%\nNo difference\nEdit\nDelete\nWednesday, Nov 25\nBio P2\nStudents used AI\nQuiz / test\nStudents: a little\nResult better vs my usual\nClass average 77.3%\nNo difference\nEdit\nDelete\nMonday, Nov 23\nBio P2\nTeacher used AI\nSaved ~15 min\nEdit\nDelete\nFriday, Nov 20\nBio P2\nTeacher used AI\nHomework\nResult worse vs my usual\nClass average 69.2%\nSaved ~15 min\nEdit\nDelete\nWednesday, Nov 18\nBio P2\nNo AI\nEdit\nDelete\nMonday, Nov 16\nBio P2\nStudents used AI\nGroup work\nStudents: most of it\nResult better vs my usual\nClass average 85.8%\nNo difference\nEdit\nDelete\nFriday, Nov 13\nBio P2\nTeacher used AI\nHomework\nResult worse vs my usual\nClass average 71.2%\nSaved ~15 min\nEdit\nDelete\nWednesday, Nov 11\nBio P2\nNo AI\nQuiz / test\nResult same vs my usual\nClass average 68.8%\nEdit\nDelete\nMonday, Nov 9\nBio P2\nTeacher used AI\nSaved ~15 min\nEdit\nDelete\nFriday, Nov 6\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult same vs my usual\nClass average 76.3%\nNo difference\nEdit\nDelete\nWednesday, Nov 4\nBio P2\nTeacher used AI\nSaved ~15 min\nEdit\nDelete\nMonday, Nov 2\nBio P2\nStudents used AI\nStudents: a little\nNo difference\nEdit\nDelete\nFriday, Oct 30\nBio P2\nNo AI\nHomework\nResult same vs my usual\nClass average 73.3%\nEdit\nDelete\nWednesday, Oct 28\nBio P2\nTeacher used AI\nQuiz / test\nResult worse vs my usual\nClass average 62.1%\nSaved ~15 min\nEdit\nDelete\nMonday, Oct 26\nBio P2\nTeacher used AI\nProject\nResult same vs my usual\nClass average 80.6%\nSaved ~15 min\nEdit\nDelete\nFriday, Oct 23\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult better vs my usual\nClass average 85%\nNo difference\nEdit\nDelete\nWednesday, Oct 21\nBio P2\nTeacher used AI\nSaved ~15 min\nEdit\nDelete\nMonday, Oct 19\nBio P2\nNo AI\nEdit\nDelete\nFriday, Oct 16\nBio P2\nTeacher used AI\nHomework\nResult same vs my usual\nClass average 72.3%\nSaved ~15 min\nEdit\nDelete\nWednesday, Oct 14\nBio P2\nStudents used AI\nQuiz / test\nStudents: most of it\nResult better vs my usual\nClass average 81%\nNo difference\nEdit\nDelete\nMonday, Oct 12\nBio P2\nStudents used AI\nStudents: most of it\nNo difference\nEdit\nDelete\nFriday, Oct 9\nBio P2\nNo AI\nHomework\nResult same vs my usual\nClass average 72.5%\nEdit\nDelete\nWednesday, Oct 7\nBio P2\nStudents used AI\nStudents: most of it\nNo difference\nEdit\nDelete\nMonday, Oct 5\nBio P2\nStudents used AI\nGroup work\nStudents: a little\nResult same vs my usual\nClass average 78.9%\nNo difference\nEdit\nDelete\nFriday, Oct 2\nBio P2\nTeacher used AI\nHomework\nResult same vs my usual\nClass average 74.7%\nSaved ~15 min\nEdit\nDelete\nWednesday, Sep 30\nBio P2\nStudents used AI\nQuiz / test\nStudents: about half\nResult same vs my usual\nClass average 70.9%\nNo difference\nEdit\nDelete\nMonday, Sep 28\nBio P2\nStudents used AI\nStudents: most of it\nNo difference\nEdit\nDelete\nFriday, Sep 25\nBio P2\nStudents used AI\nHomework\nStudents: about half\nResult better vs my usual\nClass average 83%\nNo difference\nEdit\nDelete\nWednesday, Sep 23\nBio P2\nStudents used AI\nStudents: about half\nNo difference\nEdit\nDelete\nMonday, Sep 21\nBio P2\nStudents used AI\nStudents: a little\nNo difference\nEdit\nDelete\nFriday, Sep 18\nBio P2\nNo AI\nHomework\nResult same vs my usual\nClass average 75.9%\nEdit\nDelete\nWednesday, Sep 16\nBio P2\nTeacher used AI\nQuiz / test\nResult same vs my usual\nClass average 71.6%\nSaved ~15 min\nEdit\nDelete\nMonday, Sep 14\nBio P2\nTeacher used AI\nProject\nResult same vs my usual\nClass average 79.5%\nSaved ~15 min\nEdit\nDelete\nFriday, Sep 11\nBio P2\nStudents used AI\nHomework\nStudents: a little\nResult same vs my usual\nClass average 75.2%\nNo difference\nEdit\nDelete\nWednesday, Sep 9\nBio P2\n",
+   "total": "70",
+   "entries": [
+    "Bio P2 No AI Session 2 Quiz / test Class average 71% Edit Delete",
+    "Bio P2 Students used AI Homework Students: a little Result better Class average 78% Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 Teacher used AI Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Homework Students: most of it Result better vs my usual Class average 83.8% No difference Edit Delete",
+    "Bio P2 Students used AI Quiz / test Students: a little Result better vs my usual Class average 77.3% No difference Edit Delete",
+    "Bio P2 Teacher used AI Saved ~15 min Edit Delete",
+    "Bio P2 Teacher used AI Homework Result worse vs my usual Class average 69.2% Saved ~15 min Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 Students used AI Group work Students: most of it Result better vs my usual Class average 85.8% No difference Edit Delete",
+    "Bio P2 Teacher used AI Homework Result worse vs my usual Class average 71.2% Saved ~15 min Edit Delete",
+    "Bio P2 No AI Quiz / test Result same vs my usual Class average 68.8% Edit Delete",
+    "Bio P2 Teacher used AI Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Homework Students: a little Result same vs my usual Class average 76.3% No difference Edit Delete",
+    "Bio P2 Teacher used AI Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Students: a little No difference Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 73.3% Edit Delete",
+    "Bio P2 Teacher used AI Quiz / test Result worse vs my usual Class average 62.1% Saved ~15 min Edit Delete",
+    "Bio P2 Teacher used AI Project Result same vs my usual Class average 80.6% Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Homework Students: a little Result better vs my usual Class average 85% No difference Edit Delete",
+    "Bio P2 Teacher used AI Saved ~15 min Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 Teacher used AI Homework Result same vs my usual Class average 72.3% Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Quiz / test Students: most of it Result better vs my usual Class average 81% No difference Edit Delete",
+    "Bio P2 Students used AI Students: most of it No difference Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 72.5% Edit Delete",
+    "Bio P2 Students used AI Students: most of it No difference Edit Delete",
+    "Bio P2 Students used AI Group work Students: a little Result same vs my usual Class average 78.9% No difference Edit Delete",
+    "Bio P2 Teacher used AI Homework Result same vs my usual Class average 74.7% Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Quiz / test Students: about half Result same vs my usual Class average 70.9% No difference Edit Delete",
+    "Bio P2 Students used AI Students: most of it No difference Edit Delete",
+    "Bio P2 Students used AI Homework Students: about half Result better vs my usual Class average 83% No difference Edit Delete",
+    "Bio P2 Students used AI Students: about half No difference Edit Delete",
+    "Bio P2 Students used AI Students: a little No difference Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 75.9% Edit Delete",
+    "Bio P2 Teacher used AI Quiz / test Result same vs my usual Class average 71.6% Saved ~15 min Edit Delete",
+    "Bio P2 Teacher used AI Project Result same vs my usual Class average 79.5% Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Homework Students: a little Result same vs my usual Class average 75.2% No difference Edit Delete",
+    "Bio P2 Students used AI Students: a little No difference Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 75.2% Edit Delete",
+    "Bio P2 No AI Final exam Result better vs my usual Class average 71.9% Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 73.5% Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 No AI Group work Result better vs my usual Class average 83.4% Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 75% Edit Delete",
+    "Bio P2 Students used AI Quiz / test Students: a little Result same vs my usual Class average 71.5% No difference Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 Students used AI Homework Students: about half Result better vs my usual Class average 80.9% No difference Edit Delete",
+    "Bio P2 Teacher used AI Saved ~15 min Edit Delete",
+    "Bio P2 Students used AI Students: about half No difference Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 75.4% Edit Delete",
+    "Bio P2 No AI Quiz / test Result same vs my usual Class average 72.5% Edit Delete",
+    "Bio P2 Teacher used AI Project Result better vs my usual Class average 84.7% Saved ~15 min Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 74.8% Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 No AI Edit Delete",
+    "Bio P2 Students used AI Homework Students: about half Result better vs my usual Class average 83.2% No difference Edit Delete",
+    "Bio P2 No AI Quiz / test Result better vs my usual Class average 74.2% Edit Delete",
+    "Bio P2 Students used AI Students: about half No difference Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 75.7% Edit Delete",
+    "Bio P2 Students used AI Students: a little No difference Edit Delete",
+    "Bio P2 No AI Group work Result same vs my usual Class average 76.1% Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 76.8% Edit Delete",
+    "Bio P2 No AI Quiz / test Result same vs my usual Class average 72.9% Edit Delete",
+    "Bio P2 Students used AI Students: a little No difference Edit Delete",
+    "Bio P2 No AI Homework Result same vs my usual Class average 79.8% Edit Delete",
+    "Bio P2 Students used AI Students: a little No difference Edit Delete",
+    "Bio P2 Students used AI Students: a little No difference Edit Delete"
+   ]
+  },
+  "insights": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nInsights\nLast 7 days\nLast 30 days\nAll time\n15\nClass sessions logged\n73%\nHad any AI use\n1.5 h\nTeacher time saved\nTeacher AI use in 40% of sessions. Student AI use in 33%. Time saved is teacher-estimated, averaging 15 min when reported.\nTeacher time saved per week (minutes, weeks start Monday)\n15\nNov 2\n30\nNov 9\n15\nNov 16\n15\nNov 23\n15\nNov 30\nWhat teachers use AI for\nlesson_prep\n6\n\nBars show the number of sessions where each use was ticked.\n\nTask types\nHomework\n5\nGroup work\n1\nQuiz / test\n1\nWhat students use AI for\nExplaining a concept\n4\nDid it seem to help understanding?\nNo difference\n4\n\nThis is your impression, not a measure of learning.\n\nAI use by subject\nScience (15 sessions)\n73%\nFlagged moments\n0 good\n0 concern\n\nNo flags in this period.\n\nResults logged\n\nQuizzes and tests: 3 results, class average 72%\n\nHomework: 5 results, class average 76%\n\nGroup work: 1 result, class average 86%\n\nBased on 15 entries stored on this device.",
+   "sessions": "15",
+   "results": "9",
+   "resultsText": "Results logged Quizzes and tests: 3 results, class average 72% Homework: 5 results, class average 76% Group work: 1 result, class average 86%"
+  },
+  "resil": {
+   "text": "My data\nDemo\nAI in 4 of 10 lessons\ni\nAI in lessons\nNo AI\n24%\nTeacher\n40%\nA little\n20%\nHalf\n0%\nMost\n16%\nSubjects\nScience\n36%\nHow it seemed\n\nImpressions, not test scores\n\nSame\nAll\n100%\nA little\nNeed 4\nHalf\nNeed 8\nMost\nNeed 4\nSubject and grade\nScience\n9-12\n100%",
+   "state": "R-RICH",
+   "head": "My data Demo AI in 4 of 10 lessons i AI in lessons No AI 24% Teacher 40% A little 20% Half 0% Most 16% Subjects Science 36% How it seemed Impressions, not test scores Same All 100% A little Need 4 Half Need 8 Most Need 4 Subject and grade Science 9-12 100%"
+  },
+  "fore": {
+   "text": "My data\nDemo\nIf recent weeks continue\ni\nAI use\nExperimental\n\nFlat on purpose: last 6 weeks repeated\n\nTrend view\n0%\n50%\n100%\n-12\n-8\n-4\nNow\n+4\n+8\n33%\nLogged\nRecent average\nLikely range\nNow\nHow it may seem\nExperimental\n\nImpressions, not test scores\n\nHelped\nSame\nGot in the way\nLogged\n100%\nNext 4 weeks\n96%\nNext 8 weeks\n96%\n10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\nEVERYDAY LESSONS\nAs logged (Teacher only)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nQUIZZES AND TESTS\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nPROJECTS\nAs logged (Teacher only)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nHOMEWORK\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nGROUP WORK\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\n\nFinals: no AI. They are the AI-free check.\n\nAI-free foundations\nRedesigned assessments\nReset plan\nLearning\n\nYear 10: 75, likely 68 to 83. As logged: 75.\n\nScores from work done with AI are counted as logged.\n\n65\n75\n85\nNow\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n75\nNow\nMost likely\nLikely range\nGoal\nLearning without AI\n\nYear 10: 73, likely 65 to 81. As logged: 73.\n\nKept without AI in Year 10: 97% of the learning.\n\nLink between heavy AI weeks and later AI-free results, learned from your logs: some.\n\n60\n75\n90\nNow\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n73\nNow\nMost likely\nLikely range\nGoal\nChances by year\n\nOn track: both goals met. Tipping: low learning without AI, and much of the learning needs AI.\n\nOn track\nIn between\nYear 1\n84%\nYear 2\n80%\nYear 3\n77%\n23%\nYear 4\n76%\n24%\nYear 5\n76%\n24%\nYear 6\n73%\n27%\nYear 7\n73%\n27%\nYear 8\n71%\n29%\nYear 9\n70%\n30%\nYear 10\n68%\n32%\nWhat your logs show\n\nAI-free results were 8 points lower when half of the recent lessons had heavy unguarded AI (likely 3 to 13).\n\nQuizzes and tests with students using AI for most of it scored 6 points higher than without AI (likely 2 to 10).\n\nHomework with students using AI for most of it scored 6 points higher than without AI (likely 2 to 10).\n\nNot measured: Finals.\n\nHow this forecast works",
+   "state": "F-RICH",
+   "ol": {
+    "outlookState": "OL-READY",
+    "olPlan": "everyday:logged|quiz:logged|project:logged|homework:logged|collab:logged|found:0|redesign:0",
+    "olClass": "54vqpwjclafp",
+    "olMs": "24",
+    "olSeed": "1704220886",
+    "olN": "1000",
+    "olLearned": "0.488",
+    "olH": "0.1622",
+    "y0": "76.08,74.90,77.20,74.44,71.93,76.65,1.0000,0.9860,0.0000,0.9860,97.82,95.14,100.00",
+    "y1": "75.59,71.29,80.16,73.85,68.88,78.71,0.9430,0.8400,0.0000,0.8380,97.70,94.78,100.00",
+    "y2": "75.39,70.39,80.03,73.55,68.32,78.65,0.9200,0.8000,0.0000,0.7970,97.62,94.55,100.00",
+    "y3": "75.40,70.20,80.60,73.45,67.81,79.16,0.9130,0.7690,0.0000,0.7690,97.48,94.58,100.00",
+    "y4": "75.14,69.95,81.01,73.26,67.25,79.28,0.8960,0.7620,0.0000,0.7590,97.37,94.46,100.00",
+    "y5": "75.50,69.02,81.16,73.45,66.78,79.60,0.8620,0.7630,0.0000,0.7580,97.44,94.47,100.00",
+    "y6": "75.30,69.25,81.48,73.41,66.68,80.13,0.8660,0.7330,0.0000,0.7290,97.35,94.42,100.00",
+    "y7": "75.21,68.63,81.30,73.15,66.12,79.64,0.8510,0.7310,0.0000,0.7280,97.18,94.23,100.00",
+    "y8": "74.99,68.57,81.59,73.01,65.94,80.07,0.8390,0.7170,0.0000,0.7110,97.27,94.09,100.00",
+    "y9": "75.07,68.11,82.37,73.02,65.56,80.60,0.8300,0.7020,0.0000,0.7000,97.24,94.21,100.00",
+    "y10": "75.31,67.66,82.88,72.97,65.27,80.96,0.8030,0.6830,0.0000,0.6790,97.29,94.27,100.00",
+    "olAsis10": "75.31,72.97,97.29"
+   },
+   "pg": [],
+   "olText": "10-year outlook\ni\nNot tested\nYour plan\nCLASSROOM\nBio P2\nEVERYDAY LESSONS\nAs logged (Teacher only)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nQUIZZES AND TESTS\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nPROJECTS\nAs logged (Teacher only)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nHOMEWORK\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\nGROUP WORK\nAs logged (No AI)\nNo AI\nTeacher only\nStudents: a little\nStudents: about half\nStudents: most of it\n\nFinals: no AI. They are the AI-free check.\n\nAI-free foundations\nRedesigned assessments\nReset plan\nLearning\n\nYear 10: 75, likely 68 to 83. As logged: 75.\n\nScores from work done with AI are counted as logged.\n\n65\n75\n85\nNow\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n75\nNow\nMost likely\nLikely range\nGoal\nLearning without AI\n\nYear 10: 73, likely 65 to 81. As logged: 73.\n\nKept without AI in Year 10: 97% of the learning.\n\nLink between heavy AI weeks and later AI-free results, learned from your logs: some.\n\n60\n75\n90\nNow\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n73\nNow\nMost likely\nLikely range\nGoal\nChances by year\n\nOn track: both goals met. Tipping: low learning without AI, and much of the learning needs AI.\n\nOn track\nIn between\nYear 1\n84%\nYear 2\n80%\nYear 3\n77%\n23%\nYear 4\n76%\n24%\nYear 5\n76%\n24%\nYear 6\n73%\n27%\nYear 7\n73%\n27%\nYear 8\n71%\n29%\nYear 9\n70%\n30%\nYear 10\n68%\n32%\nWhat your logs show\n\nAI-free results were 8 po"
+  },
+  "setup": {
+   "text": "PROPOSED v8, untested with teachers, research prototype\nMy data\nDemo\nAI CLASS LOG\nSetup\nMy classes\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nClass context (optional, coarse, class-level)\nRemove class\nAdd a class\nClass name\nGrades\n6-8\n9-12\nSubject\nELA\nMath\nScience\nSocial studies\nWorld languages\nArts\nCTE\nSpecial ed\nOther\nAdd class\nSchool AI rule changed\n\nOnly when the school or district rule changes. Pick the new rule. Optional.\n\nDate it took effect\nBan\nNeutral\nMandate\n\nNone recorded.\n\nSYNTHETIC\nDemo data\n\nMade-up classrooms, kept in memory only. They are never saved and never mixed with your data. Every tab shows them while Demo is on.\n\nClassrooms (1 to 400)\nWeeks (12 to 60)\nSeed (same seed, same data)\nAI use over time\nRising\nFlat\nFalling\nMake demo data\nNew seed\nFor researchers\nYour data\n\nEverything stays in this browser on this device. Copy your data out regularly if you want a backup or to share with a researcher.\n\nCheck data before export\nCopy entries as CSV (v8: 23 columns, with class averages)\nCopy entries as CSV (v5: 22 columns, research format)\nCopy 18-column CSV (v2 format, without the new questions)\nCopy core 11-column CSV (research loader format)\nCopy class context CSV (separate file)\nCopy full backup\nRestore from a backup: paste it here\nRestore backup (replaces current data)\nClear all data\n\nRemoves your classes, entries and school rule changes from this device, any demo data, and any saved copies of unreadable data. Data saved by older versions of the app is not touched. You can undo this for a few seconds.\n\nClear all data\n\nProposed v8 prototype for research on AI use in US secondary classrooms (grades 6 to 12). Not tested with teachers. Do not enter student names or any identifying details."
+  }
+ }
+}
